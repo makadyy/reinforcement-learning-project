@@ -47,12 +47,24 @@ export function SimProvider({ children }: { children: ReactNode }) {
     refreshAgents()
     let stop = false
     let retry: number | undefined
+    let wsOpen = false
+    // Fallback: if the WebSocket is blocked (proxy / handshake rejected), poll the REST state instead.
+    const poll = window.setInterval(async () => {
+      if (wsOpen || stop) return
+      try {
+        const r = await fetch('/api/v1/simulation')
+        if (!r.ok) throw new Error()
+        const m = await r.json()
+        setS(p => ({ ...p, connected: true, status: m.status, config: m.config, episode: m.episode, session: m.session,
+                     snapshot: m.snapshot ?? p.snapshot, events: m.events ?? p.events }))
+      } catch { setS(p => ({ ...p, connected: false })) }
+    }, 300)
     const connect = () => {
       const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/v1/ws`)
       wsRef.current = ws
-      ws.onopen = () => setS(p => ({ ...p, connected: true }))
+      ws.onopen = () => { wsOpen = true; setS(p => ({ ...p, connected: true })) }
       ws.onclose = () => {
-        setS(p => ({ ...p, connected: false }))
+        wsOpen = false
         if (!stop) retry = window.setTimeout(connect, 1500)
       }
       ws.onmessage = ev => {
@@ -74,7 +86,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
       }
     }
     connect()
-    return () => { stop = true; window.clearTimeout(retry); wsRef.current?.close() }
+    return () => { stop = true; window.clearTimeout(retry); window.clearInterval(poll); wsRef.current?.close() }
   }, [refreshAgents])
 
   const control = useCallback(async (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => {
