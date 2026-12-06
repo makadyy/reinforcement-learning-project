@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../api/client'
 import { motion } from 'motion/react'
 import { Mic, MicOff, Send, Volume2, VolumeX } from 'lucide-react'
 import { useOmni, type OmniState } from '../stores/omni'
@@ -16,6 +17,10 @@ export default function VoicePage() {
   const heard = omni.heard
   const micNote = omni.voiceNote
   const [text, setText] = useState('')
+  const [cmds, setCmds] = useState<{ name: string; group: string; examples: string[] }[] | null>(null)
+  useEffect(() => { api.commands().then(r => setCmds(r.commands)).catch(() => setCmds([])) }, [])
+  const groups = cmds ? [...new Set(cmds.map(c => c.group))].map(g => [g, cmds.filter(c => c.group === g).flatMap(c => c.examples)] as const) : []
+  const flash = omni.uiCmd?.panel === 'commands'
   const toggleMic = () => { if (omni.voiceOn) { omni.stopVoice(); omni.setListening(false) } else { omni.startVoice(); omni.setListening(true) } }
 
   return (
@@ -57,10 +62,29 @@ export default function VoicePage() {
             <div className="text-[11.5px] text-slate-400 mt-2 leading-snug">
               {omni.audioNote ?? (omni.audioEnabled ? (omni.speaking ? 'Playing offline TTS from the backend…' : 'Replies are spoken with server-side offline TTS (pyttsx3).') : 'Audio is off until you enable it (browser autoplay rules).')}
             </div>
-            <div className="text-[11px] text-slate-500 mt-2 leading-snug">Commands: start · pause · resume · reset · show robot status · increase / decrease difficulty. Speech-to-text here is the browser's recognizer; the MFCC + GMM-HMM recognizer is <b className="text-amber">not built</b>.</div>
+            <div className="text-[11px] text-slate-500 mt-2 leading-snug">Full command list below. Speech-to-text here is the browser's recognizer; the MFCC + GMM-HMM recognizer is <b className="text-amber">not built</b>.</div>
           </div>
         </Item>
       </div>
+      <Item>
+        <section key={flash ? omni.uiCmd?.id : 'c'} className={`panel p-4 ${flash ? 'omni-flash' : ''}`}>
+          <div className="flex items-center mb-3">
+            <h3 className="panel-title">Voice Commands</h3>
+            <span className="ml-auto text-[11.5px] text-slate-400">{cmds ? `${cmds.length} intents · keyword rules on the backend · click one to try it` : 'Loading…'}</span>
+          </div>
+          {cmds && cmds.length === 0 && <div className="text-[13px] text-slate-500">Could not load the command list from the backend.</div>}
+          <div className="grid grid-cols-3 gap-x-5 gap-y-3">
+            {groups.map(([g, ex]) => (
+              <div key={g}>
+                <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mb-1.5">{g}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ex.map(e => <button key={e} onClick={() => omni.ask(e)} className="text-[12px] px-2 py-0.5 rounded-md border border-blue/35 bg-white/[.03] text-slate-200 hover:border-cyan hover:text-cyan transition-colors">“{e}”</button>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Item>
       <Item><BonusTiles /></Item>
     </Stagger>
   )

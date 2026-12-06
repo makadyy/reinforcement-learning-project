@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
-import { api } from '../api/client'
+import { useNavigate } from 'react-router-dom'
+import { api, type UiCommand } from '../api/client'
 import { ROBOT_COLORS, useSim } from './sim'
 
 export type OmniState = 'IDLE' | 'GREETING' | 'LISTENING' | 'THINKING' | 'SPEAKING' | 'EXPLAINING' | 'WARNING' | 'CELEBRATING'
@@ -26,6 +27,8 @@ type Ctx = {
   stopVoice: () => void
   /** Start the simulation from a user click: unlock audio, start it, turn on voice commands. */
   startWithVoice: (start: () => Promise<void> | void) => Promise<void>
+  /** Last UI command from OMNI (pages apply camera / panel parts; id changes on every command). */
+  uiCmd: (UiCommand & { id: number }) | null
 }
 
 const OmniContext = createContext<Ctx | null>(null)
@@ -35,7 +38,9 @@ const strip = (m: string) => m.replace(/^Robot \d+\s*/i, '').replace(/\brobot_(\
 function robotName(id?: string | null) { return id ? ROBOT_COLORS[id]?.label ?? id : 'A robot' }
 
 export function OmniProvider({ children }: { children: ReactNode }) {
-  const { events } = useSim()
+  const { events, selectRobot } = useSim()
+  const navigate = useNavigate()
+  const [uiCmd, setUiCmd] = useState<(UiCommand & { id: number }) | null>(null)
   const [state, setState] = useState<OmniState>('GREETING')
   const [bubble, setBubble] = useState("Welcome to OMNISTOCK! I'm OMNI, your warehouse assistant.")
   const [audioEnabled, setAudioEnabled] = useState(false)
@@ -95,13 +100,19 @@ export function OmniProvider({ children }: { children: ReactNode }) {
     setState('THINKING'); setBubble('…')
     try {
       const r = await api.command(text)
-      await say(r.reply, r.action ? 'EXPLAINING' : 'EXPLAINING')
+      if (r.ui) {
+        const ui = r.ui
+        if (ui.route && location.pathname !== ui.route) navigate(ui.route)
+        if (ui.robot) selectRobot(ui.robot)
+        setUiCmd(p => ({ ...ui, id: (p?.id ?? 0) + 1 }))
+      }
+      await say(r.reply, r.intent ? 'EXPLAINING' : 'WARNING')
       return r.reply
     } catch (e: any) {
       await say(`I could not reach the backend: ${e.message}`, 'WARNING')
       return ''
     }
-  }, [say])
+  }, [say, navigate, selectRobot])
 
   const setListening = useCallback((on: boolean) => {
     window.clearTimeout(idleTimer.current)
@@ -187,7 +198,7 @@ export function OmniProvider({ children }: { children: ReactNode }) {
 
   return (
     <OmniContext.Provider value={{ state, bubble, audioEnabled, audioNote, speaking, level, say, ask, setListening, enableAudio, disableAudio,
-      voiceOn, voiceSupported: !!SR, voiceNote, heard, startVoice, stopVoice, startWithVoice }}>
+      voiceOn, voiceSupported: !!SR, voiceNote, heard, startVoice, stopVoice, startWithVoice, uiCmd }}>
       {children}
     </OmniContext.Provider>
   )

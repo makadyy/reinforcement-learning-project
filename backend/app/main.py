@@ -114,32 +114,16 @@ async def step():
 
 @app.post(f"{API}/assistant/command")
 async def assistant_command(cmd: Command):
-    """Text commands for OMNI (a fixed, safe command registry; not the GMM-HMM voice model)."""
-    t = cmd.text.lower()
-    if re.search(r"\b(start|run|play)\b", t):
-        await _guard(sim.start()); return {"reply": "Simulation started. Watch the robots go!", "action": "start"}
-    if re.search(r"\b(pause|stop|hold)\b", t):
-        await sim.pause(); return {"reply": "Simulation paused.", "action": "pause"}
-    if re.search(r"\b(resume|continue)\b", t):
-        await _guard(sim.resume()); return {"reply": "Resuming the simulation.", "action": "resume"}
-    if re.search(r"\breset\b", t):
-        await sim.reset(); return {"reply": "Simulation reset.", "action": "reset"}
-    if re.search(r"(increase|harder|raise).*difficult|difficult.*(up|increase)", t):
-        lv = ["easy", "medium", "hard"]; i = min(2, lv.index(sim.config["difficulty"]) + 1)
-        sim.configure(difficulty=lv[i]); await sim.broadcast({"type": "state", **sim.state_view()})
-        return {"reply": f"Difficulty set to {lv[i]} for the next episode.", "action": "difficulty"}
-    if re.search(r"(decrease|easier|lower).*difficult", t):
-        lv = ["easy", "medium", "hard"]; i = max(0, lv.index(sim.config["difficulty"]) - 1)
-        sim.configure(difficulty=lv[i]); await sim.broadcast({"type": "state", **sim.state_view()})
-        return {"reply": f"Difficulty set to {lv[i]} for the next episode.", "action": "difficulty"}
-    if re.search(r"status|robot", t):
-        snap = sim.env.snapshot() if sim.env else None
-        if not snap:
-            return {"reply": "No episode is running yet. Say 'start simulation'.", "action": "status"}
-        parts = [f"Robot 0{r['id'][-1]} is {r['status']} with {r['battery_pct']}% battery"
-                 + (f", heading to {r['target']['name']}" if r['target'] else "") for r in snap["robots"]]
-        return {"reply": ". ".join(parts) + ".", "action": "status"}
-    return {"reply": "Try: start simulation, pause, reset, show robot status, increase difficulty.", "action": None}
+    """OMNI commands: a fixed, safe keyword-rule registry (app/assistant/commands.py), not the GMM-HMM voice model.
+    Returns {reply, action, intent, ui}; `ui` tells the frontend which page/robot/panel/camera to show."""
+    from app.assistant import commands
+    return await commands.handle(cmd.text, sim, RESULTS)
+
+
+@app.get(f"{API}/assistant/commands")
+def assistant_commands():
+    from app.assistant import commands
+    return {"commands": commands.catalog()}
 
 
 class SpeechRequest(BaseModel):

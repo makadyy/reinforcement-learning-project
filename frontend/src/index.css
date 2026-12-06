@@ -107,3 +107,8 @@ input[type=range].neon { accent-color: #18e7ff; padding: 0; border: 0; backgroun
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* panel highlighted by an OMNI voice command ("open status", "what happened") */
+@keyframes omni-flash { 0%,100% { box-shadow: 0 0 0 1px rgba(24,231,255,.5), 0 0 14px rgba(24,231,255,.25) } 50% { box-shadow: 0 0 0 2px #18e7ff, 0 0 34px rgba(24,231,255,.75) } }
+.omni-flash { animation: omni-flash .8s ease-in-out 3; border-color: #18e7ff !important; }
+@media (prefers-reduced-motion: reduce) { .omni-flash { animation: none; box-shadow: 0 0 0 2px #18e7ff; } }

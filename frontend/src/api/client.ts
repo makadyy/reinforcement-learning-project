@@ -45,5 +45,17 @@ export const api = {
   results: () => req<{ training_curves: any; evaluation: any }>('/results'),
   configure: (c: Partial<SimConfig>) => req<SimConfig>('/simulation/configure', { method: 'POST', body: JSON.stringify(c) }),
   control: (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => req<any>(`/simulation/${a}`, { method: 'POST' }),
-  command: (text: string) => req<{ reply: string; action: string | null }>('/assistant/command', { method: 'POST', body: JSON.stringify({ text }) }),
+  command: (text: string) => req<{ reply: string; action: string | null; intent?: string | null; ui?: UiCommand | null }>('/assistant/command', { method: 'POST', body: JSON.stringify({ text }) }),
+  commands: () => req<{ commands: { name: string; group: string; examples: string[] }[] }>('/assistant/commands'),
+}
+
+/** What a voice/text command asks the UI to show (from POST /assistant/command). */
+export type UiCommand = {
+  route?: string
+  robot?: string
+  panel?: 'inspector' | 'events' | 'minimap' | 'commands'
+  view?: 'cinematic' | 'hero' | 'top' | 'focus'
+  zoom?: 'in' | 'out'
+  reset_camera?: boolean
+  fullscreen?: boolean
 }

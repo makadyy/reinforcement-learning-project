@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Camera, Crosshair, FastForward, Maximize, Mic, MicOff, Minus, Pause, Play, Plus, RotateCcw, SkipForward, Star } from 'lucide-react'
 import { useOmni } from '../stores/omni'
@@ -63,7 +63,7 @@ function PlaybackBar() {
   )
 }
 
-function Inspector() {
+function Inspector({ flash }: { flash?: boolean }) {
   const { snapshot, selectedRobot, selectRobot } = useSim()
   const r = snapshot?.robots.find(x => x.id === selectedRobot) ?? snapshot?.robots[0]
   const id = r?.id ?? selectedRobot
@@ -71,7 +71,7 @@ function Inspector() {
   const ph = r ? statusPhrase(r) : null
   const ids = snapshot?.robots.map(x => x.id) ?? ['robot_1', 'robot_2']
   return (
-    <div className="panel p-3.5 flex flex-col gap-2">
+    <div className={`panel p-3.5 flex flex-col gap-2 transition-shadow duration-300 ${flash ? 'omni-flash' : ''}`}>
       <div className="flex items-center">
         <h3 className="panel-title">Robot Inspector</h3>
         <div className="ml-auto flex gap-1">
@@ -119,6 +119,25 @@ export default function Simulation3D() {
   const [resetKey, setResetKey] = useState(0)
   const [zoomCmd, setZoomCmd] = useState({ id: 0, factor: 1 })
   const [ready, setReady] = useState(false)
+  const [flash, setFlash] = useState<string | null>(null)
+  // Apply OMNI voice/text commands that target this page (camera, zoom, fullscreen, highlighted panel).
+  useEffect(() => {
+    const c = omni.uiCmd
+    if (!c) return
+    if (c.reset_camera) setResetKey(k => k + 1)
+    if (c.view) setView(c.view)
+    if (c.zoom) setZoomCmd(z => ({ id: z.id + 1, factor: c.zoom === 'in' ? 0.78 : 1.28 }))
+    if (c.fullscreen) {
+      const el = document.getElementById('sim3d-viewport')
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+      else el?.requestFullscreen?.().catch(() => {})
+    }
+    if (c.panel) {
+      setFlash(c.panel)
+      const t = window.setTimeout(() => setFlash(null), 2600)
+      return () => window.clearTimeout(t)
+    }
+  }, [omni.uiCmd?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const diff = snapshot?.difficulty ?? config?.difficulty ?? '—'
   const team = snapshot?.team_reward ?? null
   return (
@@ -161,11 +180,11 @@ export default function Simulation3D() {
         </div>
         {/* right HUD column */}
         <div className="flex flex-col gap-3 min-h-0">
-          <div className="panel p-2 aspect-square">
+          <div className={`panel p-2 aspect-square ${flash === 'minimap' ? 'omni-flash' : ''}`}>
             {layout ? <GridMap layout={layout} snapshot={snapshot} trails={trails} variant="mini" tickMs={Math.round(900 / (config?.speed ?? 4))} selected={selectedRobot} /> : null}
           </div>
-          <Inspector />
-          <div className="panel p-3 flex-1 min-h-[90px] flex flex-col">
+          <Inspector flash={flash === 'inspector'} />
+          <div className={`panel p-3 flex-1 min-h-[90px] flex flex-col ${flash === 'events' ? 'omni-flash' : ''}`}>
             <h3 className="panel-title !text-[14px] mb-2">Recent Events</h3>
             <div className="overflow-auto scroll-thin flex-1 pr-1"><EventList events={events} limit={12} compact /></div>
           </div>
