@@ -1,0 +1,17 @@
+{
+  "algorithm": "expected_sarsa",
+  "encoder": "se-1.1",
+  "q_table_size": 10624,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "episodes": 30000,
+  "train_difficulty": "easy",
+  "num_robots": 2,
+  "seed": 7,
+  "train_time_s": 446.6,
+  "coverage": {
+    "visited_states": 10624,
+    "coverage_of_theoretical": 0.0014056122880997139,
+    "coverage_of_reachable_bound": 0.08041174689676052
+  }
+}

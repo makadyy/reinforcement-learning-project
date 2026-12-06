@@ -1,0 +1,212 @@
+{
+  "suite": "200 fixed seeds",
+  "num_robots": 2,
+  "evaluation": {
+    "q_learning": {
+      "easy": {
+        "episodes": 200,
+        "success_rate": 0.05,
+        "robot_success_rate": 0.28,
+        "avg_reward": 161.82500000000024,
+        "avg_deliveries": 2.04,
+        "avg_steps": 127.245,
+        "outcomes": {
+          "success": 112,
+          "failure_timeout": 75,
+          "failure_collision": 109,
+          "failure_battery_depleted": 104
+        }
+      },
+      "medium": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.06,
+        "avg_reward": 100.03750000000032,
+        "avg_deliveries": 1.635,
+        "avg_steps": 122.05,
+        "outcomes": {
+          "success": 24,
+          "failure_battery_depleted": 134,
+          "failure_collision": 212,
+          "failure_timeout": 30
+        }
+      },
+      "hard": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0,
+        "avg_reward": -41.705999999999776,
+        "avg_deliveries": 0.535,
+        "avg_steps": 115.995,
+        "outcomes": {
+          "failure_collision": 238,
+          "failure_battery_depleted": 147,
+          "failure_timeout": 15
+        }
+      }
+    },
+    "sarsa": {
+      "easy": {
+        "episodes": 200,
+        "success_rate": 0.05,
+        "robot_success_rate": 0.2575,
+        "avg_reward": 153.0930000000003,
+        "avg_deliveries": 1.915,
+        "avg_steps": 91.8,
+        "outcomes": {
+          "failure_collision": 162,
+          "failure_battery_depleted": 135,
+          "success": 103
+        }
+      },
+      "medium": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0475,
+        "avg_reward": 118.61750000000035,
+        "avg_deliveries": 1.68,
+        "avg_steps": 92.245,
+        "outcomes": {
+          "failure_battery_depleted": 121,
+          "failure_collision": 260,
+          "success": 19
+        }
+      },
+      "hard": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0,
+        "avg_reward": 8.598000000000102,
+        "avg_deliveries": 0.715,
+        "avg_steps": 64.47,
+        "outcomes": {
+          "failure_battery_depleted": 80,
+          "failure_collision": 320
+        }
+      }
+    },
+    "expected_sarsa": {
+      "easy": {
+        "episodes": 200,
+        "success_rate": 0.285,
+        "robot_success_rate": 0.465,
+        "avg_reward": 258.96300000000025,
+        "avg_deliveries": 2.625,
+        "avg_steps": 64.185,
+        "outcomes": {
+          "failure_collision": 172,
+          "failure_battery_depleted": 42,
+          "success": 186
+        }
+      },
+      "medium": {
+        "episodes": 200,
+        "success_rate": 0.01,
+        "robot_success_rate": 0.1475,
+        "avg_reward": 201.97800000000032,
+        "avg_deliveries": 2.3,
+        "avg_steps": 75.215,
+        "outcomes": {
+          "failure_collision": 250,
+          "success": 59,
+          "failure_battery_depleted": 91
+        }
+      },
+      "hard": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0,
+        "avg_reward": 71.59950000000013,
+        "avg_deliveries": 1.18,
+        "avg_steps": 57.435,
+        "outcomes": {
+          "failure_collision": 341,
+          "failure_battery_depleted": 59
+        }
+      }
+    },
+    "ensemble": {
+      "easy": {
+        "episodes": 200,
+        "success_rate": 0.13,
+        "robot_success_rate": 0.28,
+        "avg_reward": 164.42900000000026,
+        "avg_deliveries": 1.94,
+        "avg_steps": 72.2,
+        "outcomes": {
+          "failure_collision": 222,
+          "success": 112,
+          "failure_battery_depleted": 66
+        }
+      },
+      "medium": {
+        "episodes": 200,
+        "success_rate": 0.005,
+        "robot_success_rate": 0.0875,
+        "avg_reward": 129.62950000000026,
+        "avg_deliveries": 1.74,
+        "avg_steps": 75.1,
+        "outcomes": {
+          "failure_collision": 260,
+          "success": 35,
+          "failure_battery_depleted": 105
+        }
+      },
+      "hard": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0,
+        "avg_reward": 42.02400000000011,
+        "avg_deliveries": 0.945,
+        "avg_steps": 57.665,
+        "outcomes": {
+          "failure_collision": 319,
+          "failure_battery_depleted": 81
+        }
+      }
+    },
+    "ensemble_vote": {
+      "easy": {
+        "episodes": 200,
+        "success_rate": 0.235,
+        "robot_success_rate": 0.4625,
+        "avg_reward": 259.1130000000003,
+        "avg_deliveries": 2.68,
+        "avg_steps": 79.81,
+        "outcomes": {
+          "failure_collision": 157,
+          "success": 185,
+          "failure_battery_depleted": 57,
+          "failure_timeout": 1
+        }
+      },
+      "medium": {
+        "episodes": 200,
+        "success_rate": 0.02,
+        "robot_success_rate": 0.09,
+        "avg_reward": 187.7665000000003,
+        "avg_deliveries": 2.225,
+        "avg_steps": 81.96,
+        "outcomes": {
+          "failure_collision": 275,
+          "failure_battery_depleted": 88,
+          "success": 36,
+          "failure_timeout": 1
+        }
+      },
+      "hard": {
+        "episodes": 200,
+        "success_rate": 0.0,
+        "robot_success_rate": 0.0025,
+        "avg_reward": 43.03100000000009,
+        "avg_deliveries": 0.93,
+        "avg_steps": 59.94,
+        "outcomes": {
+          "failure_collision": 352,
+          "failure_battery_depleted": 47,
+          "success": 1
+        }
+      }
+    }
+  }
+}

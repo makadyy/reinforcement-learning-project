@@ -1,0 +1,109 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { api, type AgentInfo, type Layout, type Session, type SimConfig, type SimEvent, type Snapshot } from '../api/client'
+
+type SimState = {
+  connected: boolean
+  status: string
+  config: SimConfig | null
+  episode: number
+  snapshot: Snapshot | null
+  session: Session | null
+  events: SimEvent[]
+  layout: Layout | null
+  agents: AgentInfo[]
+  results: { training_curves: any; evaluation: any } | null
+  extensions: Record<string, { status: string; note?: string }>
+  error: string | null
+  selectedRobot: string
+  lastActions: Record<string, string>
+}
+
+type Ctx = SimState & {
+  control: (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => Promise<void>
+  configure: (c: Partial<SimConfig>) => Promise<void>
+  selectRobot: (id: string) => void
+  refreshAgents: () => Promise<void>
+  clearError: () => void
+}
+
+const SimContext = createContext<Ctx | null>(null)
+
+export function SimProvider({ children }: { children: ReactNode }) {
+  const [s, setS] = useState<SimState>({
+    connected: false, status: 'idle', config: null, episode: 0, snapshot: null, session: null, events: [],
+    layout: null, agents: [], results: null, extensions: {}, error: null, selectedRobot: 'robot_1', lastActions: {},
+  })
+  const wsRef = useRef<WebSocket | null>(null)
+
+  const refreshAgents = useCallback(async () => {
+    try {
+      const [a, r] = await Promise.all([api.agents(), api.results()])
+      setS(p => ({ ...p, agents: a.agents, results: r }))
+    } catch { /* surfaced by the connection state */ }
+  }, [])
+
+  useEffect(() => {
+    api.config().then(c => setS(p => ({ ...p, layout: c.layout, extensions: c.extensions }))).catch(() => {})
+    refreshAgents()
+    let stop = false
+    let retry: number | undefined
+    const connect = () => {
+      const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/v1/ws`)
+      wsRef.current = ws
+      ws.onopen = () => setS(p => ({ ...p, connected: true }))
+      ws.onclose = () => {
+        setS(p => ({ ...p, connected: false }))
+        if (!stop) retry = window.setTimeout(connect, 1500)
+      }
+      ws.onmessage = ev => {
+        const m = JSON.parse(ev.data)
+        setS(p => {
+          if (m.type === 'state') {
+            return { ...p, status: m.status, config: m.config, episode: m.episode, session: m.session,
+                     snapshot: m.snapshot ?? p.snapshot, events: m.events ?? p.events }
+          }
+          if (m.type === 'tick') {
+            return { ...p, snapshot: m.snapshot, episode: m.episode, session: m.session, lastActions: m.actions,
+                     events: [...m.events, ...p.events].slice(0, 60) }
+          }
+          if (m.type === 'episode_end') {
+            return { ...p, session: m.session, config: m.config, events: [...m.events, ...p.events].slice(0, 60) }
+          }
+          return p
+        })
+      }
+    }
+    connect()
+    return () => { stop = true; window.clearTimeout(retry); wsRef.current?.close() }
+  }, [refreshAgents])
+
+  const control = useCallback(async (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => {
+    try { await api.control(a) } catch (e: any) { setS(p => ({ ...p, error: e.message })) }
+  }, [])
+  const configure = useCallback(async (c: Partial<SimConfig>) => {
+    try { await api.configure(c) } catch (e: any) { setS(p => ({ ...p, error: e.message })) }
+  }, [])
+
+  return (
+    <SimContext.Provider value={{
+      ...s, control, configure, refreshAgents,
+      selectRobot: id => setS(p => ({ ...p, selectedRobot: id })),
+      clearError: () => setS(p => ({ ...p, error: null })),
+    }}>
+      {children}
+    </SimContext.Provider>
+  )
+}
+
+export function useSim() {
+  const c = useContext(SimContext)
+  if (!c) throw new Error('useSim outside SimProvider')
+  return c
+}
+
+export const ROBOT_COLORS: Record<string, { main: string; glow: string; label: string }> = {
+  robot_1: { main: '#19e5ff', glow: '#3478ff', label: 'Robo #1' },
+  robot_2: { main: '#f34bda', glow: '#9b5cff', label: 'Robo #2' },
+}
+export const fmt = (v: number | null | undefined, d = 1, suffix = '') => (v == null ? '—' : `${v.toFixed(d)}${suffix}`)
+export const pct = (v: number | null | undefined) => (v == null ? '—' : `${(100 * v).toFixed(1)}%`)

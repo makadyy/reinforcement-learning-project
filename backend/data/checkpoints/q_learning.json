@@ -1,0 +1,17 @@
+{
+  "algorithm": "q_learning",
+  "encoder": "se-1.1",
+  "q_table_size": 10461,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "episodes": 30000,
+  "train_difficulty": "easy",
+  "num_robots": 2,
+  "seed": 7,
+  "train_time_s": 474.4,
+  "coverage": {
+    "visited_states": 10461,
+    "coverage_of_theoretical": 0.0013840465122186658,
+    "coverage_of_reachable_bound": 0.0791780199818347
+  }
+}
