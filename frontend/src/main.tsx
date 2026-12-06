@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App'
 import { SimProvider } from './stores/sim'
+import { OmniProvider } from './stores/omni'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <SimProvider>
-        <App />
+        <OmniProvider>
+          <App />
+        </OmniProvider>
       </SimProvider>
     </BrowserRouter>
   </StrictMode>,

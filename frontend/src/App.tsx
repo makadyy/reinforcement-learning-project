@@ -1,83 +1,76 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
-import { Activity, Bot, Boxes, BrainCircuit, Gauge, Info, LayoutDashboard, LineChart, Map, Mic, Settings, Trophy, X } from 'lucide-react'
-import { fmt, pct, useSim } from './stores/sim'
+import { lazy, Suspense } from 'react'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { Boxes, BrainCircuit, ChartNoAxesCombined, Cpu, Info, LayoutDashboard, Map, Mic, Settings, X } from 'lucide-react'
+import { useSim } from './stores/sim'
 import Dashboard from './pages/Dashboard'
-import SimulationPage from './pages/Simulation'
-import TrainingPage from './pages/Training'
-import { AboutPage, AlgorithmsPage, SettingsPage, VoicePage } from './pages/Other'
+import Simulation2D from './pages/Simulation2D'
+import { AboutPage, AlgorithmsPage, SettingsPage } from './pages/Other'
+
+// heavy 3D / chart routes are code-split
+const Simulation3D = lazy(() => import('./pages/Simulation3D'))
+const VoicePage = lazy(() => import('./pages/Voice'))
+const AnalyticsPage = lazy(() => import('./pages/Analytics'))
+const TrainingPage = lazy(() => import('./pages/Training'))
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/simulation', label: 'Simulation 3D', icon: Boxes },
-  { to: '/2d', label: '2D Simulation', icon: Map },
+  { to: '/simulation/3d', label: 'Simulation 3D', icon: Boxes },
+  { to: '/simulation/2d', label: 'Simulation 2D', icon: Map },
   { to: '/training', label: 'Training', icon: BrainCircuit },
-  { to: '/analytics', label: 'Analytics', icon: LineChart },
+  { to: '/analytics', label: 'Analytics', icon: ChartNoAxesCombined },
   { to: '/voice', label: 'Voice Control', icon: Mic },
-  { to: '/algorithms', label: 'Algorithms', icon: Trophy },
+  { to: '/algorithms', label: 'Algorithms', icon: Cpu },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/about', label: 'About', icon: Info },
 ]
 
-function Sidebar() {
-  const { config, configure } = useSim()
-  const diff = config?.difficulty ?? 'easy'
+export function LogoCube({ size = 54 }: { size?: number }) {
   return (
-    <aside className="w-[212px] shrink-0 flex flex-col gap-4 p-4 border-r border-blue/20 bg-bg2/70 backdrop-blur">
-      <div className="flex items-center gap-2.5 px-1 pt-1">
-        <div className="relative w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan/30 to-violet/40 border border-cyan/50 shadow-[0_0_18px_rgba(25,229,255,.35)]">
-          <Bot size={22} className="text-cyan" />
-        </div>
-        <div>
-          <div className="font-display font-extrabold tracking-wider text-[19px] text-glow leading-none">OMNISTOCK</div>
-          <div className="text-[10px] text-slate-400 mt-1 tracking-wide">AI Warehouse Robotics</div>
-        </div>
+    <svg width={size} height={size} viewBox="0 0 64 64" style={{ filter: 'drop-shadow(0 0 10px rgba(24,231,255,.8))' }}>
+      <g fill="none" stroke="#18e7ff" strokeWidth="3.2" strokeLinejoin="round">
+        <path d="M32 5 56 18v28L32 59 8 46V18Z" />
+        <path d="M8 18l24 13 24-13M32 31v28" />
+        <path d="M20 12l24 13" strokeOpacity=".55" />
+      </g>
+    </svg>
+  )
+}
+
+function Sidebar() {
+  const { config, configure, connected } = useSim()
+  const loc = useLocation()
+  const diff = config?.difficulty ?? 'easy'
+  const isActive = (to: string) => to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to)
+  return (
+    <aside className="w-[226px] shrink-0 flex flex-col gap-3 py-5 px-3.5 border-r border-blue/25 bg-[linear-gradient(180deg,rgba(10,20,48,.9),rgba(5,10,26,.95))] shadow-[8px_0_30px_rgba(0,0,0,.35)]">
+      <div className="flex flex-col items-center text-center gap-1 pb-3">
+        <LogoCube />
+        <div className="font-display font-extrabold tracking-wide text-[22px] leading-none mt-1">OMNISTOCK</div>
+        <div className="text-[12px] text-slate-300">Intelligent Warehouse</div>
       </div>
-      <nav className="flex flex-col gap-1 mt-2">
+      <nav className="flex flex-col gap-1.5 mt-1">
         {NAV.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end
-            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-display font-semibold transition-all ${
-              isActive ? 'bg-gradient-to-r from-blue/35 to-violet/20 text-white border border-cyan/40 shadow-[0_0_16px_rgba(52,120,255,.35)]'
-                       : 'text-slate-300 hover:bg-white/5 border border-transparent'}`}>
-            <Icon size={18} />{label}
+          <NavLink key={to} to={to} className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-display font-semibold transition-colors ${isActive(to) ? 'text-white' : 'text-slate-300 hover:text-white hover:bg-white/5'}`}>
+            {isActive(to) && <motion.span layoutId="nav-active" transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#2f6bff] to-[#1c3e9e]/70 border border-cyan/50 shadow-[0_0_18px_rgba(52,120,255,.55)]" />}
+            <Icon size={19} className="relative" /><span className="relative">{label}</span>
           </NavLink>
         ))}
       </nav>
       <div className="mt-auto panel p-3">
-        <div className="text-[12px] text-slate-400 font-display mb-2 flex items-center gap-1.5"><Gauge size={14} /> Environment Mode</div>
+        <div className="text-[12px] text-slate-300 font-display mb-2 flex items-center gap-2">
+          <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald pulse-dot' : 'bg-danger'}`} /> Environment Mode
+        </div>
         <div className="grid grid-cols-3 gap-1">
           {['easy', 'medium', 'hard'].map(d => (
             <button key={d} onClick={() => configure({ difficulty: d })}
-              className={`text-[11px] py-1.5 rounded-lg font-display font-bold capitalize border ${
-                diff === d ? 'bg-blue/40 border-cyan text-white' : 'border-blue/30 text-slate-400 hover:text-white'}`}>{d}</button>
+              className={`text-[11.5px] py-1.5 rounded-lg font-display font-bold capitalize border transition-colors ${diff === d ? 'bg-blue/45 border-cyan text-white' : 'border-blue/30 text-slate-400 hover:text-white'}`}>{d}</button>
           ))}
         </div>
-        <div className="text-[10px] text-slate-500 mt-2 leading-snug">Applies from the next episode.{config?.adaptive_difficulty ? ' Adaptive difficulty is on.' : ''}</div>
+        <div className="text-[10.5px] text-slate-500 mt-2 leading-snug">Next episode{config?.adaptive_difficulty ? ' · adaptive ON' : ''}</div>
       </div>
     </aside>
-  )
-}
-
-function Header() {
-  const { connected, status, episode, snapshot, session } = useSim()
-  return (
-    <header className="flex items-center gap-3 px-5 py-3 border-b border-blue/20">
-      <div>
-        <h1 className="font-display font-extrabold text-[22px] leading-none tracking-wide">
-          OMNI<span className="text-cyan text-glow">STOCK</span> <span className="text-slate-400 font-semibold text-[15px]">Command Center</span>
-        </h1>
-        <div className="text-[11px] text-slate-400 mt-1">Multi-robot warehouse · Tabular RL · Digital twin</div>
-      </div>
-      <div className="ml-auto flex items-center gap-2.5 flex-wrap justify-end">
-        <span className="chip">
-          <span className={`w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald pulse-dot' : 'bg-danger'}`} />
-          {connected ? 'System Online' : 'Backend Offline'}
-        </span>
-        <span className="chip"><Activity size={14} className="text-cyan" /> {status === 'running' ? 'Running' : status === 'paused' ? 'Paused' : 'Idle'}</span>
-        <span className="chip">Episode <b className="text-cyan">{episode || '—'}</b> · Step <b className="text-cyan">{snapshot ? `${snapshot.step}/${snapshot.max_steps}` : '—'}</b></span>
-        <span className="chip">Success Rate <b className="text-emerald">{pct(session?.success_rate)}</b></span>
-        <span className="chip">Avg Reward <b className="text-amber">{fmt(session?.avg_reward)}</b></span>
-      </div>
-    </header>
   )
 }
 
@@ -92,26 +85,36 @@ function ErrorToast() {
   )
 }
 
+function OfflineBanner() {
+  const { connected } = useSim()
+  if (connected) return null
+  return <div className="absolute top-2 left-1/2 -translate-x-1/2 z-40 chip chip-red"><span className="w-2 h-2 rounded-full bg-danger" />Backend offline — showing last confirmed state</div>
+}
+
 export default function App() {
+  const loc = useLocation()
   return (
     <div className="h-full flex">
       <Sidebar />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <Header />
-        <main className="flex-1 min-h-0 overflow-auto scroll-thin p-4">
-          <Routes>
+      <main className="relative flex-1 min-w-0 overflow-auto scroll-thin p-4">
+        <OfflineBanner />
+        <Suspense fallback={<div className="h-full grid place-items-center text-slate-400 font-display">Loading 3D scene…</div>}>
+          <Routes location={loc}>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/simulation" element={<SimulationPage mode="3d" />} />
-            <Route path="/2d" element={<SimulationPage mode="2d" />} />
+            <Route path="/dashboard" element={<Navigate to="/" replace />} />
+            <Route path="/simulation/3d" element={<Simulation3D />} />
+            <Route path="/simulation" element={<Navigate to="/simulation/3d" replace />} />
+            <Route path="/simulation/2d" element={<Simulation2D />} />
+            <Route path="/2d" element={<Simulation2D />} />
             <Route path="/training" element={<TrainingPage />} />
-            <Route path="/analytics" element={<TrainingPage analytics />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/voice" element={<VoicePage />} />
             <Route path="/algorithms" element={<AlgorithmsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/about" element={<AboutPage />} />
           </Routes>
-        </main>
-      </div>
+        </Suspense>
+      </main>
       <ErrorToast />
     </div>
   )

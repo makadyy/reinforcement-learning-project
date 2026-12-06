@@ -1,0 +1,143 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
+import { api } from '../api/client'
+import { ROBOT_COLORS, useSim } from './sim'
+
+export type OmniState = 'IDLE' | 'GREETING' | 'LISTENING' | 'THINKING' | 'SPEAKING' | 'EXPLAINING' | 'WARNING' | 'CELEBRATING'
+type Mood = Exclude<OmniState, 'IDLE' | 'LISTENING' | 'THINKING' | 'SPEAKING'>
+
+type Ctx = {
+  state: OmniState
+  bubble: string
+  audioEnabled: boolean
+  audioNote: string | null
+  speaking: boolean
+  level: MutableRefObject<number>
+  say: (text: string, mood?: Mood) => Promise<void>
+  ask: (text: string) => Promise<string>
+  setListening: (on: boolean) => void
+  enableAudio: () => Promise<void>
+  disableAudio: () => void
+}
+
+const OmniContext = createContext<Ctx | null>(null)
+const WARN = new Set(['collision', 'battery_depleted', 'battery_warning', 'aisle_blocked', 'charger_outage', 'deadline_missed'])
+
+const strip = (m: string) => m.replace(/^Robot \d+\s*/i, '').replace(/\brobot_(\d+)/gi, 'Robot #$1')
+function robotName(id?: string | null) { return id ? ROBOT_COLORS[id]?.label ?? id : 'A robot' }
+
+export function OmniProvider({ children }: { children: ReactNode }) {
+  const { events } = useSim()
+  const [state, setState] = useState<OmniState>('GREETING')
+  const [bubble, setBubble] = useState("Welcome to OMNISTOCK! I'm OMNI, your warehouse assistant.")
+  const [audioEnabled, setAudioEnabled] = useState(false)
+  const [audioNote, setAudioNote] = useState<string | null>(null)
+  const [speaking, setSpeaking] = useState(false)
+  const level = useRef(0)
+  const ctxRef = useRef<AudioContext | null>(null)
+  const srcRef = useRef<AudioBufferSourceNode | null>(null)
+  const idleTimer = useRef<number | undefined>(undefined)
+  const seen = useRef<Set<string> | null>(null)
+  const lastReaction = useRef(0)
+  const audioOn = useRef(false)
+
+  const backToIdle = useCallback((ms: number) => {
+    window.clearTimeout(idleTimer.current)
+    idleTimer.current = window.setTimeout(() => setState('IDLE'), ms)
+  }, [])
+
+  useEffect(() => { backToIdle(3500); return () => window.clearTimeout(idleTimer.current) }, [backToIdle])
+
+  /** Plays real offline TTS from the backend; OMNI only enters SPEAKING while that audio is actually playing. */
+  const playTTS = useCallback(async (text: string, mood: Mood) => {
+    const ac = ctxRef.current
+    if (!ac) return false
+    const res = await fetch('/api/v1/ext/voice_interaction/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
+    if (!res.ok) { setAudioNote('TTS unavailable on the backend'); return false }
+    const data = await res.json()
+    const bytes = Uint8Array.from(atob(data.audio_base64), c => c.charCodeAt(0))
+    const buf = await ac.decodeAudioData(bytes.buffer)
+    srcRef.current?.stop()
+    const src = ac.createBufferSource(); src.buffer = buf
+    const an = ac.createAnalyser(); an.fftSize = 512
+    src.connect(an); an.connect(ac.destination)
+    const arr = new Float32Array(an.fftSize)
+    let raf = 0
+    const tick = () => { an.getFloatTimeDomainData(arr); let s = 0; for (const v of arr) s += v * v; level.current = Math.sqrt(s / arr.length); raf = requestAnimationFrame(tick) }
+    srcRef.current = src
+    window.clearTimeout(idleTimer.current)
+    setSpeaking(true)
+    setState(mood === 'EXPLAINING' ? 'SPEAKING' : mood)
+    src.onended = () => { cancelAnimationFrame(raf); level.current = 0; setSpeaking(false); if (srcRef.current === src) backToIdle(600) }
+    src.start(); tick()
+    return true
+  }, [backToIdle])
+
+  const say = useCallback(async (text: string, mood: Mood = 'EXPLAINING') => {
+    setBubble(text)
+    setState(mood)
+    if (audioOn.current) {
+      try { if (await playTTS(text, mood)) return } catch (e: any) { setAudioNote(`Audio failed: ${e.message}`) }
+    }
+    backToIdle(Math.min(7000, 2200 + text.length * 45))
+  }, [playTTS, backToIdle])
+
+  const ask = useCallback(async (text: string) => {
+    window.clearTimeout(idleTimer.current)
+    setState('THINKING'); setBubble('…')
+    try {
+      const r = await api.command(text)
+      await say(r.reply, r.action ? 'EXPLAINING' : 'EXPLAINING')
+      return r.reply
+    } catch (e: any) {
+      await say(`I could not reach the backend: ${e.message}`, 'WARNING')
+      return ''
+    }
+  }, [say])
+
+  const setListening = useCallback((on: boolean) => {
+    window.clearTimeout(idleTimer.current)
+    if (on) { setState('LISTENING'); setBubble("I'm listening… try “start simulation”.") } else backToIdle(400)
+  }, [backToIdle])
+
+  const enableAudio = useCallback(async () => {
+    try {
+      const ac = ctxRef.current ?? new AudioContext()
+      await ac.resume()
+      ctxRef.current = ac; audioOn.current = true
+      setAudioEnabled(true); setAudioNote(null)
+      await say("Audio enabled. I will read out deliveries and warnings.", 'GREETING')
+    } catch (e: any) { setAudioNote(`Could not enable audio: ${e.message}`) }
+  }, [say])
+  const disableAudio = useCallback(() => { audioOn.current = false; setAudioEnabled(false); srcRef.current?.stop() }, [])
+
+  // React to real backend events only; dedupe; never replay history that existed before this page loaded.
+  useEffect(() => {
+    const key = (e: typeof events[number]) => `${e.time}|${e.type}|${e.robot_id ?? ''}|${e.message}`
+    if (seen.current == null) { seen.current = new Set(events.map(key)); return }
+    const fresh = events.filter(e => !seen.current!.has(key(e)))
+    fresh.forEach(e => seen.current!.add(key(e)))
+    if (seen.current.size > 600) seen.current = new Set(events.map(key))
+    if (!fresh.length || speaking || Date.now() - lastReaction.current < 4000) return
+    const del = fresh.find(e => e.type === 'package_delivered')
+    const warn = fresh.find(e => WARN.has(e.type))
+    if (warn && warn.type !== 'battery_warning') {
+      lastReaction.current = Date.now(); say(`Warning! ${warn.robot_id ? robotName(warn.robot_id) + ': ' : ''}${strip(warn.message)}`, 'WARNING')
+    } else if (del) {
+      lastReaction.current = Date.now(); say(`Great! ${robotName(del.robot_id)} ${strip(del.message)}`, 'CELEBRATING')
+    } else if (warn) {
+      lastReaction.current = Date.now(); say(`${robotName(warn.robot_id)}: ${strip(warn.message)}`, 'WARNING')
+    }
+  }, [events, say, speaking])
+
+  return (
+    <OmniContext.Provider value={{ state, bubble, audioEnabled, audioNote, speaking, level, say, ask, setListening, enableAudio, disableAudio }}>
+      {children}
+    </OmniContext.Provider>
+  )
+}
+
+export function useOmni() {
+  const c = useContext(OmniContext)
+  if (!c) throw new Error('useOmni outside OmniProvider')
+  return c
+}

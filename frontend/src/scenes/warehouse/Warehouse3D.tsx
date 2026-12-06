@@ -1,169 +1,293 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, Instance, Instances, Line, MeshReflectorMaterial, OrbitControls, RoundedBox, Sparkles } from '@react-three/drei'
-import { useEffect, useMemo, useRef } from 'react'
+import { Html, Line, MeshReflectorMaterial, OrbitControls, RoundedBox } from '@react-three/drei'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { Layout, RobotView, Snapshot } from '../../api/client'
 import { ROBOT_COLORS } from '../../stores/sim'
+import { RobotModel } from '../../three/RobotModel'
 
+/** DATA_MODELS §coordinates: origin top-left, x → east, y → south. 3D maps x → world X, y → world Z. */
 const cell = (x: number, y: number, h = 0) => new THREE.Vector3(x - 5.5, h, y - 5.5)
-const STATUS_COLOR: Record<string, string> = {
-  active: '#29e6a0', finished: '#19e5ff', crashed: '#ff496f', depleted: '#ffb84d', timeout: '#9b5cff',
+const HEADING: Record<string, number> = { UP: Math.PI, DOWN: 0, LEFT: -Math.PI / 2, RIGHT: Math.PI / 2 }
+const glow = (c: string, k = 2) => new THREE.Color(c).multiplyScalar(k)
+
+export type CamView = 'cinematic' | 'top' | 'focus' | 'hero'
+
+/* ================================================================ instancing helper */
+type Item = { p: [number, number, number]; s: [number, number, number]; c?: string }
+function Boxes({ items, material, castShadow = false }: { items: Item[]; material: THREE.Material; castShadow?: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const m = ref.current
+    if (!m) return
+    const o = new THREE.Object3D()
+    const col = new THREE.Color()
+    items.forEach((it, i) => {
+      o.position.set(...it.p); o.scale.set(...it.s); o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+      if (it.c) m.setColorAt(i, col.set(it.c))
+    })
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  }, [items])
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow={castShadow} receiveShadow>
+      <boxGeometry args={[1, 1, 1]} />
+      <primitive object={material} attach="material" />
+    </instancedMesh>
+  )
 }
 
-/* ---------------------------------------------------------------- floor */
+const M = {
+  upright: new THREE.MeshStandardMaterial({ color: '#2a63e8', metalness: 0.75, roughness: 0.3, emissive: '#0b2a8a', emissiveIntensity: 0.35 }),
+  beam: new THREE.MeshStandardMaterial({ color: '#ff6417', metalness: 0.55, roughness: 0.4, emissive: '#6a1c00', emissiveIntensity: 0.3 }),
+  deck: new THREE.MeshStandardMaterial({ color: '#2b3346', metalness: 0.8, roughness: 0.5 }),
+  carton: new THREE.MeshStandardMaterial({ roughness: 0.88 }),
+  pallet: new THREE.MeshStandardMaterial({ color: '#8a6538', roughness: 0.9 }),
+  steel: new THREE.MeshStandardMaterial({ color: '#3a4458', metalness: 0.8, roughness: 0.35 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#0c1428', metalness: 0.3, roughness: 0.8 }),
+  light: new THREE.MeshBasicMaterial({ color: glow('#dfe9ff', 2.4), toneMapped: false }),
+  hazard: new THREE.MeshBasicMaterial({ color: '#ffc400' }),
+}
+const CARTONS = ['#c99a5e', '#b98a52', '#d4a96c', '#a97b45', '#ddb47a']
+const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+
+/** Storage rack geometry for one footprint cell: blue uprights, orange beams, levels of cartons. */
+function rackItems(cx: number, cz: number, seed: number, levels = [0.1, 0.56, 1.02], height = 1.48, depth = 0.9, big = false) {
+  const up: Item[] = [], bm: Item[] = [], dk: Item[] = [], bx: Item[] = [], pl: Item[] = []
+  for (const [dx, dz] of [[-0.45, -depth / 2], [0.45, -depth / 2], [-0.45, depth / 2], [0.45, depth / 2]])
+    up.push({ p: [cx + dx, height / 2, cz + dz], s: [0.05, height, 0.05] })
+  levels.forEach((h, j) => {
+    for (const dz of [-depth / 2, depth / 2]) bm.push({ p: [cx, h + 0.05, cz + dz], s: [0.95, 0.06, 0.045] })
+    dk.push({ p: [cx, h + 0.075, cz], s: [0.9, 0.015, depth - 0.04] })
+    if (j === 0) pl.push({ p: [cx, h + 0.11, cz], s: [0.8, 0.05, depth - 0.12] })
+    const n = 2 + Math.floor(rnd(seed + j) * 2)
+    for (let k = 0; k < n; k++) {
+      const r = rnd(seed * 3 + j * 7 + k)
+      if (r < 0.12) continue
+      const w = big ? 0.22 + r * 0.14 : 0.17 + r * 0.1, hh = big ? 0.2 + rnd(seed + k * 5 + j) * 0.22 : 0.13 + rnd(seed + k * 5 + j) * 0.14
+      const x = cx - 0.32 + (k / Math.max(1, n - 1)) * 0.64
+      bx.push({ p: [x, h + 0.09 + (j === 0 ? 0.05 : 0) + hh / 2, cz + (rnd(seed + k) - 0.5) * 0.2], s: [w, hh, big ? 0.3 + r * 0.25 : 0.24 + r * 0.14], c: CARTONS[Math.floor(r * 5)] })
+    }
+  })
+  return { up, bm, dk, bx, pl }
+}
+type RackAcc = ReturnType<typeof rackItems>
+const emptyAcc = (): RackAcc => ({ up: [], bm: [], dk: [], bx: [], pl: [] })
+const merge = (acc: RackAcc, r: RackAcc) => { (Object.keys(acc) as (keyof RackAcc)[]).forEach(k => acc[k].push(...r[k])) }
+
+function RackSet({ acc, shadows }: { acc: RackAcc; shadows: boolean }) {
+  return (
+    <group>
+      <Boxes items={acc.up} material={M.upright} castShadow={shadows} />
+      <Boxes items={acc.bm} material={M.beam} />
+      <Boxes items={acc.dk} material={M.deck} />
+      <Boxes items={acc.pl} material={M.pallet} />
+      <Boxes items={acc.bx} material={M.carton} castShadow={shadows} />
+    </group>
+  )
+}
+
+function Racks({ shelves }: { shelves: number[][] }) {
+  const acc = useMemo(() => {
+    const a = emptyAcc()
+    shelves.forEach(([x, y], i) => { const c = cell(x, y); merge(a, rackItems(c.x, c.z, i + 1)) })
+    return a
+  }, [shelves])
+  return <RackSet acc={acc} shadows />
+}
+
+/* ================================================================ building (set dressing, not simulation data) */
+function Building({ showCeiling }: { showCeiling: boolean }) {
+  const deco = useMemo(() => {
+    const a = emptyAcc()
+    let s = 500
+    for (const z of [-8.2, -10.2, -12.2]) for (let x = -11; x <= 11; x++) merge(a, rackItems(x + 0.5, z, s++, [0.13, 0.85, 1.57, 2.29], 3.0, 0.9, true))
+    for (const x of [-8.4, 8.4, -10.4, 10.4]) for (let z = -6; z <= 5; z++) merge(a, rackItems(x, z + 0.5, s++, [0.13, 0.85, 1.57, 2.29], 3.0, 0.9, true))
+    return a
+  }, [])
+  const columns = useMemo(() => {
+    const out: Item[] = [], bands: Item[] = []
+    for (const x of [-7, 7]) for (const z of [-7, -2.5, 2]) {
+      out.push({ p: [x, 3.8, z], s: [0.32, 7.6, 0.32] })
+      bands.push({ p: [x, 0.35, z], s: [0.36, 0.7, 0.36] })
+    }
+    return { out, bands }
+  }, [])
+  const lights = useMemo(() => {
+    const out: Item[] = []
+    for (const z of [-10, -6, -2, 2, 6]) for (const x of [-6, -2, 2, 6]) out.push({ p: [x, 7.4, z], s: [1.6, 0.06, 0.22] })
+    return out
+  }, [])
+  return (
+    <group>
+      <RackSet acc={deco} shadows={false} />
+      <Boxes items={columns.out} material={M.steel} castShadow />
+      <Boxes items={columns.bands} material={M.hazard} />
+      <mesh position={[0, 3.5, -14]} material={M.wall}><boxGeometry args={[34, 7, 0.3]} /></mesh>
+      <mesh position={[-13, 3.5, -2]} material={M.wall}><boxGeometry args={[0.3, 7, 26]} /></mesh>
+      <mesh position={[13, 3.5, -2]} material={M.wall}><boxGeometry args={[0.3, 7, 26]} /></mesh>
+      {[-9, -3, 3, 9].map(x => <mesh key={x} position={[x, 3.2, -13.8]}><boxGeometry args={[0.1, 4.5, 0.05]} /><meshBasicMaterial color={glow('#3478ff', 2.2)} toneMapped={false} /></mesh>)}
+      {showCeiling && <Boxes items={lights} material={M.light} />}
+      {showCeiling && [[-4, -4], [4, -4], [-4, 4], [4, 4]].map(([x, z], i) => <pointLight key={i} position={[x, 6.8, z]} intensity={14} distance={11} color="#cfe0ff" />)}
+    </group>
+  )
+}
+
+/* ================================================================ floor */
 function Floor() {
   const grid = useMemo(() => {
     const pts: number[] = []
-    for (let i = 0; i <= 12; i++) {
-      pts.push(i - 6, 0.004, -6, i - 6, 0.004, 6, -6, 0.004, i - 6, 6, 0.004, i - 6)
-    }
+    for (let i = 0; i <= 12; i++) pts.push(i - 6, 0.006, -6, i - 6, 0.006, 6, -6, 0.006, i - 6, 6, 0.006, i - 6)
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
     return g
   }, [])
-  return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <planeGeometry args={[40, 40]} />
-        <MeshReflectorMaterial blur={[300, 80]} resolution={1024} mixBlur={1} mixStrength={18} roughness={0.85}
-          depthScale={1} minDepthThreshold={0.4} maxDepthThreshold={1.2} color="#0a1024" metalness={0.6} mirror={0.5} />
-      </mesh>
-      <lineSegments geometry={grid}>
-        <lineBasicMaterial color="#1f5fff" transparent opacity={0.28} />
-      </lineSegments>
-      {/* yellow / black safety border */}
-      {[[0, -6.08, 12.3, 0.08], [0, 6.08, 12.3, 0.08], [-6.08, 0, 0.08, 12.3], [6.08, 0, 0.08, 12.3]].map(([x, z, w, d], i) => (
-        <mesh key={i} position={[x, 0.006, z]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[w, d]} />
-          <meshBasicMaterial color="#ffc400" />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-/* ---------------------------------------------------------------- racks */
-const BOX_COLORS = ['#b9864f', '#c99a5e', '#a8743f', '#d2a86b']
-function Racks({ shelves }: { shelves: number[][] }) {
-  const boxes = useMemo(() => {
-    const out: { p: [number, number, number]; s: number; c: string }[] = []
-    shelves.forEach(([x, y], i) => {
-      ;[0.18, 0.66].forEach((h, j) => {
-        for (let k = 0; k < 2; k++) {
-          if ((i * 7 + j * 3 + k) % 5 === 0) continue
-          const v = cell(x, y, h + 0.17)
-          out.push({ p: [v.x + (k ? 0.2 : -0.2), v.y, v.z + (((i + j + k) % 3) - 1) * 0.08], s: 0.28 + ((i + k) % 3) * 0.03, c: BOX_COLORS[(i + j + k) % 4] })
-        }
-      })
-    })
+  const dashes = useMemo(() => {
+    const out: Item[] = []
+    for (let i = 0; i < 24; i++) {
+      const t = -6 + i * 0.5 + 0.12
+      out.push({ p: [t, 0.008, -6.12], s: [0.24, 0.005, 0.07] }, { p: [t, 0.008, 6.12], s: [0.24, 0.005, 0.07] })
+      out.push({ p: [-6.12, 0.008, t], s: [0.07, 0.005, 0.24] }, { p: [6.12, 0.008, t], s: [0.07, 0.005, 0.24] })
+    }
     return out
-  }, [shelves])
+  }, [])
   return (
     <group>
-      <Instances limit={shelves.length * 4} castShadow>
-        <boxGeometry args={[0.05, 1.15, 0.05]} />
-        <meshStandardMaterial color="#2f63d8" metalness={0.7} roughness={0.35} emissive="#1030a0" emissiveIntensity={0.25} />
-        {shelves.flatMap(([x, y]) => [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([dx, dz], j) => {
-          const v = cell(x, y, 0.575)
-          return <Instance key={`${x}-${y}-${j}`} position={[v.x + dx, v.y, v.z + dz]} />
-        }))}
-      </Instances>
-      <Instances limit={shelves.length * 2} receiveShadow castShadow>
-        <boxGeometry args={[0.9, 0.04, 0.9]} />
-        <meshStandardMaterial color="#ff7a1a" metalness={0.5} roughness={0.5} emissive="#8a2d00" emissiveIntensity={0.25} />
-        {shelves.flatMap(([x, y]) => [0.16, 0.64, 1.12].slice(0, 2).map((h, j) => {
-          const v = cell(x, y, h)
-          return <Instance key={`${x}-${y}-p${j}`} position={[v.x, v.y, v.z]} />
-        }))}
-      </Instances>
-      <Instances limit={boxes.length} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial roughness={0.85} />
-        {boxes.map((b, i) => <Instance key={i} position={b.p} scale={b.s} color={b.c} />)}
-      </Instances>
+      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[60, 60]} />
+        <MeshReflectorMaterial blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={5} roughness={0.75}
+          depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#151d30" metalness={0.55} mirror={0.4} />
+      </mesh>
+      <lineSegments geometry={grid}><lineBasicMaterial color="#2f6bff" transparent opacity={0.22} /></lineSegments>
+      <Boxes items={dashes} material={M.hazard} />
     </group>
   )
 }
 
-/* ---------------------------------------------------------------- stations */
-function Pad({ x, y, color, label, offline }: { x: number; y: number; color: string; label: string; offline?: boolean }) {
+/* ================================================================ stations */
+function HexPad({ x, y, color }: { x: number; y: number; color: string }) {
   const ring = useRef<THREE.Mesh>(null)
   useFrame(({ clock }) => {
-    if (ring.current) ring.current.rotation.z = clock.elapsedTime * 0.8
+    if (!ring.current) return
+    const p = (clock.elapsedTime * 0.6) % 1
+    ring.current.scale.setScalar(1 + p * 0.45)
+    ;(ring.current.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - p)
   })
-  const c = offline ? '#ff496f' : color
   return (
-    <group position={cell(x, y)}>
-      <mesh rotation-x={-Math.PI / 2} position-y={0.012}>
-        <planeGeometry args={[0.86, 0.86]} />
-        <meshBasicMaterial color={c} transparent opacity={0.22} />
-      </mesh>
-      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.02}>
-        <ringGeometry args={[0.32, 0.4, 6]} />
-        <meshBasicMaterial color={c} toneMapped={false} />
-      </mesh>
-      <Html position={[0, 0.5, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
-        <div className="font-display text-[11px] font-bold px-1.5 rounded" style={{ color: c, background: 'rgba(5,8,22,.75)', border: `1px solid ${c}` }}>{label}</div>
-      </Html>
+    <group position={cell(x, y, 0.012)} rotation-x={-Math.PI / 2}>
+      <mesh><circleGeometry args={[0.42, 6]} /><meshBasicMaterial color={color} transparent opacity={0.16} /></mesh>
+      <mesh><ringGeometry args={[0.36, 0.43, 6]} /><meshBasicMaterial color={glow(color, 2.2)} toneMapped={false} /></mesh>
+      <mesh ref={ring}><ringGeometry args={[0.4, 0.43, 6]} /><meshBasicMaterial color={glow(color, 2)} transparent toneMapped={false} /></mesh>
     </group>
   )
 }
 
-function Charger({ x, y, online, id }: { x: number; y: number; online: boolean; id: string }) {
-  const c = online ? '#29e6a0' : '#ff496f'
+const LabelsCtx = createContext(true)
+function StationLabel({ text, color, h = 1.25 }: { text: string; color: string; h?: number }) {
+  if (!useContext(LabelsCtx)) return null
   return (
-    <>
-    <Pad x={x} y={y} color={c} label={id} offline={!online} />
-    <group position={cell(x, y)}>
-      <group position={[0.3, 0, y === 0 ? -0.3 : 0.3]}>
-        <RoundedBox args={[0.32, 1.1, 0.3]} radius={0.05} position-y={0.55} castShadow>
-          <meshStandardMaterial color="#d9e3f0" metalness={0.6} roughness={0.3} />
-        </RoundedBox>
-        <mesh position={[0, 0.65, y === 0 ? 0.16 : -0.16]}>
-          <boxGeometry args={[0.2, 0.55, 0.02]} />
-          <meshBasicMaterial color={c} toneMapped={false} />
-        </mesh>
-        <pointLight color={c} intensity={2} distance={2.2} position-y={0.8} />
+    <Html position={[0, h, 0]} center distanceFactor={10} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      <div className="font-display text-[13px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap" style={{ color: '#fff', background: 'rgba(4,7,19,.78)', border: `1.5px solid ${color}`, boxShadow: `0 0 10px ${color}` }}>{text}</div>
+    </Html>
+  )
+}
+
+function PickupStation({ x, y, id }: { x: number; y: number; id: string }) {
+  return (
+    <group>
+      <HexPad x={x} y={y} color="#18e7ff" />
+      <group position={cell(x, y)}>
+        <group position={[-0.62, 0, 0]}>
+          <RoundedBox args={[0.32, 0.42, 0.86]} radius={0.03} position-y={0.21} material={M.steel} castShadow />
+          <mesh position={[0, 0.425, 0]}><boxGeometry args={[0.3, 0.01, 0.84]} /><meshBasicMaterial color={glow('#18e7ff', 1.6)} toneMapped={false} /></mesh>
+          <mesh position={[0, 0.54, 0.18]} material={M.carton}><boxGeometry args={[0.24, 0.22, 0.26]} /></mesh>
+          <mesh position={[0, 0.52, -0.18]} material={M.carton}><boxGeometry args={[0.22, 0.18, 0.24]} /></mesh>
+        </group>
+        <StationLabel text={id} color="#18e7ff" />
       </group>
     </group>
-    </>
   )
 }
 
-/* ---------------------------------------------------------------- forklift (moving obstacle) */
-function Forklift({ x, y, nx, ny, speed }: { x: number; y: number; nx: number; ny: number; speed: number }) {
+function DeliveryStation({ x, y, id }: { x: number; y: number; id: string }) {
+  return (
+    <group>
+      <HexPad x={x} y={y} color="#ffb648" />
+      <group position={cell(x, y)}>
+        <group position={[0.6, 0, 0]}>
+          {[-0.42, 0.42].map(z => <mesh key={z} position={[0, 0.7, z]} material={M.steel} castShadow><boxGeometry args={[0.08, 1.4, 0.08]} /></mesh>)}
+          <mesh position={[0, 1.4, 0]} material={M.steel}><boxGeometry args={[0.1, 0.1, 0.92]} /></mesh>
+          <mesh position={[-0.06, 1.4, 0]}><boxGeometry args={[0.02, 0.05, 0.86]} /><meshBasicMaterial color={glow('#ffb648', 2.4)} toneMapped={false} /></mesh>
+          <RoundedBox args={[0.3, 0.3, 0.7]} radius={0.03} position-y={0.15} material={M.deck} />
+        </group>
+        <StationLabel text={id} color="#ffb648" h={1.7} />
+      </group>
+    </group>
+  )
+}
+
+const BOLT = (() => {
+  const s = new THREE.Shape()
+  s.moveTo(0.04, 0.2); s.lineTo(-0.08, -0.01); s.lineTo(0.0, -0.01); s.lineTo(-0.04, -0.2); s.lineTo(0.09, 0.03); s.lineTo(0.01, 0.03); s.closePath()
+  return new THREE.ShapeGeometry(s)
+})()
+
+function ChargerTower({ x, y, id, online }: { x: number; y: number; id: string; online: boolean }) {
+  const c = online ? '#28e8a1' : '#ff4d70'
+  const panel = useRef<THREE.MeshBasicMaterial>(null)
+  useFrame(({ clock }) => { panel.current?.color.set(c).multiplyScalar(online ? 1.2 + Math.sin(clock.elapsedTime * 2) * 0.35 : (Math.sin(clock.elapsedTime * 8) > 0 ? 1.4 : 0.25)) })
+  // tower stands just outside the grid boundary behind its pad (chargers sit on the top/bottom edge rows), so it never overlaps a docked robot
+  return (
+    <group>
+      <HexPad x={x} y={y} color={c} />
+      <group position={cell(x, y)}>
+        <group position={[0, 0, y === 0 ? -0.8 : 0.8]} rotation-y={y === 0 ? 0 : Math.PI}>
+          <RoundedBox args={[0.5, 1.3, 0.34]} radius={0.06} position-y={0.65} castShadow>
+            <meshStandardMaterial color="#2a3142" metalness={0.75} roughness={0.3} />
+          </RoundedBox>
+          <mesh position={[0, 0.78, 0.172]}><planeGeometry args={[0.34, 0.8]} /><meshBasicMaterial ref={panel} toneMapped={false} transparent opacity={0.85} /></mesh>
+          {[0.98, 0.6].map(h => <mesh key={h} position={[0, h, 0.176]} geometry={BOLT}><meshBasicMaterial color="#04160f" /></mesh>)}
+          <mesh position={[0, 1.33, 0]}><boxGeometry args={[0.4, 0.04, 0.26]} /><meshBasicMaterial color={glow(c, 2.4)} toneMapped={false} /></mesh>
+          <pointLight color={c} intensity={3} distance={2.6} position={[0, 0.8, 0.5]} />
+        </group>
+        <StationLabel text={`${id}${online ? '' : ' OFFLINE'}`} color={c} h={1.75} />
+      </group>
+    </group>
+  )
+}
+
+/* ================================================================ dynamic obstacles (backend-driven) */
+function Forklift({ x, y, nx, ny, tick }: { x: number; y: number; nx: number; ny: number; tick: number }) {
   const g = useRef<THREE.Group>(null)
   const beacon = useRef<THREE.MeshBasicMaterial>(null)
-  const target = cell(x, y)
-  useFrame(({ clock }, dt) => {
+  const from = useRef(cell(x, y)); const to = useRef(cell(x, y)); const t0 = useRef(0)
+  useEffect(() => { if (g.current) from.current.copy(g.current.position); to.current = cell(x, y); t0.current = performance.now() }, [x, y])
+  useFrame(({ clock }) => {
     if (!g.current) return
-    g.current.position.lerp(target, 1 - Math.exp(-dt * speed * 3))
-    const d = cell(nx, ny).sub(target)
+    const a = Math.min(1, (performance.now() - t0.current) / (tick * 900))
+    g.current.position.lerpVectors(from.current, to.current, a * a * (3 - 2 * a))
+    const d = cell(nx, ny).sub(to.current)
     if (d.lengthSq() > 0.01) {
       const want = Math.atan2(d.x, d.z)
-      g.current.rotation.y += Math.atan2(Math.sin(want - g.current.rotation.y), Math.cos(want - g.current.rotation.y)) * Math.min(1, dt * 6)
+      g.current.rotation.y += Math.atan2(Math.sin(want - g.current.rotation.y), Math.cos(want - g.current.rotation.y)) * 0.15
     }
-    if (beacon.current) beacon.current.color.set(Math.sin(clock.elapsedTime * 10) > 0 ? '#ffb84d' : '#5a2a00')
+    beacon.current?.color.set(Math.sin(clock.elapsedTime * 10) > 0 ? glow('#ffb648', 3) : new THREE.Color('#3a1a00'))
   })
   return (
     <>
-      <group ref={g} position={target}>
-        <RoundedBox args={[0.5, 0.35, 0.62]} radius={0.06} position-y={0.25} castShadow>
-          <meshStandardMaterial color="#ffb000" metalness={0.4} roughness={0.4} />
-        </RoundedBox>
-        <mesh position={[0, 0.55, -0.15]} castShadow><boxGeometry args={[0.42, 0.3, 0.3]} /><meshStandardMaterial color="#222" /></mesh>
-        <mesh position={[0, 0.6, 0.33]}><boxGeometry args={[0.05, 0.9, 0.05]} /><meshStandardMaterial color="#444" /></mesh>
-        <mesh position={[0.12, 0.08, 0.5]}><boxGeometry args={[0.06, 0.03, 0.4]} /><meshStandardMaterial color="#888" metalness={0.8} /></mesh>
-        <mesh position={[-0.12, 0.08, 0.5]}><boxGeometry args={[0.06, 0.03, 0.4]} /><meshStandardMaterial color="#888" metalness={0.8} /></mesh>
-        <mesh position={[0, 0.78, -0.15]}><sphereGeometry args={[0.06, 12, 12]} /><meshBasicMaterial ref={beacon} toneMapped={false} /></mesh>
-        <Html position={[0, 1.05, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
-          <div className="text-[10px] font-bold text-amber font-display">⚠ FORKLIFT</div>
-        </Html>
+      <group ref={g} position={cell(x, y)}>
+        <RoundedBox args={[0.5, 0.34, 0.6]} radius={0.06} position-y={0.24} castShadow><meshStandardMaterial color="#f2a900" metalness={0.4} roughness={0.4} /></RoundedBox>
+        <mesh position={[0, 0.56, -0.14]} castShadow><boxGeometry args={[0.42, 0.32, 0.3]} /><meshStandardMaterial color="#1b1f29" /></mesh>
+        <mesh position={[0, 0.66, 0.32]} material={M.steel}><boxGeometry args={[0.06, 1.0, 0.05]} /></mesh>
+        {[-0.12, 0.12].map(dx => <mesh key={dx} position={[dx, 0.07, 0.5]} material={M.steel}><boxGeometry args={[0.06, 0.03, 0.42]} /></mesh>)}
+        {[-0.22, 0.22].flatMap(dx => [-0.18, 0.18].map(dz => <mesh key={`${dx}${dz}`} position={[dx, 0.08, dz]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.08, 0.08, 0.06, 14]} /><meshStandardMaterial color="#0b0d12" /></mesh>))}
+        <mesh position={[0, 0.78, -0.14]}><sphereGeometry args={[0.055, 12, 12]} /><meshBasicMaterial ref={beacon} toneMapped={false} /></mesh>
       </group>
       {(nx !== x || ny !== y) && (
-        <mesh position={cell(nx, ny, 0.015)} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[0.9, 0.9]} />
-          <meshBasicMaterial color="#ff496f" transparent opacity={0.28} />
+        <mesh position={cell(nx, ny, 0.014)} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[0.9, 0.9]} /><meshBasicMaterial color="#ff4d70" transparent opacity={0.22} />
         </mesh>
       )}
     </>
@@ -173,172 +297,236 @@ function Forklift({ x, y, nx, ny, speed }: { x: number; y: number; nx: number; n
 function Blocked({ x, y }: { x: number; y: number }) {
   return (
     <group position={cell(x, y)}>
-      <mesh position-y={0.35}><boxGeometry args={[0.9, 0.7, 0.9]} /><meshBasicMaterial color="#ff496f" transparent opacity={0.18} /></mesh>
-      <mesh position-y={0.35}><boxGeometry args={[0.9, 0.7, 0.9]} /><meshBasicMaterial color="#ff496f" wireframe /></mesh>
-      {[[-0.28, -0.28], [0.28, 0.28]].map(([dx, dz], i) => (
-        <mesh key={i} position={[dx, 0.17, dz]} castShadow><coneGeometry args={[0.1, 0.34, 16]} /><meshStandardMaterial color="#ff6a00" /></mesh>
+      <mesh position-y={0.3}><boxGeometry args={[0.92, 0.6, 0.92]} /><meshBasicMaterial color="#ff4d70" transparent opacity={0.12} /></mesh>
+      <mesh position-y={0.3}><boxGeometry args={[0.92, 0.6, 0.92]} /><meshBasicMaterial color={glow('#ff4d70', 1.6)} wireframe toneMapped={false} /></mesh>
+      {[[-0.3, -0.3], [0.3, 0.3], [0.3, -0.3]].map(([dx, dz], i) => (
+        <group key={i} position={[dx, 0, dz]}>
+          <mesh position-y={0.17} castShadow><coneGeometry args={[0.09, 0.34, 16]} /><meshStandardMaterial color="#ff6a00" /></mesh>
+          <mesh position-y={0.2}><cylinderGeometry args={[0.058, 0.07, 0.05, 16]} /><meshStandardMaterial color="#f5f5f5" /></mesh>
+        </group>
       ))}
     </group>
   )
 }
 
-/* ---------------------------------------------------------------- AMR robot */
-function Robot({ r, speed, selected, onSelect }: { r: RobotView; speed: number; selected: boolean; onSelect: () => void }) {
+/* ================================================================ robots */
+function RobotActor({ r, tick, selected, onSelect, showLabel, onPose }: {
+  r: RobotView; tick: number; selected: boolean; onSelect: () => void; showLabel: boolean; onPose?: (v: THREE.Vector3) => void
+}) {
   const g = useRef<THREE.Group>(null)
-  const wheels = useRef<THREE.Group>(null)
-  const lidar = useRef<THREE.Mesh>(null)
-  const chargeRing = useRef<THREE.Mesh>(null)
-  const col = ROBOT_COLORS[r.id]
-  const target = cell(r.x, r.y)
-  const heading = { UP: Math.PI, DOWN: 0, LEFT: -Math.PI / 2, RIGHT: Math.PI / 2 }[r.heading] ?? 0
-  const dead = r.status === 'crashed' || r.status === 'depleted'
-  useFrame(({ clock }, dt) => {
+  const spin = useRef(0)
+  const from = useRef(cell(r.x, r.y)); const to = useRef(cell(r.x, r.y)); const t0 = useRef(0)
+  const burst = useRef<THREE.Mesh>(null); const burstT = useRef(-1e9)
+  const lastDeliveries = useRef(r.deliveries); const lastStatus = useRef(r.status)
+  const look = ROBOT_COLORS[r.id] ?? ROBOT_COLORS.robot_1
+
+  // new confirmed snapshot → interpolate from the rendered pose to the confirmed cell, then stop
+  useEffect(() => {
+    if (g.current) from.current.copy(g.current.position)
+    to.current = cell(r.x, r.y); t0.current = performance.now()
+    if (from.current.distanceTo(to.current) > 2.5) from.current.copy(to.current) // reset / new episode: no sliding across the map
+  }, [r.x, r.y])
+  // success burst only after a confirmed delivery / completion
+  useEffect(() => {
+    if (r.deliveries > lastDeliveries.current || (r.status === 'finished' && lastStatus.current !== 'finished')) burstT.current = performance.now()
+    lastDeliveries.current = r.deliveries; lastStatus.current = r.status
+  }, [r.deliveries, r.status])
+
+  useFrame((_, dt) => {
     if (!g.current) return
     const before = g.current.position.clone()
-    g.current.position.lerp(target, 1 - Math.exp(-dt * speed * 3))
-    const moved = before.distanceTo(g.current.position)
-    const dr = Math.atan2(Math.sin(heading - g.current.rotation.y), Math.cos(heading - g.current.rotation.y))
-    g.current.rotation.y += dr * Math.min(1, dt * 8)
-    g.current.rotation.z = THREE.MathUtils.lerp(g.current.rotation.z, dead ? 0.35 : 0, dt * 4)
-    wheels.current?.children.forEach(w => { w.rotation.x += moved * 9 })
-    if (lidar.current) lidar.current.rotation.y = clock.elapsedTime * 4
-    if (chargeRing.current) {
-      const t = (clock.elapsedTime * 0.8) % 1
-      chargeRing.current.position.y = 0.05 + t * 0.9
-      ;(chargeRing.current.material as THREE.MeshBasicMaterial).opacity = r.anim === 'charging' ? 0.8 * (1 - t) : 0
+    const a = Math.min(1, (performance.now() - t0.current) / (tick * 900))
+    g.current.position.lerpVectors(from.current, to.current, a * a * (3 - 2 * a))
+    spin.current += before.distanceTo(g.current.position)
+    const want = HEADING[r.heading] ?? 0
+    g.current.rotation.y += Math.atan2(Math.sin(want - g.current.rotation.y), Math.cos(want - g.current.rotation.y)) * Math.min(1, dt * 9)
+    if (selected) onPose?.(g.current.position)
+    if (burst.current) {
+      const p = (performance.now() - burstT.current) / 1100
+      burst.current.visible = p >= 0 && p < 1
+      burst.current.scale.setScalar(0.6 + p * 1.8)
+      ;(burst.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 1 - p)
     }
   })
-  const statusColor = STATUS_COLOR[r.status] ?? '#29e6a0'
+
   return (
-    <group ref={g} position={target} scale={1.3} onClick={e => { e.stopPropagation(); onSelect() }}>
-      {/* chassis */}
-      <RoundedBox args={[0.66, 0.2, 0.72]} radius={0.07} position-y={0.17} castShadow>
-        <meshStandardMaterial color={dead ? '#3a3f4a' : '#e9eef6'} metalness={0.55} roughness={0.25} />
-      </RoundedBox>
-      <RoundedBox args={[0.6, 0.06, 0.66]} radius={0.03} position-y={0.29}>
-        <meshStandardMaterial color="#121a2e" metalness={0.6} roughness={0.4} />
-      </RoundedBox>
-      {/* neon light strip */}
-      <mesh position-y={0.12}>
-        <boxGeometry args={[0.68, 0.03, 0.74]} />
-        <meshBasicMaterial color={dead ? '#ff496f' : col.main} toneMapped={false} />
-      </mesh>
-      {/* front lights */}
-      {[-0.17, 0.17].map(dx => (
-        <mesh key={dx} position={[dx, 0.19, 0.365]}><boxGeometry args={[0.1, 0.04, 0.01]} /><meshBasicMaterial color="#d8f7ff" toneMapped={false} /></mesh>
-      ))}
-      {/* wheels */}
-      <group ref={wheels}>
-        {[[-0.3, 0.24], [0.3, 0.24], [-0.3, -0.24], [0.3, -0.24]].map(([dx, dz], i) => (
-          <mesh key={i} position={[dx, 0.08, dz]} rotation-z={Math.PI / 2}>
-            <cylinderGeometry args={[0.08, 0.08, 0.06, 16]} /><meshStandardMaterial color="#1a1a1a" />
-          </mesh>
-        ))}
+    <group ref={g} position={cell(r.x, r.y)} onClick={e => { e.stopPropagation(); onSelect() }}
+      onPointerOver={() => (document.body.style.cursor = 'pointer')} onPointerOut={() => (document.body.style.cursor = '')}>
+      <group scale={1.45}>
+        <RobotModel look={look} carrying={r.carrying} status={r.status} anim={r.anim} wheelSpin={spin} selected={selected} />
       </group>
-      {/* lidar */}
-      <mesh position={[0, 0.36, 0.2]}><cylinderGeometry args={[0.06, 0.07, 0.08, 20]} /><meshStandardMaterial color="#222b40" metalness={0.7} /></mesh>
-      <mesh ref={lidar} position={[0, 0.41, 0.2]}><cylinderGeometry args={[0.05, 0.05, 0.03, 6]} /><meshBasicMaterial color={col.main} toneMapped={false} /></mesh>
-      {/* status light */}
-      <mesh position={[0.22, 0.34, -0.25]}><sphereGeometry args={[0.035, 12, 12]} /><meshBasicMaterial color={statusColor} toneMapped={false} /></mesh>
-      {/* carried package */}
-      {r.carrying && (
-        <group position-y={0.47}>
-          <mesh castShadow><boxGeometry args={[0.36, 0.3, 0.36]} /><meshStandardMaterial color="#c99a5e" roughness={0.8} /></mesh>
-          <mesh position-y={0.151}><boxGeometry args={[0.37, 0.005, 0.08]} /><meshStandardMaterial color="#8a6a3c" /></mesh>
-        </group>
+      <pointLight color={look.main} intensity={2.2} distance={2} position-y={0.15} />
+      <mesh ref={burst} rotation-x={-Math.PI / 2} position-y={0.03} visible={false}>
+        <ringGeometry args={[0.5, 0.62, 48]} /><meshBasicMaterial color={glow('#28e8a1', 2.5)} transparent toneMapped={false} />
+      </mesh>
+      {showLabel && (
+        <Html position={[0, 1.05, 0]} center distanceFactor={10} zIndexRange={[20, 0]}>
+          <div onClick={onSelect} className="cursor-pointer select-none font-display text-[13px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap"
+            style={{ color: '#fff', background: 'rgba(4,7,19,.82)', border: `1.5px solid ${look.main}`, boxShadow: `0 0 12px ${look.main}` }}>
+            {look.label}{r.status === 'crashed' ? ' · CRASHED' : r.status === 'depleted' ? ' · BATTERY' : r.status === 'finished' ? ' ✓' : ''}
+          </div>
+        </Html>
       )}
-      {/* underglow + selection ring */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.01}>
-        <ringGeometry args={[0.42, selected ? 0.52 : 0.47, 40]} />
-        <meshBasicMaterial color={col.main} transparent opacity={selected ? 0.95 : 0.45} toneMapped={false} />
-      </mesh>
-      <pointLight color={col.main} intensity={1.6} distance={1.6} position-y={0.1} />
-      <mesh ref={chargeRing} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[0.4, 0.46, 32]} /><meshBasicMaterial color="#29e6a0" transparent opacity={0} toneMapped={false} />
-      </mesh>
-      <Html position={[0, 0.95, 0]} center distanceFactor={8} zIndexRange={[20, 0]}>
-        <div onClick={onSelect} className="cursor-pointer select-none font-display text-[13px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap"
-          style={{ color: '#fff', background: 'rgba(8,14,34,.85)', border: `1.5px solid ${col.main}`, boxShadow: `0 0 12px ${col.main}` }}>
-          {col.label}{dead ? ' ✖' : r.status === 'finished' ? ' ✔' : ''}
-        </div>
+    </group>
+  )
+}
+
+/** Glowing confirmed movement history (only cells the backend actually reported). */
+function Trail({ pts, color }: { pts: number[][]; color: string }) {
+  if (pts.length < 2) return null
+  return <Line points={pts.map(([x, y]) => cell(x, y, 0.03))} color={glow(color, 2.2)} lineWidth={4} transparent opacity={0.9} toneMapped={false} />
+}
+/** Environment-computed BFS guide to the current target (not the RL policy's plan) — drawn faint & dashed. */
+function Guide({ pts, color }: { pts: number[][]; color: string }) {
+  if (pts.length < 2) return null
+  return <Line points={pts.map(([x, y]) => cell(x, y, 0.025))} color={color} lineWidth={1.5} dashed dashSize={0.18} gapSize={0.14} transparent opacity={0.45} />
+}
+
+function TargetPin({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
+  const g = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => { if (g.current) { g.current.position.y = 1.55 + Math.sin(clock.elapsedTime * 2.2) * 0.08; g.current.rotation.y = clock.elapsedTime } })
+  return (
+    <group position={cell(x, y)}>
+      <group ref={g}>
+        <mesh position-y={0.18}><sphereGeometry args={[0.2, 24, 16]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.6} toneMapped={false} /></mesh>
+        <mesh position-y={-0.08} rotation-x={Math.PI}><coneGeometry args={[0.17, 0.42, 24]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.6} toneMapped={false} /></mesh>
+        <mesh position={[0, 0.18, 0.15]}><sphereGeometry args={[0.075, 12, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh position={[0, 0.18, -0.15]}><sphereGeometry args={[0.075, 12, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>
+      </group>
+      <mesh rotation-x={-Math.PI / 2} position-y={0.02}><ringGeometry args={[0.2, 0.27, 32]} /><meshBasicMaterial color={glow(color, 2)} toneMapped={false} /></mesh>
+      <mesh position-y={0.75}><cylinderGeometry args={[0.012, 0.012, 1.5, 6]} /><meshBasicMaterial color={color} transparent opacity={0.35} /></mesh>
+      <Html position={[0, 2.15, 0]} center distanceFactor={10} style={{ pointerEvents: 'none' }}>
+        <div className="font-display text-[11px] font-bold" style={{ color, textShadow: `0 0 8px ${color}` }}>{label}</div>
       </Html>
     </group>
   )
 }
 
-function Route({ r }: { r: RobotView }) {
-  const col = ROBOT_COLORS[r.id]
-  if (r.path.length < 2) return null
-  const pts = r.path.map(([x, y]) => cell(x, y, 0.03))
-  return <Line points={pts} color={col.main} lineWidth={3.5} transparent opacity={0.85} toneMapped={false} />
+/* ================================================================ camera */
+const VIEWS: Record<CamView, { pos: [number, number, number]; target: [number, number, number] }> = {
+  cinematic: { pos: [0.4, 8.6, 9.4], target: [0, 0, 0.9] },
+  hero: { pos: [-3.2, 3.4, 9.2], target: [2.2, 1.0, -1.5] },
+  top: { pos: [0, 15.5, 0.01], target: [0, 0, 0] },
+  focus: { pos: [0, 3.2, 4], target: [0, 0.3, 0] },
 }
 
-function TargetHolo({ x, y, color }: { x: number; y: number; color: string }) {
-  const cube = useRef<THREE.Mesh>(null)
-  useFrame(({ clock }) => {
-    if (cube.current) {
-      cube.current.rotation.y = clock.elapsedTime * 1.2
-      cube.current.position.y = 0.85 + Math.sin(clock.elapsedTime * 2) * 0.06
-    }
-  })
-  return (
-    <group position={cell(x, y)}>
-      <mesh position-y={0.4}>
-        <cylinderGeometry args={[0.36, 0.42, 0.8, 32, 1, true]} />
-        <meshBasicMaterial color={color} transparent opacity={0.13} side={THREE.DoubleSide} toneMapped={false} />
-      </mesh>
-      <mesh ref={cube}>
-        <boxGeometry args={[0.22, 0.22, 0.22]} />
-        <meshStandardMaterial color="#ffd27a" emissive={color} emissiveIntensity={0.6} />
-      </mesh>
-    </group>
-  )
-}
-
-/* ---------------------------------------------------------------- camera */
-function CameraRig({ mode, resetKey }: { mode: '3d' | 'top'; resetKey: number }) {
+function CameraRig({ view, resetKey, zoomCmd, focus }: { view: CamView; resetKey: number; zoomCmd: { id: number; factor: number }; focus: THREE.Vector3 | null }) {
   const { camera } = useThree()
   const controls = useRef<any>(null)
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null)
+  const userActive = useRef(false)
+
   useEffect(() => {
-    if (mode === 'top') camera.position.set(0, 15.5, 0.01)
-    else camera.position.set(-1, 8.2, 9)
-    controls.current?.target.set(0, 0, 0.3)
-    controls.current?.update()
-  }, [mode, resetKey, camera])
-  return <OrbitControls ref={controls} makeDefault enableDamping maxPolarAngle={Math.PI / 2.15} minDistance={4} maxDistance={26} />
+    const v = VIEWS[view]
+    goal.current = { pos: new THREE.Vector3(...v.pos), target: new THREE.Vector3(...v.target) }
+    userActive.current = false
+  }, [view, resetKey])
+
+  useEffect(() => {
+    if (!zoomCmd.id || !controls.current) return
+    const t = (controls.current.target as THREE.Vector3).clone()
+    goal.current = { pos: t.clone().add(camera.position.clone().sub(t).multiplyScalar(zoomCmd.factor)), target: t }
+    userActive.current = false
+  }, [zoomCmd, camera])
+
+  useFrame((_, dt) => {
+    const c = controls.current
+    if (!c) return
+    if (view === 'focus' && focus && !userActive.current) {
+      const target = focus.clone().setY(0.3)
+      goal.current = { pos: target.clone().add(new THREE.Vector3(1.8, 3.0, 3.6)), target }
+    }
+    if (goal.current && !userActive.current) {
+      const k = Math.min(1, dt * 3)
+      camera.position.lerp(goal.current.pos, k)
+      c.target.lerp(goal.current.target, k)
+      if (view !== 'focus' && camera.position.distanceTo(goal.current.pos) < 0.02) goal.current = null
+    }
+    c.update()
+  })
+  // a user who starts orbiting keeps control until they pick another view
+  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.1} minDistance={2.5} maxDistance={30}
+    onStart={() => { userActive.current = true; goal.current = null }} />
 }
 
-export function Warehouse3D({ layout, snapshot, speed, mode, resetKey, selected, onSelect, zoom }: {
-  layout: Layout; snapshot: Snapshot | null; speed: number; mode: '3d' | 'top'; resetKey: number;
-  selected: string; onSelect: (id: string) => void; zoom: number
+/* ================================================================ public component */
+function FirstFrame({ onReady }: { onReady?: () => void }) {
+  const done = useRef(false)
+  useFrame(() => { if (!done.current) { done.current = true; onReady?.() } })
+  return null
+}
+
+export function Warehouse3D({ layout, snapshot, trails, speed, view, resetKey, zoomCmd, selected, onSelect, showLabels = true, bloom = true, onReady }: {
+  layout: Layout; snapshot: Snapshot | null; trails: Record<string, number[][]>; speed: number; view: CamView; resetKey: number
+  zoomCmd: { id: number; factor: number }; selected: string; onSelect: (id: string) => void; showLabels?: boolean; bloom?: boolean; onReady?: () => void
 }) {
+  const tick = 1 / Math.max(0.25, speed)
   const chargers = snapshot?.chargers ?? layout.chargers.map(c => ({ ...c, online: true }))
+  const focus = useRef(new THREE.Vector3())
+  const hasFocus = !!snapshot?.robots.some(r => r.id === selected)
+  const v = VIEWS[view]
   return (
-    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 42, position: [-1, 8.2, 9], zoom }} gl={{ antialias: true }}>
-      <color attach="background" args={['#050816']} />
-      <fog attach="fog" args={['#050816', 16, 34]} />
-      <ambientLight intensity={0.35} />
-      <hemisphereLight args={['#7fb2ff', '#0a0f22', 0.5]} />
-      <directionalLight position={[6, 12, 6]} intensity={1.3} castShadow shadow-mapSize={[2048, 2048]}
+    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 45, position: v.pos, near: 0.1, far: 80 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}>
+      <color attach="background" args={['#050a18']} />
+      <fog attach="fog" args={['#060c1e', 14, 34]} />
+      <ambientLight intensity={0.28} />
+      <hemisphereLight args={['#8fb4ff', '#0a0f22', 0.55]} />
+      <directionalLight position={[5, 11, 7]} intensity={1.15} castShadow shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} />
-      <pointLight position={[-6, 4, -6]} color="#3478ff" intensity={30} distance={18} />
-      <pointLight position={[6, 4, 6]} color="#9b5cff" intensity={30} distance={18} />
-      <CameraRig mode={mode} resetKey={resetKey} />
-      <Floor />
-      <Racks shelves={layout.shelves} />
-      {layout.pickups.map(p => <Pad key={p.id} x={p.x} y={p.y} color="#19e5ff" label={p.id} />)}
-      {layout.deliveries.map(d => <Pad key={d.id} x={d.x} y={d.y} color="#ffb84d" label={d.id} />)}
-      {chargers.map(c => <Charger key={c.id} {...c} />)}
-      {snapshot?.blocked.map(([x, y]) => <Blocked key={`${x}-${y}`} x={x} y={y} />)}
-      {snapshot?.obstacles.map(o => <Forklift key={o.id} x={o.x} y={o.y} nx={o.next_x} ny={o.next_y} speed={speed} />)}
-      {snapshot?.robots.map(r => (
-        <group key={r.id}>
-          <Route r={r} />
-          {r.target && r.status === 'active' && <TargetHolo x={r.target.x} y={r.target.y} color={ROBOT_COLORS[r.id].main} />}
-          <Robot r={r} speed={speed} selected={selected === r.id} onSelect={() => onSelect(r.id)} />
-        </group>
-      ))}
-      <Sparkles count={60} scale={[14, 4, 14]} position-y={2} size={2} speed={0.3} color="#19e5ff" opacity={0.5} />
+      <pointLight position={[-7, 3.5, -5]} color="#3478ff" intensity={40} distance={16} />
+      <pointLight position={[7, 3.5, 5]} color="#9560ff" intensity={30} distance={16} />
+      <CameraRig view={view} resetKey={resetKey} zoomCmd={zoomCmd} focus={hasFocus ? focus.current : null} />
+      <Suspense fallback={null}>
+       <LabelsCtx.Provider value={showLabels}>
+        <Floor />
+        <Building showCeiling={view !== 'top'} />
+        <Racks shelves={layout.shelves} />
+        {layout.pickups.map(p => <PickupStation key={p.id} {...p} />)}
+        {layout.deliveries.map(d => <DeliveryStation key={d.id} {...d} />)}
+        {chargers.map(c => <ChargerTower key={c.id} {...c} />)}
+        {snapshot?.blocked.map(([x, y]) => <Blocked key={`${x}-${y}`} x={x} y={y} />)}
+        {snapshot?.obstacles.map(o => <Forklift key={o.id} x={o.x} y={o.y} nx={o.next_x} ny={o.next_y} tick={tick} />)}
+        {snapshot?.robots.map(r => {
+          const col = (ROBOT_COLORS[r.id] ?? ROBOT_COLORS.robot_1).main
+          return (
+            <group key={r.id}>
+              <Trail pts={trails[r.id] ?? []} color={col} />
+              {r.status === 'active' && <Guide pts={r.path} color={col} />}
+              {r.target && r.status === 'active' && <TargetPin x={r.target.x} y={r.target.y} color={col} label={r.target.name} />}
+              <RobotActor r={r} tick={tick} selected={selected === r.id} onSelect={() => onSelect(r.id)} showLabel={showLabels}
+                onPose={p => focus.current.copy(p)} />
+            </group>
+          )
+        })}
+       </LabelsCtx.Provider>
+        <FirstFrame onReady={onReady} />
+      </Suspense>
+      {bloom && (
+        <EffectComposer multisampling={0}>
+          <Bloom mipmapBlur intensity={0.85} luminanceThreshold={1} luminanceSmoothing={0.2} />
+        </EffectComposer>
+      )}
     </Canvas>
   )
+}
+
+/** Small turntable of the shared robot model, used by the Robot Inspector. */
+export function RobotThumb({ id, carrying = false, status = 'active', anim = 'idle' }: { id: string; carrying?: boolean; status?: string; anim?: string }) {
+  const look = ROBOT_COLORS[id] ?? ROBOT_COLORS.robot_1
+  return (
+    <Canvas dpr={[1, 1.5]} camera={{ fov: 30, position: [1.5, 1.05, 1.9] }} gl={{ alpha: true, antialias: true }}
+      onCreated={({ camera }) => camera.lookAt(0, 0.22, 0)}>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[2, 3, 2]} intensity={1.6} />
+      <pointLight position={[-1.5, 1, 1]} color={look.main} intensity={4} distance={4} />
+      <Turntable><RobotModel look={look} carrying={carrying} status={status} anim={anim} selected /></Turntable>
+      <mesh rotation-x={-Math.PI / 2}><circleGeometry args={[0.85, 48]} /><meshBasicMaterial color="#0b1530" transparent opacity={0.85} /></mesh>
+    </Canvas>
+  )
+}
+function Turntable({ children }: { children: React.ReactNode }) {
+  const g = useRef<THREE.Group>(null)
+  useFrame((_, dt) => { if (g.current) g.current.rotation.y += dt * 0.5 })
+  return <group ref={g}>{children}</group>
 }

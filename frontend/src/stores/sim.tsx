@@ -16,6 +16,23 @@ type SimState = {
   error: string | null
   selectedRobot: string
   lastActions: Record<string, string>
+  /** Confirmed movement history per robot (only positions the backend reported), reset each episode. */
+  trails: Record<string, number[][]>
+  trailKey: string
+  lastUpdate: number
+}
+
+function applySnap(p: SimState, snap: Snapshot | null | undefined, episode: number): Partial<SimState> {
+  if (!snap) return {}
+  const key = `${episode}:${snap.seed}`
+  const reset = key !== p.trailKey || (p.snapshot != null && snap.step < p.snapshot.step)
+  const trails: Record<string, number[][]> = {}
+  for (const r of snap.robots) {
+    const prev = reset ? [] : p.trails[r.id] ?? []
+    const last = prev[prev.length - 1]
+    trails[r.id] = last && last[0] === r.x && last[1] === r.y ? prev : [...prev, [r.x, r.y]].slice(-40)
+  }
+  return { snapshot: snap, trails, trailKey: key, lastUpdate: Date.now() }
 }
 
 type Ctx = SimState & {
@@ -31,7 +48,7 @@ const SimContext = createContext<Ctx | null>(null)
 export function SimProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<SimState>({
     connected: false, status: 'idle', config: null, episode: 0, snapshot: null, session: null, events: [],
-    layout: null, agents: [], results: null, extensions: {}, error: null, selectedRobot: 'robot_1', lastActions: {},
+    layout: null, agents: [], results: null, extensions: {}, error: null, selectedRobot: 'robot_1', lastActions: {}, trails: {}, trailKey: '', lastUpdate: 0,
   })
   const wsRef = useRef<WebSocket | null>(null)
 
@@ -56,7 +73,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
         if (!r.ok) throw new Error()
         const m = await r.json()
         setS(p => ({ ...p, connected: true, status: m.status, config: m.config, episode: m.episode, session: m.session,
-                     snapshot: m.snapshot ?? p.snapshot, events: m.events ?? p.events }))
+                     ...applySnap(p, m.snapshot, m.episode), events: m.events ?? p.events }))
       } catch { setS(p => ({ ...p, connected: false })) }
     }, 300)
     const connect = () => {
@@ -72,10 +89,10 @@ export function SimProvider({ children }: { children: ReactNode }) {
         setS(p => {
           if (m.type === 'state') {
             return { ...p, status: m.status, config: m.config, episode: m.episode, session: m.session,
-                     snapshot: m.snapshot ?? p.snapshot, events: m.events ?? p.events }
+                     ...applySnap(p, m.snapshot, m.episode), events: m.events ?? p.events }
           }
           if (m.type === 'tick') {
-            return { ...p, snapshot: m.snapshot, episode: m.episode, session: m.session, lastActions: m.actions,
+            return { ...p, ...applySnap(p, m.snapshot, m.episode), episode: m.episode, session: m.session, lastActions: m.actions,
                      events: [...m.events, ...p.events].slice(0, 60) }
           }
           if (m.type === 'episode_end') {
@@ -113,9 +130,9 @@ export function useSim() {
   return c
 }
 
-export const ROBOT_COLORS: Record<string, { main: string; glow: string; label: string }> = {
-  robot_1: { main: '#19e5ff', glow: '#3478ff', label: 'Robo #1' },
-  robot_2: { main: '#f34bda', glow: '#9b5cff', label: 'Robo #2' },
+export const ROBOT_COLORS: Record<string, { main: string; glow: string; label: string; short: string }> = {
+  robot_1: { main: '#18e7ff', glow: '#3478ff', label: 'Robot #1', short: 'R1' },
+  robot_2: { main: '#c45cff', glow: '#ee4ddb', label: 'Robot #2', short: 'R2' },
 }
 export const fmt = (v: number | null | undefined, d = 1, suffix = '') => (v == null ? '—' : `${v.toFixed(d)}${suffix}`)
 export const pct = (v: number | null | undefined) => (v == null ? '—' : `${(100 * v).toFixed(1)}%`)

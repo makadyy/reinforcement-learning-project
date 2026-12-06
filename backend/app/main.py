@@ -1,4 +1,5 @@
 """OMNISTOCK API.   cd backend && python -m uvicorn app.main:app --port 8000"""
+import asyncio
 import json
 import os
 import re
@@ -46,7 +47,8 @@ def config():
                         "radices": STATE_RADICES, "theoretical_size": THEORETICAL_STATE_SPACE},
             "extensions": {"multi_agent": {"status": "partial", "note": "2 robots, shared policy, independent learners"},
                            "online_learning": {"status": "implemented"}, "adaptive_environment": {"status": "implemented"},
-                           "hierarchical_rl": {"status": "not_implemented"}, "voice_gmm_hmm": {"status": "not_implemented"}}}
+                           "hierarchical_rl": {"status": "not_implemented"}, "voice_gmm_hmm": {"status": "not_implemented", "note": "Recognition (MFCC + GMM-HMM) not built"},
+                           "offline_tts": {"status": "implemented", "note": "pyttsx3 server-side WAV"}}}
 
 
 @app.get(f"{API}/agents")
@@ -138,6 +140,24 @@ async def assistant_command(cmd: Command):
                  + (f", heading to {r['target']['name']}" if r['target'] else "") for r in snap["robots"]]
         return {"reply": ". ".join(parts) + ".", "action": "status"}
     return {"reply": "Try: start simulation, pause, reset, show robot status, increase difficulty.", "action": None}
+
+
+class SpeechRequest(BaseModel):
+    text: str
+
+
+@app.post(f"{API}/ext/voice_interaction/speak")
+async def speak(req: SpeechRequest):
+    from app.extensions import voice_tts
+    text = req.text.strip()[:400]
+    if not text:
+        raise HTTPException(422, {"code": "EMPTY_TEXT", "message": "Text is required."})
+    if not voice_tts.available():
+        raise HTTPException(503, {"code": "TTS_UNAVAILABLE", "message": "Offline TTS engine (pyttsx3) is not installed."})
+    try:
+        return await asyncio.to_thread(voice_tts.synthesize, text)
+    except Exception as e:
+        raise HTTPException(500, {"code": "TTS_FAILED", "message": f"TTS failed: {e}"})
 
 
 @app.websocket(f"{API}/ws")

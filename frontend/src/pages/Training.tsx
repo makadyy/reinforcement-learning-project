@@ -1,53 +1,62 @@
-import { useState } from 'react'
-import { fmt, pct, useSim } from '../stores/sim'
-import { ALGO_COLORS, ALGO_LABELS, AlgoCompare, Panel, TrainingChart } from '../components/widgets'
+import { useMemo } from 'react'
+import { BrainCircuit } from 'lucide-react'
+import { pct, fmt, useSim } from '../stores/sim'
+import { ALGO_COLORS, ALGO_LABELS, MultiLine } from '../components/charts'
+import { Empty, Item, Panel, Stagger } from '../components/ui'
 
-export default function TrainingPage({ analytics = false }: { analytics?: boolean }) {
+export default function TrainingPage() {
   const { results, agents } = useSim()
-  const [diff, setDiff] = useState('easy')
-  const ev = results?.evaluation?.evaluation as Record<string, Record<string, any>> | undefined
+  const curves = results?.training_curves?.curves as Record<string, any[]> | undefined
   const tc = results?.training_curves
+  const ev = results?.evaluation?.evaluation as Record<string, Record<string, any>> | undefined
+  const build = (metric: string, scale = 1) => {
+    if (!curves) return []
+    const names = Object.keys(curves)
+    return curves[names[0]].map((p: any, i: number) => {
+      const row: any = { episode: p.episode }
+      names.forEach(n => { row[n] = +((curves[n][i]?.[metric] ?? 0) * scale).toFixed(2) })
+      return row
+    })
+  }
+  const succ = useMemo(() => build('success_rate', 100), [curves])
+  const rew = useMemo(() => build('avg_reward'), [curves])
+  const del = useMemo(() => build('avg_deliveries'), [curves])
+  const keys = curves ? Object.keys(curves) : []
   return (
-    <div className="flex flex-col gap-3 min-w-[1000px]">
-      {!analytics && (
-        <div className="grid grid-cols-3 gap-3">
-          <Panel title="Success rate during training"><TrainingChart height={260} metric="success_rate" /></Panel>
-          <Panel title="Team reward during training"><TrainingChart height={260} metric="avg_reward" /></Panel>
-          <Panel title="Deliveries per episode"><TrainingChart height={260} metric="avg_deliveries" /></Panel>
-        </div>
-      )}
-      {!analytics && (
+    <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
+      <Item className="flex items-center gap-3">
+        <h1 className="font-display font-bold text-[24px] flex items-center gap-2.5"><BrainCircuit className="text-cyan" /> Training</h1>
+        <span className="text-[13px] text-slate-400">{tc ? `${tc.episodes.toLocaleString()} episodes per agent · trained on ${tc.train_difficulty} · 2 robots, shared Q-table · ε 1.0 → 0.05` : 'no training results'}</span>
+      </Item>
+      <Item className="grid grid-cols-3 gap-4">
+        <Panel title="Success rate"><>{keys.length ? <MultiLine data={succ} keys={keys} unit="%" /> : <Empty>No curves.</Empty>}</></Panel>
+        <Panel title="Team reward"><>{keys.length ? <MultiLine data={rew} keys={keys} /> : <Empty>No curves.</Empty>}</></Panel>
+        <Panel title="Deliveries / episode"><>{keys.length ? <MultiLine data={del} keys={keys} /> : <Empty>No curves.</Empty>}</></Panel>
+      </Item>
+      <Item className="grid gap-4" style={{ gridTemplateColumns: '1fr 1.4fr' }}>
         <Panel title="Checkpoints">
-          <table className="w-full text-[13px]">
-            <thead className="text-slate-400 text-left"><tr><th className="py-1">Agent</th><th>Status</th><th>Episodes</th><th>Visited states (Q rows)</th><th>Note</th></tr></thead>
+          <table className="w-full text-[13.5px]">
+            <thead className="text-slate-400 text-left"><tr><th className="py-1.5">Agent</th><th>Status</th><th>Episodes</th><th>Q rows</th></tr></thead>
             <tbody>{agents.map(a => (
-              <tr key={a.id} className="border-t border-blue/15"><td className="py-1.5 font-semibold" style={{ color: ALGO_COLORS[a.id] }}>{a.label}</td>
-                <td>{a.trained ? <span className="text-emerald">trained</span> : <span className="text-danger">missing</span>}</td>
-                <td>{a.episodes ?? '—'}</td><td>{a.q_table_size?.toLocaleString() ?? '—'}</td><td className="text-slate-400">{a.reason ?? ''}</td></tr>))}</tbody>
-          </table>
-          <div className="text-[11.5px] text-slate-500 mt-2">Trained on <b>{tc?.train_difficulty ?? 'easy'}</b> for {tc?.episodes?.toLocaleString() ?? '—'} episodes with 2 robots sharing one policy (independent learners, parameter sharing). ε decays 1.0 → 0.05.</div>
-        </Panel>
-      )}
-      <div className="flex gap-2 items-center">
-        <span className="text-sm text-slate-400">Evaluation difficulty:</span>
-        {['easy', 'medium', 'hard'].map(d => <button key={d} onClick={() => setDiff(d)} className={`btn-neon !py-1 capitalize ${diff === d ? '!border-cyan !bg-blue/40' : ''}`}>{d}</button>)}
-        <span className="text-[11.5px] text-slate-500 ml-2">{results?.evaluation?.suite} · greedy policy · no exploration</span>
-      </div>
-      <div className="grid grid-cols-3 gap-3">
-        <Panel title="Team success rate"><AlgoCompare height={240} difficulty={diff} metric="success_rate" /></Panel>
-        <Panel title="Per-robot success rate"><AlgoCompare height={240} difficulty={diff} metric="robot_success_rate" /></Panel>
-        <Panel title="Average team reward"><AlgoCompare height={240} difficulty={diff} metric="avg_reward" /></Panel>
-      </div>
-      {ev && (
-        <Panel title="Evaluation table">
-          <table className="w-full text-[13px]">
-            <thead className="text-slate-400 text-left"><tr><th className="py-1">Agent</th>{['easy', 'medium', 'hard'].map(d => <th key={d} className="capitalize">{d}: team / robot / reward / deliveries</th>)}</tr></thead>
-            <tbody>{Object.entries(ev).map(([k, v]) => (
-              <tr key={k} className="border-t border-blue/15"><td className="py-1.5 font-semibold" style={{ color: ALGO_COLORS[k] }}>{ALGO_LABELS[k] ?? k}</td>
-                {['easy', 'medium', 'hard'].map(d => <td key={d}>{pct(v[d].success_rate)} / {pct(v[d].robot_success_rate)} / {fmt(v[d].avg_reward)} / {fmt(v[d].avg_deliveries, 2)}</td>)}</tr>))}</tbody>
+              <tr key={a.id} className="border-t border-blue/15">
+                <td className="py-2 font-semibold" style={{ color: ALGO_COLORS[a.id] }}>{a.label}</td>
+                <td>{a.trained ? <span className="text-emerald">ready</span> : <span className="text-danger">missing</span>}</td>
+                <td>{a.episodes?.toLocaleString() ?? (a.id.startsWith('ensemble') ? 'members' : '—')}</td>
+                <td>{a.q_table_size?.toLocaleString() ?? '—'}</td>
+              </tr>))}</tbody>
           </table>
         </Panel>
-      )}
-    </div>
+        <Panel title="Evaluation (200 fixed seeds, greedy)">
+          {ev ? (
+            <table className="w-full text-[13px]">
+              <thead className="text-slate-400 text-left"><tr><th className="py-1.5">Agent</th>{['easy', 'medium', 'hard'].map(d => <th key={d} className="capitalize">{d} · team / robot / reward</th>)}</tr></thead>
+              <tbody>{Object.entries(ev).map(([k, v]) => (
+                <tr key={k} className="border-t border-blue/15"><td className="py-2 font-semibold" style={{ color: ALGO_COLORS[k] }}>{ALGO_LABELS[k] ?? k}</td>
+                  {['easy', 'medium', 'hard'].map(d => <td key={d}>{pct(v[d].success_rate)} / {pct(v[d].robot_success_rate)} / {fmt(v[d].avg_reward)}</td>)}</tr>))}</tbody>
+            </table>
+          ) : <Empty>No evaluation results.</Empty>}
+        </Panel>
+      </Item>
+    </Stagger>
   )
 }
