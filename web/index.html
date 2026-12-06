@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amazon Warehouse Robot - Reinforcement Learning</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; background: #0f1419; color: #e8eaed; }
+  #scene { position: fixed; inset: 0; }
+  .panel { position: fixed; background: rgba(18, 24, 31, .92); border: 1px solid #2b3440; border-radius: 10px; padding: 14px 16px; backdrop-filter: blur(6px); }
+  #left { top: 14px; left: 14px; width: 300px; max-height: calc(100vh - 28px); overflow-y: auto; }
+  #right { top: 14px; right: 14px; width: 440px; max-height: calc(100vh - 28px); overflow-y: auto; }
+  #right.collapsed { width: auto; }
+  #right.collapsed .body { display: none; }
+  h1 { font-size: 16px; margin: 0 0 2px; color: #ff9900; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8b98a8; margin: 14px 0 6px; }
+  .sub { font-size: 12px; color: #8b98a8; margin-bottom: 8px; }
+  label { display: block; font-size: 12px; color: #b5c0cc; margin: 8px 0 3px; }
+  select, input[type=range] { width: 100%; }
+  select { background: #1c242e; color: #e8eaed; border: 1px solid #36414f; border-radius: 6px; padding: 6px; font-size: 13px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #b5c0cc; margin-top: 10px; }
+  .btns { display: flex; gap: 6px; margin-top: 12px; }
+  button { flex: 1; background: #ff9900; color: #111; border: 0; border-radius: 6px; padding: 8px 6px; font-weight: 600; font-size: 12px; cursor: pointer; }
+  button.secondary { background: #2b3440; color: #e8eaed; }
+  button:disabled { opacity: .45; cursor: default; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat { background: #1c242e; border-radius: 6px; padding: 6px 8px; }
+  .stat .k { font-size: 10px; color: #8b98a8; text-transform: uppercase; letter-spacing: .05em; }
+  .stat .v { font-size: 17px; font-weight: 600; margin-top: 1px; }
+  .bar { height: 8px; background: #2b3440; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: #3ecf8e; transition: width .15s; }
+  #status { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: #1c242e; font-size: 13px; min-height: 32px; }
+  #status.ok { background: #15392b; color: #6ee7a8; }
+  #status.bad { background: #3d1c1c; color: #ff8a8a; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 5px; border-bottom: 1px solid #2b3440; }
+  th { color: #8b98a8; font-weight: 500; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tabs button { flex: none; background: #2b3440; color: #cfd6de; padding: 5px 8px; font-weight: 500; }
+  .tabs button.on { background: #ff9900; color: #111; }
+  #plot { width: 100%; border-radius: 6px; background: #fff; }
+  #legend { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; font-size: 12px; padding: 8px 14px; }
+  #legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .head button { flex: none; padding: 3px 8px; }
+  .muted { color: #8b98a8; font-size: 11px; margin-top: 6px; line-height: 1.4; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="left" class="panel">
+  <h1>Amazon Warehouse Robot</h1>
+  <div class="sub">Reinforcement Learning: pick the ordered pod, deliver it to packing</div>
+
+  <label>Agent (runs the real trained policy)</label>
+  <select id="agent"></select>
+
+  <label>Environment difficulty</label>
+  <select id="level">
+    <option value="0">L0: no slipping, full battery</option>
+    <option value="1">L1: slip 5%</option>
+    <option value="2" selected>L2: slip 10%, low battery (training level)</option>
+    <option value="3">L3: slip 15%, very low battery, tight deadline</option>
+  </select>
+  <div class="check"><input type="checkbox" id="changed"><span>Layout changed: middle aisle blocked by a pallet</span></div>
+
+  <label>Speed: <span id="speedv">6</span> steps/s</label>
+  <input type="range" id="speed" min="1" max="30" value="6">
+
+  <div class="btns">
+    <button id="run">Run episode</button>
+    <button id="run10" class="secondary">Run 20</button>
+    <button id="stop" class="secondary" disabled>Stop</button>
+  </div>
+
+  <h2>Current episode</h2>
+  <div class="grid">
+    <div class="stat"><div class="k">Total reward</div><div class="v" id="total">0</div></div>
+    <div class="stat"><div class="k">Steps</div><div class="v" id="steps">0</div></div>
+    <div class="stat"><div class="k">Action</div><div class="v" id="action">-</div></div>
+    <div class="stat"><div class="k">Step reward</div><div class="v" id="reward">0</div></div>
+    <div class="stat"><div class="k">Carrying pod</div><div class="v" id="carry">No</div></div>
+    <div class="stat"><div class="k">Battery</div><div class="v" id="battery">-</div><div class="bar"><div id="batbar" style="width:0"></div></div></div>
+  </div>
+  <div id="status">Pick an agent and press Run.</div>
+
+  <h2>Performance (this session)</h2>
+  <table>
+    <thead><tr><th>Agent</th><th class="n">Runs</th><th class="n">Success</th><th class="n">Avg R</th><th class="n">Steps</th></tr></thead>
+    <tbody id="perf"></tbody>
+  </table>
+  <div class="muted">Drag to rotate, scroll to zoom, right-drag to pan.</div>
+</div>
+
+<div id="right" class="panel">
+  <div class="head"><h2 style="margin:0">Training results</h2><button class="secondary" id="toggle">Hide</button></div>
+  <div class="body">
+    <div class="tabs" id="tabs"></div>
+    <img id="plot" alt="plot">
+    <h2>Test results: 500 episodes, difficulty L2</h2>
+    <table><thead><tr><th>Agent</th><th class="n">Success</th><th class="n">Avg reward</th><th class="n">Avg steps</th></tr></thead><tbody id="evaltab"></tbody></table>
+    <div class="muted" id="bonusinfo"></div>
+  </div>
+</div>
+
+<div id="legend" class="panel">
+  <span style="--c:#ff9900">Robot</span><span style="--c:#f4c542">Ordered pod</span><span style="--c:#3ecf8e">Packing station</span>
+  <span style="--c:#4da3ff">Charger</span><span style="--c:#c6ff00">Worker</span><span style="--c:#8b5a2b">Blocked pallet</span>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const meta = await fetch("/api/meta").then(r => r.json());
+const L = meta.layout, W = L.width, H = L.height;
+const cell = (x, y) => new THREE.Vector3(x - W / 2 + 0.5, 0, y - H / 2 + 0.5);
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById("scene").appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1419);
+scene.fog = new THREE.Fog(0x0f1419, 18, 34);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0.5, 9.5, 9.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.5, 0, 0.6);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2.1;
+
+scene.add(new THREE.HemisphereLight(0xdde6f0, 0x20252c, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(6, 12, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
+scene.add(sun);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.1, ...o });
+function box(w, h, d, color, o) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, o));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+function label(text, color = "#ffffff", bg = "rgba(0,0,0,.55)", scale = 0.9) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = bg; g.beginPath(); g.roundRect(4, 8, 248, 48, 12); g.fill();
+  g.fillStyle = color; g.font = "bold 28px Segoe UI, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, 128, 33);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.scale.set(scale * 2, scale * 0.5, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+// ---------- floor ----------
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat(0x161c23));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; ground.receiveShadow = true;
+scene.add(ground);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat(0x5b636d, { roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+const lines = [];
+for (let x = 0; x <= W; x++) lines.push(x - W / 2, 0.005, -H / 2, x - W / 2, 0.005, H / 2);
+for (let y = 0; y <= H; y++) lines.push(-W / 2, 0.005, y - H / 2, W / 2, 0.005, y - H / 2);
+const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lines, 3));
+scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3d444d })));
+// outer walls
+const wallM = 0x2a323c;
+[[W + 0.3, 0.4, 0.15, 0, -H / 2 - 0.08], [W + 0.3, 0.4, 0.15, 0, H / 2 + 0.08], [0.15, 0.4, H, -W / 2 - 0.08, 0], [0.15, 0.4, H, W / 2 + 0.08, 0]]
+  .forEach(([w, h, d, x, z]) => { const b = box(w, h, d, wallM); b.position.set(x, h / 2, z); scene.add(b); });
+
+// ---------- shelves ----------
+const boxColors = [0xc8a165, 0xb8894f, 0xd4b483, 0xa47548];
+for (const [x, y] of L.shelves) {
+  const g = new THREE.Group();
+  const p = cell(x, y);
+  for (const [dx, dz] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) {
+    const post = box(0.06, 1.8, 0.06, 0x2f5fa8); post.position.set(dx, 0.9, dz); g.add(post);
+  }
+  for (const h of [0.25, 0.85, 1.45]) {
+    const plank = box(0.86, 0.05, 0.86, 0x3a72c4); plank.position.y = h; g.add(plank);
+    for (let i = 0; i < 2; i++) {
+      const b = box(0.3, 0.28, 0.3, boxColors[(x * 3 + y + i + Math.round(h * 10)) % 4]);
+      b.position.set(i ? 0.18 : -0.18, h + 0.165, ((x + y + i) % 2) * 0.2 - 0.1); g.add(b);
+    }
+  }
+  g.position.copy(p); scene.add(g);
+}
+
+// ---------- stations ----------
+const packPos = cell(...L.pack);
+const pack = box(0.92, 0.06, 0.92, 0x3ecf8e, { emissive: 0x0f3d2a }); pack.position.copy(packPos).setY(0.03); scene.add(pack);
+const desk = box(0.85, 0.75, 0.25, 0x2c7a56); desk.position.copy(packPos).add(new THREE.Vector3(-0.3, 0.375, 0)); desk.rotation.y = Math.PI / 2; scene.add(desk);
+const packLbl = label("PACKING", "#6ee7a8"); packLbl.position.copy(packPos).setY(1.3); scene.add(packLbl);
+
+const chPos = cell(...L.charger);
+const charger = box(0.92, 0.06, 0.92, 0x4da3ff, { emissive: 0x0d2a4d }); charger.position.copy(chPos).setY(0.03); scene.add(charger);
+const post = box(0.18, 0.7, 0.18, 0x1f4f85); post.position.copy(chPos).add(new THREE.Vector3(0.32, 0.35, -0.32)); scene.add(post);
+const chLbl = label("CHARGER", "#8cc4ff"); chLbl.position.copy(chPos).setY(1.2); scene.add(chLbl);
+
+// pick-up pods
+const pods = L.pickups.map(([x, y], i) => {
+  const g = new THREE.Group();
+  for (const [dx, dz] of [[-.28, -.28], [.28, -.28], [-.28, .28], [.28, .28]]) {
+    const leg = box(0.05, 0.3, 0.05, 0x333a42); leg.position.set(dx, 0.15, dz); g.add(leg);
+  }
+  const body = box(0.62, 0.9, 0.62, 0x8d99a6); body.position.y = 0.75; g.add(body);
+  for (const h of [0.5, 0.8, 1.05]) { const s = box(0.64, 0.02, 0.64, 0x5c6670); s.position.y = h; g.add(s); }
+  g.position.copy(cell(x, y));
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.44, 32), new THREE.MeshBasicMaterial({ color: 0xf4c542, transparent: true, opacity: 0.0 }));
+  marker.rotation.x = -Math.PI / 2; marker.position.copy(cell(x, y)).setY(0.02); scene.add(marker);
+  const tag = label(`POD ${i + 1}`, "#cfd6de", "rgba(0,0,0,.45)", 0.6); tag.position.set(0, 1.55, 0); g.add(tag);
+  scene.add(g);
+  return { g, body, marker, home: cell(x, y) };
+});
+
+// blocked pallets (layout-changed scenario)
+const pallets = L.extra_blocked.map(([x, y]) => {
+  const g = new THREE.Group();
+  const base = box(0.85, 0.12, 0.85, 0x8b5a2b); base.position.y = 0.06; g.add(base);
+  for (let i = 0; i < 4; i++) { const b = box(0.36, 0.3, 0.36, 0xb8894f); b.position.set(i % 2 ? .2 : -.2, 0.27, i < 2 ? .2 : -.2); g.add(b); }
+  const top = box(0.36, 0.3, 0.36, 0xc8a165); top.position.y = 0.57; g.add(top);
+  const warn = label("BLOCKED", "#ff8a8a", "rgba(60,0,0,.6)", 0.6); warn.position.y = 1.1; g.add(warn);
+  g.position.copy(cell(x, y)); g.visible = false; scene.add(g);
+  return g;
+});
+
+// ---------- robot ----------
+const robot = new THREE.Group();
+const chassis = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.24, 40), mat(0xff9900, { roughness: 0.45 }));
+chassis.position.y = 0.16; chassis.castShadow = true; robot.add(chassis);
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.06, 40), mat(0x222222)); skirt.position.y = 0.05; robot.add(skirt);
+const lift = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 32), mat(0x2b2b2b, { metalness: 0.6 })); lift.position.y = 0.3; robot.add(lift);
+for (const dx of [-0.12, 0.12]) {
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), new THREE.MeshBasicMaterial({ color: 0x66e0ff }));
+  led.position.set(dx, 0.18, 0.36); robot.add(led);
+}
+const batCanvas = document.createElement("canvas"); batCanvas.width = 128; batCanvas.height = 24;
+const batTex = new THREE.CanvasTexture(batCanvas);
+const batSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: batTex, depthTest: false }));
+batSprite.scale.set(0.8, 0.15, 1); batSprite.position.y = 0.75; batSprite.renderOrder = 11; robot.add(batSprite);
+scene.add(robot);
+function drawBattery(b) {
+  const g = batCanvas.getContext("2d"), f = Math.max(0, b) / L.battery_max;
+  g.clearRect(0, 0, 128, 24); g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(0, 0, 128, 24);
+  g.fillStyle = f > 0.5 ? "#3ecf8e" : f > 0.25 ? "#f4c542" : "#ff5c5c"; g.fillRect(3, 3, 122 * f, 18);
+  batTex.needsUpdate = true;
+}
+
+// ---------- worker ----------
+const worker = new THREE.Group();
+const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.55, 16), mat(0x2d3a55)); legs.position.y = 0.28; worker.add(legs);
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.32, 6, 16), mat(0xc6ff00, { emissive: 0x2a3300 })); torso.position.y = 0.82; worker.add(torso);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), mat(0xe0b48c)); head.position.y = 1.2; worker.add(head);
+const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffd400)); helmet.position.y = 1.23; worker.add(helmet);
+worker.traverse(o => { if (o.isMesh) o.castShadow = true; });
+scene.add(worker);
+
+// path trail
+const trailGeom = new THREE.BufferGeometry();
+const trail = new THREE.Line(trailGeom, new THREE.LineBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.6 }));
+scene.add(trail);
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+for (const [k, v] of Object.entries(meta.agents)) $("agent").add(new Option(v, k));
+$("agent").value = "vote";
+$("speed").oninput = () => $("speedv").textContent = $("speed").value;
+$("speedv").textContent = $("speed").value;
+$("changed").onchange = () => pallets.forEach(p => p.visible = $("changed").checked);
+$("toggle").onclick = () => { $("right").classList.toggle("collapsed"); $("toggle").textContent = $("right").classList.contains("collapsed") ? "Show" : "Hide"; };
+
+const stats = {};
+function renderPerf() {
+  $("perf").innerHTML = Object.entries(stats).map(([k, s]) =>
+    `<tr><td>${meta.agents[k].replace("Ensemble - ", "Ens. ").replace(" (keeps learning) - bonus", "")}</td><td class="n">${s.n}</td>
+     <td class="n">${(100 * s.ok / s.n).toFixed(0)}%</td><td class="n">${(s.r / s.n).toFixed(1)}</td><td class="n">${(s.t / s.n).toFixed(1)}</td></tr>`).join("");
+}
+
+// training results panel
+const plots = [["learning_curves", "Learning curves"], ["agent_comparison", "Comparison"], ["conditions", "Conditions"], ["bonus_adaptive", "Bonus: adaptive env"], ["bonus_online", "Bonus: online RL"]];
+plots.forEach(([f, t], i) => {
+  const b = document.createElement("button"); b.textContent = t;
+  b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x => x.classList.remove("on")); b.classList.add("on"); $("plot").src = `/results/${f}.png?${Date.now()}`; };
+  $("tabs").appendChild(b); if (i === 0) b.click();
+});
+if (meta.summary) {
+  const ev = meta.summary.evaluation;
+  $("evaltab").innerHTML = Object.entries(ev).map(([k, e]) => `<tr><td>${k}</td><td class="n">${(100 * e[2].success_rate).toFixed(1)}%</td>
+    <td class="n">${e[2].avg_reward.toFixed(1)}</td><td class="n">${e[2].avg_steps.toFixed(1)}</td></tr>`).join("");
+  const on = meta.summary.bonus_online, ad = meta.summary.bonus_adaptive;
+  $("bonusinfo").innerHTML = `Trained ${meta.summary.episodes.toLocaleString()} episodes per algorithm at L2.<br>
+    Bonus 4 (adaptive env), success on L3: adaptive ${(100 * ad.adaptive.success_rate).toFixed(0)}% vs fixed ${(100 * ad.fixed_hardest.success_rate).toFixed(0)}%.<br>
+    Bonus 3 (online RL) on the changed layout: after adapting ${(100 * on["Online learning (after adapting)"]).toFixed(0)}% vs fixed ${(100 * on["Fixed policy"]).toFixed(0)}%.`;
+}
+
+// ---------- playback ----------
+let frames = [], fi = 0, stepT = 0, playing = false, queue = 0, current = null;
+let robotHeading = 0;
+const trailPts = [];
+
+function setStatic(f) {
+  robot.position.copy(cell(...f.robot));
+  worker.position.copy(cell(...f.worker));
+}
+function applyFrame(f, res) {
+  $("total").textContent = f.total; $("steps").textContent = f.t;
+  $("action").textContent = f.action || "-"; $("reward").textContent = f.reward > 0 ? "+" + f.reward : f.reward;
+  $("carry").textContent = f.carry ? "Yes" : "No";
+  $("battery").textContent = `${f.battery}/${L.battery_max}`;
+  $("batbar").style.width = `${100 * Math.max(0, f.battery) / L.battery_max}%`;
+  $("batbar").style.background = f.battery / L.battery_max > 0.5 ? "#3ecf8e" : f.battery / L.battery_max > 0.25 ? "#f4c542" : "#ff5c5c";
+  drawBattery(f.battery);
+  const st = $("status"); st.className = "";
+  const ev = { start: "Order received: go to the highlighted pod", slipped: "Slipped on the floor!", charging: "Charging...", bumped: "Bumped into a shelf",
+    "picked pod": "Pod picked up: deliver it to packing", delivered: "Delivered! Order complete", collision: "Collision with the worker!",
+    "battery dead": "Battery died", "deadline missed": "Deadline missed" }[f.event];
+  if (ev) st.textContent = ev;
+  if (f.event === "delivered") st.className = "ok";
+  if (["collision", "battery dead", "deadline missed"].includes(f.event)) st.className = "bad";
+}
+
+async function runEpisode() {
+  const agent = $("agent").value;
+  const url = `/api/episode?agent=${agent}&level=${$("level").value}&changed=${$("changed").checked ? 1 : 0}`;
+  current = { agent, ...(await fetch(url).then(r => r.json())) };
+  frames = current.frames; fi = 0; stepT = 0; playing = true;
+  const tgt = frames[0].target;
+  pods.forEach(p => { p.g.position.copy(p.home); p.g.rotation.y = 0; const on = p.home.equals(cell(...tgt)); p.body.material.color.set(on ? 0xf4c542 : 0x8d99a6); p.marker.material.opacity = on ? 0.9 : 0; p.active = on; });
+  trailPts.length = 0; setStatic(frames[0]); applyFrame(frames[0]);
+  $("run").disabled = $("run10").disabled = true; $("stop").disabled = false;
+}
+function finishEpisode() {
+  playing = false;
+  const s = stats[current.agent] ??= { n: 0, ok: 0, r: 0, t: 0 };
+  s.n++; s.ok += current.success ? 1 : 0; s.r += current.total_reward; s.t += current.steps;
+  renderPerf();
+  if (queue > 0) { queue--; setTimeout(runEpisode, 350); }
+  else { $("run").disabled = $("run10").disabled = false; $("stop").disabled = true; }
+}
+$("run").onclick = () => { queue = 0; runEpisode(); };
+$("run10").onclick = () => { queue = 19; runEpisode(); };
+$("stop").onclick = () => { queue = 0; playing = false; $("run").disabled = $("run10").disabled = false; $("stop").disabled = true; };
+
+// initial pose
+setStatic({ robot: L.pack, worker: L.worker_path[0] });
+drawBattery(L.battery_max);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta(), time = clock.elapsedTime;
+  if (playing && frames.length) {
+    stepT += dt * +$("speed").value;
+    while (stepT >= 1 && playing) {
+      stepT -= 1; fi++;
+      if (fi >= frames.length - 1) { fi = frames.length - 1; applyFrame(frames[fi]); setStatic(frames[fi]); finishEpisode(); break; }
+      applyFrame(frames[fi]);
+    }
+    if (playing && fi < frames.length - 1) {
+      const a = frames[fi], b = frames[fi + 1], k = Math.min(stepT, 1);
+      const pa = cell(...a.robot), pb = cell(...b.robot);
+      robot.position.lerpVectors(pa, pb, k);
+      worker.position.lerpVectors(cell(...a.worker), cell(...b.worker), k);
+      const d = pb.clone().sub(pa);
+      if (d.lengthSq() > 1e-6) robotHeading = Math.atan2(d.x, d.z);
+      const wd = cell(...b.worker).sub(cell(...a.worker));
+      if (wd.lengthSq() > 1e-6) worker.rotation.y = Math.atan2(wd.x, wd.z);
+    }
+    const last = trailPts[trailPts.length - 1];
+    if (!last || last.distanceTo(robot.position) > 0.05) { trailPts.push(robot.position.clone().setY(0.03)); trailGeom.setFromPoints(trailPts); }
+  }
+  // smooth turning
+  let diff = robotHeading - robot.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  robot.rotation.y += diff * Math.min(1, dt * 12);
+  // carried pod follows the robot
+  const f = frames[fi];
+  pods.forEach(p => {
+    if (p.active && f && f.carry) { p.g.position.copy(robot.position).setY(0.18); p.g.rotation.y = robot.rotation.y; p.marker.material.opacity = 0; }
+    if (p.active && !(f && f.carry)) p.marker.material.opacity = 0.5 + 0.4 * Math.sin(time * 5);
+  });
+  lift.position.y = f && f.carry ? 0.34 : 0.3;
+  worker.position.y = playing ? Math.abs(Math.sin(time * 9)) * 0.03 : 0;
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+{
+  "episodes": 80000,
+  "train_level": 2,
+  "train_time_s": {
+    "Q-Learning": 78.4,
+    "SARSA": 40.2,
+    "Monte Carlo": 102.2
+  },
+  "convergence_episode": {
+    "Q-Learning": 43594,
+    "SARSA": 46792,
+    "Monte Carlo": 30231
+  },
+  "evaluation": {
+    "Q-Learning": {
+      "0": {
+        "avg_reward": 40.346,
+        "success_rate": 1.0,
+        "avg_steps": 17.794,
+        "outcomes": {
+          "delivered": 500
+        }
+      },
+      "1": {
+        "avg_reward": 34.392,
+        "success_rate": 0.974,
+        "avg_steps": 20.53,
+        "outcomes": {
+          "delivered": 487,
+          "battery dead": 10,
+          "collision": 3
+        }
+      },
+      "2": {
+        "avg_reward": 17.696,
+        "success_rate": 0.852,
+        "avg_steps": 26.704,
+        "outcomes": {
+          "delivered": 426,
+          "battery dead": 29,
+          "deadline missed": 38,
+          "collision": 7
+        }
+      },
+      "3": {
+        "avg_reward": -4.21,
+        "success_rate": 0.676,
+        "avg_steps": 32.86,
+        "outcomes": {
+          "delivered": 338,
+          "deadline missed": 78,
+          "battery dead": 70,
+          "collision": 14
+        }
+      }
+    },
+    "SARSA": {
+      "0": {
+        "avg_reward": 41.328,
+        "success_rate": 1.0,
+        "avg_steps": 17.208,
+        "outcomes": {
+          "delivered": 500
+        }
+      },
+      "1": {
+        "avg_reward": 36.24,
+        "success_rate": 0.98,
+        "avg_steps": 19.26,
+        "outcomes": {
+          "delivered": 490,
+          "battery dead": 6,
+          "deadline missed": 2,
+          "collision": 2
+        }
+      },
+      "2": {
+        "avg_reward": 19.032,
+        "success_rate": 0.854,
+        "avg_steps": 24.312,
+        "outcomes": {
+          "delivered": 427,
+          "battery dead": 43,
+          "deadline missed": 22,
+          "collision": 8
+        }
+      },
+      "3": {
+        "avg_reward": 1.854,
+        "success_rate": 0.69,
+        "avg_steps": 25.652,
+        "outcomes": {
+          "delivered": 345,
+          "battery dead": 96,
+          "deadline missed": 42,
+          "collision": 17
+        }
+      }
+    },
+    "Monte Carlo": {
+      "0": {
+        "avg_reward": -30.076,
+        "success_rate": 0.278,
+        "avg_steps": 19.486,
+        "outcomes": {
+          "delivered": 139,
+          "battery dead": 80,
+          "collision": 281
+        }
+      },
+      "1": {
+        "avg_reward": -34.34,
+        "success_rate": 0.256,
+        "avg_steps": 21.142,
+        "outcomes": {
+          "delivered": 128,
+          "battery dead": 148,
+          "collision": 224
+        }
+      },
+      "2": {
+        "avg_reward": -33.202,
+        "success_rate": 0.274,
+        "avg_steps": 20.612,
+        "outcomes": {
+          "delivered": 137,
+          "battery dead": 181,
+          "collision": 182
+        }
+      },
+      "3": {
+        "avg_reward": -39.644,
+        "success_rate": 0.218,
+        "avg_steps": 20.45,
+        "outcomes": {
+          "delivered": 109,
+          "battery dead": 238,
+          "collision": 153
+        }
+      }
+    },
+    "Ensemble (Majority Vote)": {
+      "0": {
+        "avg_reward": 41.092,
+        "success_rate": 1.0,
+        "avg_steps": 17.894,
+        "outcomes": {
+          "delivered": 500
+        }
+      },
+      "1": {
+        "avg_reward": 29.072,
+        "success_rate": 0.928,
+        "avg_steps": 23.644,
+        "outcomes": {
+          "delivered": 464,
+          "deadline missed": 29,
+          "collision": 4,
+          "battery dead": 3
+        }
+      },
+      "2": {
+        "avg_reward": 14.306,
+        "success_rate": 0.812,
+        "avg_steps": 28.984,
+        "outcomes": {
+          "delivered": 406,
+          "deadline missed": 73,
+          "battery dead": 17,
+          "collision": 4
+        }
+      },
+      "3": {
+        "avg_reward": -3.312,
+        "success_rate": 0.64,
+        "avg_steps": 30.18,
+        "outcomes": {
+          "delivered": 320,
+          "deadline missed": 95,
+          "battery dead": 70,
+          "collision": 15
+        }
+      }
+    },
+    "Ensemble (Q-Averaging)": {
+      "0": {
+        "avg_reward": 40.274,
+        "success_rate": 1.0,
+        "avg_steps": 18.436,
+        "outcomes": {
+          "delivered": 500
+        }
+      },
+      "1": {
+        "avg_reward": 30.112,
+        "success_rate": 0.94,
+        "avg_steps": 22.928,
+        "outcomes": {
+          "delivered": 470,
+          "deadline missed": 19,
+          "collision": 5,
+          "battery dead": 6
+        }
+      },
+      "2": {
+        "avg_reward": 13.836,
+        "success_rate": 0.812,
+        "avg_steps": 28.598,
+        "outcomes": {
+          "delivered": 406,
+          "battery dead": 25,
+          "collision": 7,
+          "deadline missed": 62
+        }
+      },
+      "3": {
+        "avg_reward": 2.06,
+        "success_rate": 0.696,
+        "avg_steps": 27.83,
+        "outcomes": {
+          "delivered": 348,
+          "deadline missed": 65,
+          "battery dead": 71,
+          "collision": 16
+        }
+      }
+    }
+  },
+  "bonus_adaptive": {
+    "adaptive": {
+      "avg_reward": -1.79,
+      "success_rate": 0.676,
+      "avg_steps": 32.046,
+      "outcomes": {
+        "delivered": 338,
+        "deadline missed": 104,
+        "collision": 16,
+        "battery dead": 42
+      }
+    },
+    "fixed_hardest": {
+      "avg_reward": -17.334,
+      "success_rate": 0.57,
+      "avg_steps": 41.75,
+      "outcomes": {
+        "delivered": 285,
+        "deadline missed": 184,
+        "battery dead": 24,
+        "collision": 7
+      }
+    }
+  },
+  "bonus_online": {
+    "Fixed policy": 0.758,
+    "Online learning (after adapting)": 0.844
+  },
+  "changed_layout": [
+    [
+      3,
+      2
+    ]
+  ]
+}
