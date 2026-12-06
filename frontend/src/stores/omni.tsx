@@ -15,8 +15,17 @@ type Ctx = {
   say: (text: string, mood?: Mood) => Promise<void>
   ask: (text: string) => Promise<string>
   setListening: (on: boolean) => void
-  enableAudio: () => Promise<void>
+  enableAudio: (greeting?: string) => Promise<void>
   disableAudio: () => void
+  /** Continuous voice commands (browser recognizer as input only). */
+  voiceOn: boolean
+  voiceSupported: boolean
+  voiceNote: string | null
+  heard: string
+  startVoice: () => void
+  stopVoice: () => void
+  /** Start the simulation from a user click: unlock audio, start it, turn on voice commands. */
+  startWithVoice: (start: () => Promise<void> | void) => Promise<void>
 }
 
 const OmniContext = createContext<Ctx | null>(null)
@@ -99,16 +108,63 @@ export function OmniProvider({ children }: { children: ReactNode }) {
     if (on) { setState('LISTENING'); setBubble("I'm listening… try “start simulation”.") } else backToIdle(400)
   }, [backToIdle])
 
-  const enableAudio = useCallback(async () => {
+  const enableAudio = useCallback(async (greeting = 'Audio enabled. I will read out deliveries and warnings.') => {
     try {
       const ac = ctxRef.current ?? new AudioContext()
       await ac.resume()
       ctxRef.current = ac; audioOn.current = true
       setAudioEnabled(true); setAudioNote(null)
-      await say("Audio enabled. I will read out deliveries and warnings.", 'GREETING')
+      if (greeting) await say(greeting, 'GREETING')
     } catch (e: any) { setAudioNote(`Could not enable audio: ${e.message}`) }
   }, [say])
   const disableAudio = useCallback(() => { audioOn.current = false; setAudioEnabled(false); srcRef.current?.stop() }, [])
+
+  // ---- voice commands: continuous browser recognition, final phrases go to the backend command parser ----
+  const SR = typeof window !== 'undefined' ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null
+  const recRef = useRef<any>(null)
+  const voiceWanted = useRef(false)
+  const speakingRef = useRef(false)
+  speakingRef.current = speaking
+  const [voiceOn, setVoiceOn] = useState(false)
+  const [voiceNote, setVoiceNote] = useState<string | null>(null)
+  const [heard, setHeard] = useState('')
+
+  const stopVoice = useCallback(() => {
+    voiceWanted.current = false; setVoiceOn(false)
+    recRef.current?.abort?.(); recRef.current = null
+  }, [])
+
+  const startVoice = useCallback(() => {
+    if (!SR) { setVoiceNote('Speech recognition is not available in this browser — type commands on the Voice page.'); return }
+    if (recRef.current) return
+    voiceWanted.current = true
+    const r = new SR(); r.lang = 'en-US'; r.continuous = true; r.interimResults = false
+    r.onresult = (e: any) => {
+      const res = e.results[e.results.length - 1]
+      if (!res.isFinal || speakingRef.current) return // ignore OMNI hearing itself
+      const t = String(res[0].transcript).trim()
+      if (t) { setHeard(t); ask(t) }
+    }
+    r.onerror = (e: any) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { setVoiceNote('Microphone permission denied.'); voiceWanted.current = false; setVoiceOn(false) }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') setVoiceNote(`Microphone: ${e.error}`)
+    }
+    r.onend = () => {
+      recRef.current = null
+      if (voiceWanted.current) window.setTimeout(() => { if (voiceWanted.current && !recRef.current) startVoice() }, 300)
+      else setVoiceOn(false)
+    }
+    try { r.start(); recRef.current = r; setVoiceOn(true); setVoiceNote(null) } catch (e: any) { setVoiceNote(`Microphone: ${e.message}`) }
+  }, [SR, ask])
+  useEffect(() => () => { voiceWanted.current = false; recRef.current?.abort?.() }, [])
+
+  const startWithVoice = useCallback(async (start: () => Promise<void> | void) => {
+    startVoice() // must run inside the click gesture
+    const p = enableAudio('')
+    await start()
+    await p
+    say(SR ? 'Simulation started. Voice commands are on — say pause, resume, reset, or show robot status.' : 'Simulation started.', 'GREETING')
+  }, [startVoice, enableAudio, say, SR])
 
   // React to real backend events only; dedupe; never replay history that existed before this page loaded.
   useEffect(() => {
@@ -130,7 +186,8 @@ export function OmniProvider({ children }: { children: ReactNode }) {
   }, [events, say, speaking])
 
   return (
-    <OmniContext.Provider value={{ state, bubble, audioEnabled, audioNote, speaking, level, say, ask, setListening, enableAudio, disableAudio }}>
+    <OmniContext.Provider value={{ state, bubble, audioEnabled, audioNote, speaking, level, say, ask, setListening, enableAudio, disableAudio,
+      voiceOn, voiceSupported: !!SR, voiceNote, heard, startVoice, stopVoice, startWithVoice }}>
       {children}
     </OmniContext.Provider>
   )

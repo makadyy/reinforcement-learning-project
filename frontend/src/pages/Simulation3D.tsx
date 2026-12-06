@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Camera, Crosshair, FastForward, Maximize, Minus, Pause, Play, Plus, RotateCcw, SkipForward, Star } from 'lucide-react'
+import { Camera, Crosshair, FastForward, Maximize, Mic, MicOff, Minus, Pause, Play, Plus, RotateCcw, SkipForward, Star } from 'lucide-react'
+import { useOmni } from '../stores/omni'
 import { fmt, ROBOT_COLORS, useSim } from '../stores/sim'
 import { Warehouse3D, RobotThumb, type CamView } from '../scenes/warehouse/Warehouse3D'
 import { BatteryBar, EventList, GridMap, statusPhrase } from '../components/hud'
@@ -30,6 +31,7 @@ function ToolRail({ view, setView, onReset, zoom }: { view: CamView; setView: (v
 
 function PlaybackBar() {
   const { status, control, configure, config, snapshot } = useSim()
+  const omni = useOmni()
   const running = status === 'running'
   const speed = config?.speed ?? 4
   const next = SPEEDS.find(s => s > speed) ?? SPEEDS[0]
@@ -39,7 +41,7 @@ function PlaybackBar() {
     <div className="absolute left-16 right-3 bottom-3 z-10 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[rgba(6,12,30,.72)] border border-blue/35 backdrop-blur">
       {running
         ? <button className={b} onClick={() => control('pause')} title="Pause"><Pause size={20} /></button>
-        : <button className={`${b} !border-cyan text-emerald`} onClick={() => control(status === 'paused' ? 'resume' : 'start')} title={status === 'paused' ? 'Resume' : 'Start'}><Play size={20} /></button>}
+        : <button className={`${b} !border-cyan text-emerald`} onClick={() => omni.startWithVoice(() => control(status === 'paused' ? 'resume' : 'start'))} title={status === 'paused' ? 'Resume' : 'Start'}><Play size={20} /></button>}
       <button className={b} onClick={() => control('step')} disabled={running} title="Single step"><SkipForward size={19} /></button>
       <button className={b} onClick={() => configure({ speed: next })} title="Cycle speed"><FastForward size={19} /></button>
       <span className="chip !py-2 !px-3 font-mono" title="Backend tick rate">{speed}×</span>
@@ -112,6 +114,7 @@ export function SceneLoading() {
 
 export default function Simulation3D() {
   const { layout, snapshot, trails, config, selectedRobot, selectRobot, status, events, control } = useSim()
+  const omni = useOmni()
   const [view, setView] = useState<CamView>('cinematic')
   const [resetKey, setResetKey] = useState(0)
   const [zoomCmd, setZoomCmd] = useState({ id: 0, factor: 1 })
@@ -129,6 +132,10 @@ export default function Simulation3D() {
             <span className={status === 'running' ? 'text-emerald' : status === 'paused' ? 'text-amber' : 'text-slate-300'}>{status === 'running' ? 'Live' : status === 'paused' ? 'Paused' : 'Idle'}</span></Chip>
           <Chip>Step: <Num value={snapshot?.step} format={v => v.toFixed(0)} /></Chip>
           <Chip>Reward: <Num value={team} format={v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`} /></Chip>
+          <button onClick={() => (omni.voiceOn ? omni.stopVoice() : omni.startVoice())} title={omni.voiceNote ?? (omni.heard ? `Heard: “${omni.heard}”` : 'Voice commands')}>
+            <Chip tone={omni.voiceOn ? 'green' : 'blue'}>{omni.voiceOn ? <Mic size={16} className="text-cyan animate-pulse" /> : <MicOff size={16} className="text-slate-400" />}
+              <span className={omni.voiceOn ? 'text-cyan' : 'text-slate-400'}>{omni.voiceOn ? (omni.heard ? `“${omni.heard.slice(0, 22)}”` : 'Voice on') : omni.voiceNote ? 'Voice unavailable' : 'Voice off'}</span></Chip>
+          </button>
           <Chip tone="amber"><Star size={16} className="text-amber fill-amber" /><span className="text-amber capitalize">Difficulty: {diff}</span></Chip>
         </div>
       </div>
@@ -144,7 +151,7 @@ export default function Simulation3D() {
           <PlaybackBar />
           {!snapshot && layout && (
             <div className="absolute inset-0 grid place-items-center pointer-events-none">
-              <button className="btn-primary pointer-events-auto px-8 py-4 text-[20px]" onClick={() => control('start')}><Play size={22} /> Start Simulation</button>
+              <button className="btn-primary pointer-events-auto px-8 py-4 text-[20px]" onClick={() => omni.startWithVoice(() => control('start'))}><Play size={22} /> Start Simulation</button>
             </div>
           )}
           <div className="absolute top-3 left-3 z-10 flex gap-2 text-[11.5px] text-slate-300">

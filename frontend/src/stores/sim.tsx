@@ -65,24 +65,35 @@ export function SimProvider({ children }: { children: ReactNode }) {
     let stop = false
     let retry: number | undefined
     let wsOpen = false
+    let inFlight = false
+    let fails = 0
+    let wsFails = 0
     // Fallback: if the WebSocket is blocked (proxy / handshake rejected), poll the REST state instead.
+    // One request at a time with a timeout, and only report "offline" after several consecutive failures.
     const poll = window.setInterval(async () => {
-      if (wsOpen || stop) return
+      if (wsOpen || stop || inFlight) return
+      inFlight = true
+      const ctl = new AbortController()
+      const to = window.setTimeout(() => ctl.abort(), 4000)
       try {
-        const r = await fetch('/api/v1/simulation')
+        const r = await fetch('/api/v1/simulation', { signal: ctl.signal, cache: 'no-store' })
         if (!r.ok) throw new Error()
         const m = await r.json()
+        fails = 0
         setS(p => ({ ...p, connected: true, status: m.status, config: m.config, episode: m.episode, session: m.session,
                      ...applySnap(p, m.snapshot, m.episode), events: m.events ?? p.events }))
-      } catch { setS(p => ({ ...p, connected: false })) }
+      } catch { if (++fails >= 4) setS(p => (p.connected ? { ...p, connected: false } : p)) }
+      finally { window.clearTimeout(to); inFlight = false }
     }, 300)
     const connect = () => {
       const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/v1/ws`)
       wsRef.current = ws
-      ws.onopen = () => { wsOpen = true; setS(p => ({ ...p, connected: true })) }
+      ws.onopen = () => { wsOpen = true; wsFails = 0; fails = 0; setS(p => ({ ...p, connected: true })) }
       ws.onclose = () => {
         wsOpen = false
-        if (!stop) retry = window.setTimeout(connect, 1500)
+        wsFails++
+        // polling keeps the UI live; back off WebSocket retries so they don't compete with it
+        if (!stop) retry = window.setTimeout(connect, Math.min(30000, 1500 * 2 ** Math.min(wsFails, 5)))
       }
       ws.onmessage = ev => {
         const m = JSON.parse(ev.data)

@@ -1,5 +1,6 @@
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
 import { pct, useSim } from '../stores/sim'
+import { useOmni } from '../stores/omni'
 import { EventList, GridMap } from '../components/hud'
 import { Item, Num, Stagger } from '../components/ui'
 
@@ -15,6 +16,7 @@ function Metric({ label, value, color }: { label: string; value: React.ReactNode
 
 export default function Simulation2D() {
   const { layout, snapshot, trails, session, status, control, config, configure, events, selectedRobot, agents } = useSim()
+  const omni = useOmni()
   const running = status === 'running'
   return (
     <Stagger className="frame h-full min-h-[760px] min-w-[1100px] p-4 flex flex-col gap-3">
@@ -33,7 +35,7 @@ export default function Simulation2D() {
           <div className="panel p-3.5">
             <h3 className="panel-title mb-3">Controls</h3>
             <div className="grid grid-cols-2 gap-2">
-              <button className={`btn-neon !py-2.5 ${running ? '' : 'active'}`} disabled={running} onClick={() => control(status === 'paused' ? 'resume' : 'start')}><Play size={15} /> Play</button>
+              <button className={`btn-neon !py-2.5 ${running ? '' : 'active'}`} disabled={running} onClick={() => omni.startWithVoice(() => control(status === 'paused' ? 'resume' : 'start'))}><Play size={15} /> Play</button>
               <button className="btn-neon !py-2.5" disabled={!running} onClick={() => control('pause')}><Pause size={15} /> Pause</button>
               <button className="btn-neon !py-2.5" disabled={running} onClick={() => control('step')} title="Single step"><SkipForward size={16} /></button>
               <button className="btn-neon !py-2.5" onClick={() => control('reset')}><RotateCcw size={15} /> Reset</button>

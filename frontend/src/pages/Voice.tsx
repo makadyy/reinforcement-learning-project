@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Mic, MicOff, Send, Volume2, VolumeX } from 'lucide-react'
 import { useOmni, type OmniState } from '../stores/omni'
@@ -12,23 +12,11 @@ const STATES: OmniState[] = ['IDLE', 'GREETING', 'LISTENING', 'THINKING', 'SPEAK
  *  the spec's MFCC + GMM-HMM recognizer is not built. Spoken replies use the backend's offline TTS. */
 export default function VoicePage() {
   const omni = useOmni()
-  const [listening, setListening] = useState(false)
-  const [heard, setHeard] = useState('')
+  const listening = omni.voiceOn
+  const heard = omni.heard
+  const micNote = omni.voiceNote
   const [text, setText] = useState('')
-  const [micNote, setMicNote] = useState<string | null>(null)
-  const rec = useRef<any>(null)
-  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-  useEffect(() => () => rec.current?.abort?.(), [])
-
-  const toggleMic = () => {
-    if (!SR) { setMicNote('Speech recognition is not available in this browser — type the command instead.'); return }
-    if (listening) { rec.current?.stop(); return }
-    const r = new SR(); r.lang = 'en-US'; r.interimResults = false
-    r.onresult = (e: any) => { const t = e.results[0][0].transcript; setHeard(t); omni.ask(t) }
-    r.onerror = (e: any) => setMicNote(`Microphone: ${e.error}`)
-    r.onend = () => { setListening(false); omni.setListening(false) }
-    rec.current = r; r.start(); setListening(true); setMicNote(null); omni.setListening(true)
-  }
+  const toggleMic = () => { if (omni.voiceOn) { omni.stopVoice(); omni.setListening(false) } else { omni.startVoice(); omni.setListening(true) } }
 
   return (
     <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
@@ -65,7 +53,7 @@ export default function VoicePage() {
           <div className="w-full mt-4 border-t border-blue/20 pt-3 text-left">
             {omni.audioEnabled
               ? <button className="btn-neon w-full" onClick={omni.disableAudio}><Volume2 size={16} className="text-emerald" /> Audio on — mute OMNI</button>
-              : <button className="btn-neon w-full active" onClick={omni.enableAudio}><VolumeX size={16} /> Enable Audio</button>}
+              : <button className="btn-neon w-full active" onClick={() => omni.enableAudio()}><VolumeX size={16} /> Enable Audio</button>}
             <div className="text-[11.5px] text-slate-400 mt-2 leading-snug">
               {omni.audioNote ?? (omni.audioEnabled ? (omni.speaking ? 'Playing offline TTS from the backend…' : 'Replies are spoken with server-side offline TTS (pyttsx3).') : 'Audio is off until you enable it (browser autoplay rules).')}
             </div>
