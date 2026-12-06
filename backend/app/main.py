@@ -120,6 +120,13 @@ async def assistant_command(cmd: Command):
     return await commands.handle(cmd.text, sim, RESULTS)
 
 
+@app.get(f"{API}/report")
+def report():
+    """Performance report of the last finished live episode + session, training and evaluation context."""
+    from app.services.reporting import build_report
+    return build_report(sim, RESULTS)
+
+
 @app.get(f"{API}/assistant/commands")
 def assistant_commands():
     from app.assistant import commands
@@ -128,6 +135,7 @@ def assistant_commands():
 
 class SpeechRequest(BaseModel):
     text: str
+    rate: Optional[int] = None          # words per minute, 130-210 (OMNI default 172)
 
 
 @app.post(f"{API}/ext/voice_interaction/speak")
@@ -139,7 +147,8 @@ async def speak(req: SpeechRequest):
     if not voice_tts.available():
         raise HTTPException(503, {"code": "TTS_UNAVAILABLE", "message": "Offline TTS engine (pyttsx3) is not installed."})
     try:
-        return await asyncio.to_thread(voice_tts.synthesize, text)
+        rate = max(130, min(210, req.rate or voice_tts.DEFAULT_RATE))
+        return await asyncio.to_thread(voice_tts.synthesize, text, rate)
     except Exception as e:
         raise HTTPException(500, {"code": "TTS_FAILED", "message": f"TTS failed: {e}"})
 

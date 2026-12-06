@@ -136,7 +136,50 @@ function Building({ showCeiling }: { showCeiling: boolean }) {
 }
 
 /* ================================================================ floor */
-function Floor() {
+/** Procedural polished-concrete texture (02_simulation_3d.png floor): soft mottling, faint slab seams, light scuffs. */
+function useConcreteTexture() {
+  return useMemo(() => {
+    const N = 1024, c = document.createElement('canvas'); c.width = c.height = N
+    const g = c.getContext('2d')!
+    g.fillStyle = '#9aa6bd'; g.fillRect(0, 0, N, N)
+    let seed = 7
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    for (let i = 0; i < 900; i++) {                        // large soft mottles
+      const x = rnd() * N, y = rnd() * N, r = 20 + rnd() * 120, l = rnd() < 0.5 ? 255 : 40
+      const gr = g.createRadialGradient(x, y, 0, x, y, r)
+      gr.addColorStop(0, `rgba(${l},${l},${l + 10},${0.035 + rnd() * 0.04})`); gr.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r)
+    }
+    const img = g.getImageData(0, 0, N, N), d = img.data
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n }   // fine grain
+    g.putImageData(img, 0, 0)
+    g.strokeStyle = 'rgba(30,40,60,.35)'; g.lineWidth = 2   // slab seams every 2 cells
+    for (let k = 0; k <= 6; k++) { const t = (k * N) / 6; g.beginPath(); g.moveTo(t, 0); g.lineTo(t, N); g.moveTo(0, t); g.lineTo(N, t); g.stroke() }
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1   // scuffs
+    for (let i = 0; i < 160; i++) { const x = rnd() * N, y = rnd() * N, a = rnd() * Math.PI; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40); g.stroke() }
+    const t = new THREE.CanvasTexture(c)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }, [])
+}
+
+/** Soft rounded zone tint painted on the floor (pick-up = cyan, delivery = amber, charging = green). */
+function useZoneTexture() {
+  return useMemo(() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128
+    const g = c.getContext('2d')!
+    const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64)
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(0.7, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+    return new THREE.CanvasTexture(c)
+  }, [])
+}
+
+function Floor({ layout }: { layout: Layout }) {
+  const concrete = useConcreteTexture()
+  const zone = useZoneTexture()
+  const inner = useMemo(() => { const t = concrete.clone(); t.needsUpdate = true; t.repeat.set(1, 1); return t }, [concrete])
+  const outer = useMemo(() => { const t = concrete.clone(); t.needsUpdate = true; t.repeat.set(5, 5); return t }, [concrete])
   const grid = useMemo(() => {
     const pts: number[] = []
     for (let i = 0; i <= 12; i++) pts.push(i - 6, 0.006, -6, i - 6, 0.006, 6, -6, 0.006, i - 6, 6, 0.006, i - 6)
@@ -153,14 +196,32 @@ function Floor() {
     }
     return out
   }, [])
+  const zones = useMemo(() => [
+    ...layout.pickups.map(p => ({ ...p, c: '#18e7ff' })),
+    ...layout.deliveries.map(p => ({ ...p, c: '#ffb648' })),
+    ...layout.chargers.map(p => ({ ...p, c: '#28e8a1' })),
+  ], [layout])
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      {/* outer warehouse floor, darker and fading into the fog */}
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.002} receiveShadow>
         <planeGeometry args={[60, 60]} />
-        <MeshReflectorMaterial blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={5} roughness={0.75}
-          depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#151d30" metalness={0.55} mirror={0.4} />
+        <MeshReflectorMaterial blur={[300, 90]} resolution={512} mixBlur={1} mixStrength={3.2} roughness={0.7} map={outer}
+          depthScale={1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#2a3550" metalness={0.45} mirror={0.35} />
       </mesh>
-      <lineSegments geometry={grid}><lineBasicMaterial color="#2f6bff" transparent opacity={0.22} /></lineSegments>
+      {/* the 12×12 operating area: brighter polished concrete with crisp reflections */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow>
+        <planeGeometry args={[12, 12]} />
+        <MeshReflectorMaterial blur={[220, 60]} resolution={1024} mixBlur={0.8} mixStrength={4.5} roughness={0.55} map={inner}
+          depthScale={1.1} minDepthThreshold={0.35} maxDepthThreshold={1.25} color="#4a587a" metalness={0.5} mirror={0.5} />
+      </mesh>
+      {zones.map(z => (
+        <mesh key={`${z.id}`} rotation-x={-Math.PI / 2} position={cell(z.x, z.y, 0.004)}>
+          <planeGeometry args={[2.1, 2.1]} />
+          <meshBasicMaterial map={zone} color={z.c} transparent opacity={0.22} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        </mesh>
+      ))}
+      <lineSegments geometry={grid}><lineBasicMaterial color="#5f8bff" transparent opacity={0.13} /></lineSegments>
       <Boxes items={dashes} material={M.hazard} />
     </group>
   )
@@ -469,7 +530,7 @@ export function Warehouse3D({ layout, snapshot, trails, speed, view, resetKey, z
     <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 45, position: v.pos, near: 0.1, far: 80 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}>
       <color attach="background" args={['#050a18']} />
-      <fog attach="fog" args={['#060c1e', 14, 34]} />
+      <fog attach="fog" args={['#070e24', 16, 38]} />
       <ambientLight intensity={0.28} />
       <hemisphereLight args={['#8fb4ff', '#0a0f22', 0.55]} />
       <directionalLight position={[5, 11, 7]} intensity={1.15} castShadow shadow-mapSize={[1024, 1024]}
@@ -479,7 +540,7 @@ export function Warehouse3D({ layout, snapshot, trails, speed, view, resetKey, z
       <CameraRig view={view} resetKey={resetKey} zoomCmd={zoomCmd} focus={hasFocus ? focus.current : null} />
       <Suspense fallback={null}>
        <LabelsCtx.Provider value={showLabels}>
-        <Floor />
+        <Floor layout={layout} />
         <Building showCeiling={view !== 'top'} />
         <Racks shelves={layout.shelves} />
         {layout.pickups.map(p => <PickupStation key={p.id} {...p} />)}

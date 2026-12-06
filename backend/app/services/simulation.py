@@ -21,6 +21,7 @@ import numpy as np
 
 from app.algorithms.agents import ALGORITHMS, EnsembleAgent, QLearning
 from app.environment.env import WarehouseEnv, ACTIONS
+from app.services.reporting import EpisodeRecorder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CKPT = os.path.join(ROOT, "data", "checkpoints")
@@ -74,6 +75,9 @@ class SimulationService:
         self._task = None
         self._obs = {}
         self._episode_pause = 0
+        self.recorder = None               # facts of the running episode (reporting.py)
+        self.last_episode = None           # summary of the last finished episode
+        self.episode_history = deque(maxlen=30)
 
     # ------------------------------------------------------------ state
     def agents_view(self):
@@ -143,6 +147,7 @@ class SimulationService:
             self.env = WarehouseEnv(self.config["num_robots"], self.config["difficulty"], shaping=True)
         self._obs = self.env.reset(difficulty=self.config["difficulty"])
         self.episode += 1
+        self.recorder = EpisodeRecorder(self.episode, self.config, self.env.snapshot())
         self.log("episode_start", f"Episode {self.episode} started: {AGENT_LABELS[self.config['agent']]}, "
                                   f"{self.config['difficulty']}, {self.config['num_robots']} robot(s)")
 
@@ -169,6 +174,8 @@ class SimulationService:
         self.session = {"episodes": 0, "successes": 0, "rewards": [], "deliveries": 0, "robot_successes": 0, "robot_episodes": 0}
         self.recent.clear()
         self.online_agent, self.online_updates = None, 0
+        self.recorder, self.last_episode = None, None
+        self.episode_history.clear()
         self.log("reset", "Simulation reset")
         await self.broadcast({"type": "state", **self.state_view()})
 
@@ -205,8 +212,12 @@ class SimulationService:
                 self.online_updates += 1
             self._obs[rid] = r["obs"]
         new_events = [self.log(e["type"], e["message"], e.get("robot_id")) for e in env.tick_events]
-        await self.broadcast({"type": "tick", "episode": self.episode, "snapshot": env.snapshot(),
-                              "actions": {k: ACTIONS[v] for k, v in acts.items()}, "events": new_events,
+        snap = env.snapshot()
+        named = {k: ACTIONS[v] for k, v in acts.items()}
+        if self.recorder is not None:
+            self.recorder.observe(snap, named, new_events)
+        await self.broadcast({"type": "tick", "episode": self.episode, "snapshot": snap,
+                              "actions": named, "events": new_events,
                               "session": self.session_view()})
         if env.done():
             await self._end_episode()
@@ -224,6 +235,10 @@ class SimulationService:
         s["rewards"].append(team)
         s["deliveries"] += sum(r.deliveries for r in robots)
         self.recent.append(success)
+        if self.recorder is not None:
+            self.last_episode = self.recorder.finish(env, env.snapshot(), success)
+            self.episode_history.append(self.last_episode)
+            self.recorder = None
         outcome = ", ".join(f"Robot 0{r.id[-1]}: {r.status}" for r in robots)
         evs = [self.log("episode_end", f"Episode {self.episode} {'SUCCESS' if success else 'ended'} ({outcome}), team reward {team:.1f}")]
         if self.config["adaptive_difficulty"] and len(self.recent) >= 3:
@@ -236,5 +251,6 @@ class SimulationService:
                 self.config["difficulty"] = LEVELS[i - 1]; self.recent.clear()
                 evs.append(self.log("difficulty_changed", f"Adaptive env: success {rate:.0%}, next episode is {LEVELS[i - 1]}"))
         await self.broadcast({"type": "episode_end", "episode": self.episode, "success": success, "team_reward": team,
+                              "report_ready": self.last_episode is not None,
                               "events": evs, "session": self.session_view(), "config": self.config})
         self._episode_pause = 3 if self.status == "running" else 0

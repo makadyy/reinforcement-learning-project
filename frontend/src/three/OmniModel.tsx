@@ -184,7 +184,8 @@ export function OmniCanvas({ state, level, framing = 'full' }: { state: OmniStat
       <pointLight position={[-3, 2.5, 2]} color="#3478ff" intensity={30} distance={10} />
       <pointLight position={[2.5, 1, -2]} color="#9560ff" intensity={20} distance={8} />
       <group rotation-y={-0.18}><OmniModel state={state} level={level} pedestal={framing === 'full'} /></group>
-      <EffectComposer multisampling={0}><Bloom mipmapBlur intensity={0.7} luminanceThreshold={1} /></EffectComposer>
+      {/* bloom makes the canvas opaque; over the dashboard's live warehouse (full framing) the emissive materials glow on their own */}
+      {framing === 'bust' && <EffectComposer multisampling={0}><Bloom mipmapBlur intensity={0.7} luminanceThreshold={1} /></EffectComposer>}
     </Canvas>
   )
 }

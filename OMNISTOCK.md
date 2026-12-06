@@ -32,8 +32,10 @@ Dev mode: run uvicorn on 8000 and `npm run dev` in `frontend` (Vite on 5173 prox
 | Training + fixed-seed evaluation (200 seeds × easy/medium/hard) | `backend/app/training/train.py` |
 | REST `/api/v1/*` + WebSocket `/api/v1/ws` | `backend/app/main.py`, `services/simulation.py` |
 | Dashboard `/`, 3D twin `/simulation/3d`, 2D `/simulation/2d`, `/training`, `/analytics`, OMNI `/voice` | `frontend/src/` |
-| Offline TTS for OMNI (pyttsx3) `POST /api/v1/ext/voice_interaction/speak` | `backend/app/extensions/voice_tts.py` |
-| Visual audit + transformation report, screenshots | `docs/` |
+| Offline TTS for OMNI (SAPI5 over COM, one fixed voice, cached) `POST /api/v1/ext/voice_interaction/speak` | `backend/app/extensions/voice_tts.py` |
+| Event-driven commentary + speech scheduler (priorities, cooldowns, dedupe, queue, mute/verbosity) | `frontend/src/voice/`, `stores/omni.tsx` |
+| Intelligent episode report `GET /api/v1/report` → `/report` page, spoken end-of-episode summary | `services/reporting.py`, `pages/Report.tsx` |
+| Visual audit, transformation report, voice & reporting design (`docs/VOICE_AND_REPORTING.md`), screenshots | `docs/` |
 
 ## Results (30k episodes, easy, 2 robots, greedy eval on 200 fixed seeds)
 
@@ -53,6 +55,6 @@ Team success needs **both** robots to finish all packages. Medium/hard numbers a
 - Online RL — **implemented**: toggle in Simulation Controls; forks the Q-table and keeps updating live.
 - Adaptive environment — **implemented**: difficulty moves up/down from the last 5 episodes.
 - Hierarchical RL — **not implemented**.
-- Voice (MFCC + GMM-HMM) — **not implemented**. The mic button uses the browser speech recognizer only as an input method for the same text commands. OMNI's replies use real offline TTS (click **Enable Audio**).
+- Voice (MFCC + GMM-HMM) — **not implemented**. The mic button uses the browser speech recognizer only as an input method for the same text commands. OMNI's replies and live commentary use real offline TTS; the browser needs one click before audio can play.
 
 Deviation: frontend API types are hand-written in `src/api/client.ts` instead of generated from OpenAPI.

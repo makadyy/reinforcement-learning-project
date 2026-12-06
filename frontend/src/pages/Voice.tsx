@@ -60,7 +60,8 @@ export default function VoicePage() {
               ? <button className="btn-neon w-full" onClick={omni.disableAudio}><Volume2 size={16} className="text-emerald" /> Audio on — mute OMNI</button>
               : <button className="btn-neon w-full active" onClick={() => omni.enableAudio()}><VolumeX size={16} /> Enable Audio</button>}
             <div className="text-[11.5px] text-slate-400 mt-2 leading-snug">
-              {omni.audioNote ?? (omni.audioEnabled ? (omni.speaking ? 'Playing offline TTS from the backend…' : 'Replies are spoken with server-side offline TTS (pyttsx3).') : 'Audio is off until you enable it (browser autoplay rules).')}
+              {omni.audioNote ?? (omni.audioEnabled ? (omni.speaking ? 'Playing offline TTS from the backend…' : 'Replies are spoken with server-side offline TTS (pyttsx3, one fixed voice).')
+                : omni.prefs.enabled ? 'The browser blocks audio until your first click on the page.' : 'OMNI is muted. Replies still appear in the speech bubble.')}
             </div>
             <div className="text-[11px] text-slate-500 mt-2 leading-snug">Full command list below. Speech-to-text here is the browser's recognizer; the MFCC + GMM-HMM recognizer is <b className="text-amber">not built</b>.</div>
           </div>
