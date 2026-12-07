@@ -1,7 +1,7 @@
 """
-Amazon-style warehouse robot environment (tabular RL).
+OMNI warehouse robot environment (tabular RL).
 
-The robot (like an Amazon/Kiva drive unit) must:
+The robot (OMNI, a mobile drive unit) must:
   1. drive to the pod that holds the ordered item (pick-up point),
   2. carry it to the packing station,
   3. without running out of battery, hitting the walking worker,
