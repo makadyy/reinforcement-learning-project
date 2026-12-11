@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { BrainCircuit } from 'lucide-react'
 import { pct, useSim } from '../stores/sim'
-import type { GuidedArtifacts, GuidedEvalLevel } from '../api/client'
+import { liveMatch, type GuidedArtifacts, type GuidedEvalLevel, type LoadedPolicy, type ReportBinding } from '../api/client'
 import { ALGO_COLORS, ALGO_LABELS, MultiLine } from '../components/charts'
 import { Chip, Empty, Item, Panel, Stagger } from '../components/ui'
 
@@ -38,13 +38,22 @@ function Count({ k, n, rate, c }: { k: number; n: number; rate: number; c?: [num
   )
 }
 
-function GuidedSection({ g }: { g: GuidedArtifacts | undefined }) {
+function BindingChip({ b }: { b: ReportBinding | null | undefined }) {
+  if (!b) return null
+  const tone = b.status === 'sha256_verified' ? 'green' : b.status === 'rejected' ? 'red' : 'amber'
+  const text = b.status === 'sha256_verified' ? 'report SHA-256 = model files' : b.status === 'rejected' ? 'report rejected' : 'pinned by manifest'
+  return <span title={b.note}><Chip tone={tone}>{text}</Chip></span>
+}
+
+function GuidedSection({ g, loaded }: { g: GuidedArtifacts | undefined; loaded: LoadedPolicy | null | undefined }) {
   const hist = g?.training_history ?? null
   const succ = useMemo(() => (hist ? rollingByLevel(hist, 'success') : []), [hist])
   const agree = useMemo(() => (hist ? rollingByLevel(hist, 'agreement') : []), [hist])
   if (!g) return <Item><Panel title="Active RL policy"><Empty>Guided checkpoint data not reported by the API.</Empty></Panel></Item>
   const meta = g.checkpoint.meta
   const ev = g.evaluation
+  const match = liveMatch(meta, loaded)
+  const ver = g.verification
   const evalKind = g.manifest?.evaluation_kind === 'final_holdout' ? 'final held-out evaluation' : 'evaluation'
   const color = ALGO_COLORS.expected_sarsa_guided
   const rows: [string, ReactNode][] = meta ? [
@@ -69,10 +78,16 @@ function GuidedSection({ g }: { g: GuidedArtifacts | undefined }) {
                 <tr key={l} className="border-t border-blue/15"><td className="py-1.5 text-slate-400 pr-3">{l}</td><td>{v}</td></tr>))}
             </tbody></table>
           ) : <Empty>{g.checkpoint.reason ?? 'No active checkpoint.'}</Empty>}
-          <p className="text-[11.5px] text-slate-500 mt-2">The route-advisor action is one input feature. The learned Q-tables choose every action; the advisor never overrides them.</p>
+          <div className="mt-2 text-[12px]">
+            {match === true && <span className="text-emerald">Live simulation is running these exact Q-table files (SHA-256 match).</span>}
+            {match === false && <span className="text-danger">Live simulation loaded different Q-table files than shown here.</span>}
+            {match === null && <span className="text-slate-500">Live check: start a simulation with this policy to confirm the loaded files.</span>}
+          </div>
+          <p className="text-[11.5px] text-slate-500 mt-2">The route-advisor action is one input feature. The learned Q-tables choose every action; the advisor never overrides them.
+            Requires 2 robots: this pair was trained and evaluated only as a cooperating team.</p>
         </Panel>
         <Panel title={ev ? `Results · ${evalKind} · ${ev.episodes_per_level} episodes per level` : 'Results'}
-          right={ev && <span className="text-[11px] text-slate-400">seeds {ev.seed_start}–{ev.seed_start + ev.episodes_per_level - 1} · greedy, no learning</span>}>
+          right={ev && <span className="flex items-center gap-2 text-[11px] text-slate-400">seeds {ev.seed_start}–{ev.seed_start + ev.episodes_per_level - 1} · greedy, no learning <BindingChip b={g.evaluation_binding} /></span>}>
           {ev ? (
             <table className="w-full text-[13px]">
               <thead className="text-slate-400 text-left"><tr><th className="py-1.5">Level</th><th>Team</th><th>Robot 1</th><th>Robot 2</th><th>Advisor agreement</th></tr></thead>
@@ -90,6 +105,12 @@ function GuidedSection({ g }: { g: GuidedArtifacts | undefined }) {
               })}</tbody>
             </table>
           ) : <Empty>{g.errors.join(' · ') || 'No evaluation report.'}</Empty>}
+          {ver && (
+            <div className="mt-2 text-[11.5px] text-slate-400 flex items-center gap-2 flex-wrap">
+              <span>Re-run after runtime integration (same seeds):</span>
+              {LEVELS.map(l => ver.levels[l] && <span key={l}><span style={{ color: LEVEL_COLORS[l] }}>{LEVEL_LABELS[l]}</span> {ver.levels[l].team_count}/{ver.levels[l].n}</span>)}
+              <BindingChip b={g.verification_binding} />
+            </div>)}
         </Panel>
       </Item>
       <Item className="grid grid-cols-2 gap-4">
@@ -107,7 +128,7 @@ function GuidedSection({ g }: { g: GuidedArtifacts | undefined }) {
 }
 
 export default function TrainingPage() {
-  const { results, agents } = useSim()
+  const { results, agents, session } = useSim()
   const curves = results?.training_curves?.curves as Record<string, any[]> | undefined
   const tc = results?.training_curves
   const ev = results?.evaluation?.evaluation as Record<string, Record<string, any>> | undefined
@@ -131,7 +152,15 @@ export default function TrainingPage() {
         <h1 className="font-display font-bold text-[24px] flex items-center gap-2.5"><BrainCircuit className="text-cyan" /> Training</h1>
         <span className="text-[13px] text-slate-400">Active policy: guided Expected SARSA checkpoint · legacy {legacy} runs listed below for reference</span>
       </Item>
-      <GuidedSection g={results?.guided_rl} />
+      <Item>
+        <div className="rounded-xl border border-amber/40 bg-amber/[.06] px-4 py-2.5 text-[12.5px] text-slate-300">
+          <b className="text-amber">Training runs from the command line only.</b> This page never starts or simulates training; it shows saved files linked from
+          <code className="mx-1">experiments/omnistock_rl/active_checkpoint.json</code>.
+          Train: <code>python -m app.training.guided_rl train …</code> · evaluate on development seeds 960000–989999 ·
+          promote: <code>python -m app.services.guided_registry RUN_DIR DEV_REPORT</code>. Online learning in the Simulation page only changes an isolated in-memory child copy.
+        </div>
+      </Item>
+      <GuidedSection g={results?.guided_rl} loaded={session?.loaded_policy} />
       <Item className="flex items-center gap-3 mt-2">
         <h2 className="font-display font-bold text-[18px] text-slate-300">Legacy {legacy} runs</h2>
         <span className="text-[12.5px] text-slate-500">{tc ? `${tc.episodes.toLocaleString()} episodes per algorithm · 2 independent robot Q-tables + team reward · ε floor 0.08 · not the active guided checkpoint` : 'no legacy training results'}</span>

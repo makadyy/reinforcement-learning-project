@@ -195,13 +195,20 @@ def wilson(k, n, z=1.96):
 
 def evaluate(ckpt, start, n, levels=LEVELS, workers=8):
     from multiprocessing import Pool
+    from app.services.guided_registry import checkpoint_identity
+    identity = checkpoint_identity(ckpt)          # binds the report to these exact two files
     jobs = [(ckpt, d, list(range(start + i, start + n, workers))) for d in levels for i in range(workers)]
     with Pool(workers) as pool:
         chunks = pool.map(_eval_chunk, jobs)
+    if checkpoint_identity(ckpt) != identity:
+        raise RuntimeError("Checkpoint files changed during evaluation; report discarded")
     rows = defaultdict(list)
     for (_, d, _), chunk in zip(jobs, chunks):
         rows[d] += chunk
-    report = {"checkpoint": ckpt, "seed_start": start, "episodes_per_level": n, "levels": {}}
+    report = {"checkpoint": ckpt, "seed_start": start, "seed_end": start + n - 1, "episodes_per_level": n,
+              "seed_split": "final_holdout" if start >= 990000 else "development",
+              "evaluation_mode": "greedy epsilon=0, learn=False",
+              "checkpoint_identity": identity, "levels": {}}
     for d in levels:
         r = rows[d]
         team = sum(x["success"] for x in r)

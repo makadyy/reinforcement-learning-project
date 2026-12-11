@@ -103,7 +103,10 @@ async def configure(cfg: SimConfig):
                    "The warehouse supports one or two robots only."
                    if code == "INVALID_ROBOT_COUNT" else
                    "Simulation speed must be a finite number from 0.25 to 20."
-                   if code == "INVALID_SPEED" else code)
+                   if code == "INVALID_SPEED" else
+                   "Guided Expected SARSA (se-2.1) was trained and evaluated only with two cooperating robots. "
+                   "Select 2 robots, or choose a legacy policy for a one-robot run."
+                   if code == "GUIDED_REQUIRES_TWO_ROBOTS" else code)
         raise HTTPException(409, {"code": code, "message": message})
     await sim.broadcast({"type": "state", **sim.state_view()})
     return c

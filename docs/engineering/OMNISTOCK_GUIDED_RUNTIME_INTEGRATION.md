@@ -37,3 +37,18 @@ Date: 2026-12-11 · Branch: `omnistock-guided-runtime-integration` (from `omnist
 - Online guided RL is **implemented and tested**: updates use se-2.1 states and go to an isolated child, and the frozen `ft51b` hashes do not change. It has only been exercised in tests and short runs, not in long live sessions.
 - Legacy se-1.3 checkpoints are not present in `backend/data/checkpoints` in this checkout, so the legacy agents and ensembles show as unavailable, with the reason given.
 - The Analytics and Report pages still show legacy se-1.3 evaluation data only.
+
+## Review fixes (after `84a2082`)
+
+| Area | Change |
+|---|---|
+| Promotion integrity | `guided_rl.evaluate()` now writes `checkpoint_identity` into every report. It holds the SHA-256 of both `.npz` files plus key metadata (algorithm, encoder, layout, task allocation, seed, episodes, α, γ, pair id, state space). It also writes `seed_split`, and it discards the report if the files change during evaluation. `activate_checkpoint()` requires a report whose identity exactly matches the candidate's two files and metadata. It rejects reports with missing hashes, reports for another checkpoint, and metadata mismatches. Seeds must lie fully inside [960000, 990000), so the 990000+ holdout can never select a model. |
+| Report binding in UI/API | `/results.guided_rl` returns `evaluation_binding` and `verification_binding`. A report that is bound to other files is rejected and not shown. `final_ft51b.json` predates binding and is accepted only because the manifest pins ft51b's hashes. `verification_after_runtime.json`, a re-run on the same 500 seeds per level, is fully SHA-256 bound and is linked from the manifest. |
+| Cache | Cache stamps now use the file size plus `st_mtime_ns`, in both the guided and legacy registries. |
+| One-robot | `expected_sarsa_guided` requires `num_robots == 2` (`GUIDED_REQUIRES_TWO_ROBOTS`, HTTP 409). ft51b was trained and evaluated only as a cooperating pair. The UI disables the 1-robot option for this policy and explains why. |
+| Loaded-policy identity | `session.loaded_policy` and each episode report's `policy` record the checkpoint id, pair id and SHA-256 of the tables the simulation actually loaded. The Training, Dashboard and Report pages compare it with the displayed checkpoint. |
+| Analytics / Report | These pages now have separate "Active policy · Guided Expected SARSA (se-2.1)" panels, with counts, Wilson CIs, advisor agreement and fairness gap. Every legacy panel is labelled "Legacy se-1.3". The episode report adds a `guided` block and never merges it into the legacy evaluation rows. |
+| Training clarity | A banner states that training is CLI-only, and the API returns `training_mode.ui_can_train: false`. The page shows saved history only, linked from the manifest. |
+| Tests | `tests/test_guided_hardening.py` adds 16 tests: promotion mismatch, missing hash, metadata mismatch, holdout seeds, the identity in `evaluate()`, rejected bindings, cache size/ns-mtime, the two-robot guard, a full live guided episode, and the frontend API contract. |
+
+Verification: `pytest -q` → 89 passed · `npx tsc -b` → 0 · `npm run build` → 0 · `protection_manifest.py verify` → PASSED · live API smoke: 4/4 guided Easy episodes succeeded, loaded SHA = ft51b, 1-robot guided refused.

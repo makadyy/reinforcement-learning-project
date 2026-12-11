@@ -59,6 +59,15 @@ def resolve_inside(base, relative):
     return target
 
 
+def file_stamp(path):
+    """Cache key for one file: size + nanosecond mtime (None when absent)."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return (path, None, None)
+    return (path, st.st_size, st.st_mtime_ns)
+
+
 def _read_json(path, what):
     try:
         with open(path, "r", encoding="utf-8") as stream:
@@ -73,6 +82,44 @@ def guided_policy_class():
     # Imported lazily: training module pulls in the environment stack.
     from app.training.guided_rl import GuidedExpectedSARSA
     return GuidedExpectedSARSA
+
+
+IDENTITY_FIELDS = ("algorithm", "encoder", "layout_id", "task_allocation", "training_seed", "training_episodes",
+                   "alpha", "gamma", "policy_pair_id", "theoretical_state_space")
+
+
+def checkpoint_identity(ckpt_dir):
+    """Identity of a guided checkpoint pair: SHA-256 of both model files + key metadata.
+
+    Written into every evaluation report and required again at promotion time, so a
+    report can only ever vouch for the exact two Q-table files it evaluated.
+    """
+    identity = {"sha256_by_robot": {}, "metadata_by_robot": {}}
+    for rid in ROBOT_IDS:
+        npz = os.path.join(ckpt_dir, f"expected_sarsa_{rid}.npz")
+        if not os.path.isfile(npz):
+            raise GuidedCheckpointError(f"{rid} Q-table missing: {npz}")
+        meta = _read_json(os.path.splitext(npz)[0] + ".json", f"{rid} checkpoint metadata")
+        identity["sha256_by_robot"][rid] = _sha256(npz)
+        identity["metadata_by_robot"][rid] = {k: meta.get(k) for k in IDENTITY_FIELDS}
+    return identity
+
+
+def verify_report_binding(report, ckpt_dir):
+    """Raise unless ``report`` was produced from exactly the model files in ``ckpt_dir``."""
+    bound = report.get("checkpoint_identity") if isinstance(report, dict) else None
+    if not isinstance(bound, dict) or not isinstance(bound.get("sha256_by_robot"), dict):
+        raise GuidedCheckpointError("Evaluation report has no checkpoint_identity / SHA-256 binding")
+    actual = checkpoint_identity(ckpt_dir)
+    for rid in ROBOT_IDS:
+        reported = bound["sha256_by_robot"].get(rid)
+        if not reported:
+            raise GuidedCheckpointError(f"Evaluation report is missing the {rid} SHA-256")
+        if reported != actual["sha256_by_robot"][rid]:
+            raise GuidedCheckpointError(f"Evaluation report belongs to a different checkpoint ({rid} SHA-256 differs)")
+        if (bound.get("metadata_by_robot") or {}).get(rid) != actual["metadata_by_robot"][rid]:
+            raise GuidedCheckpointError(f"Evaluation report metadata for {rid} differs from the candidate checkpoint")
+    return actual
 
 
 class GuidedRegistry:
@@ -153,7 +200,7 @@ class GuidedRegistry:
                 files += [path, os.path.splitext(path)[0] + ".json"]
         except GuidedCheckpointError:
             pass
-        return tuple((f, os.path.getmtime(f) if os.path.exists(f) else None) for f in files)
+        return tuple(file_stamp(f) for f in files)
 
     def load(self):
         """Return (policy_set, meta) or raise GuidedCheckpointError with a precise reason."""
@@ -202,22 +249,51 @@ class GuidedRegistry:
             return {"available": False, "reason": f"Checkpoint could not be loaded: {type(exc).__name__}: {exc}",
                     "meta": None}
 
+    def _binding(self, report, manifest):
+        """How an evaluation report is tied to the active checkpoint files."""
+        if report.get("checkpoint_identity") is None:
+            pinned = manifest.get("sha256_by_robot") or {}
+            # Reports written before hash binding existed: accepted only for the
+            # hash-pinned legacy pair whose files the manifest pins.
+            if LEGACY_UNPAIRED_PAIRS.get(manifest.get("checkpoint_id")) == pinned:
+                return {"status": "pre_binding_report",
+                        "note": "Report predates SHA-256 binding; the checkpoint files are pinned by the manifest."}
+            raise GuidedCheckpointError("Evaluation report has no checkpoint_identity / SHA-256 binding")
+        verify_report_binding(report, self.checkpoint_dir(manifest))
+        return {"status": "sha256_verified", "note": "Report SHA-256 values match both active model files."}
+
     def artifacts(self):
-        """Manifest summary, training history and final evaluation; explicit errors, never raises."""
+        """Manifest summary, training history and evaluation reports; explicit errors, never raises."""
         out = {"status": "unavailable", "checkpoint": self.status(), "manifest": None,
-               "training_history": None, "evaluation": None, "errors": []}
+               "training_history": None, "evaluation": None, "evaluation_binding": None,
+               "verification": None, "verification_binding": None,
+               "training_mode": {"ui_can_train": False,
+                                 "how": "CLI only: python -m app.training.guided_rl train ... ; "
+                                        "promotion: python -m app.services.guided_registry RUN_DIR DEV_REPORT"},
+               "errors": []}
         try:
             manifest = self.manifest()
             out["manifest"] = manifest
         except GuidedCheckpointError as exc:
             out["errors"].append(str(exc))
             return out
-        for key, field, what in (("training_history", "training_history_path", "Training history"),
-                                 ("evaluation", "evaluation_report_path", "Evaluation report")):
+        try:
+            out["training_history"] = _read_json(resolve_inside(self.experiments_dir, manifest.get("training_history_path")),
+                                                 "Training history")
+        except GuidedCheckpointError as exc:
+            out["errors"].append(str(exc))
+        for key, field, what in (("evaluation", "evaluation_report_path", "Evaluation report"),
+                                 ("verification", "verification_report_path", "Verification report")):
+            if key == "verification" and not manifest.get(field):
+                continue
             try:
-                out[key] = _read_json(resolve_inside(self.experiments_dir, manifest.get(field)), what)
+                report = _read_json(resolve_inside(self.experiments_dir, manifest.get(field)), what)
+                out[f"{key}_binding"] = self._binding(report, manifest)
+                out[key] = report
             except GuidedCheckpointError as exc:
-                out["errors"].append(str(exc))
+                # Never show numbers that cannot be tied to the active model files.
+                out["errors"].append(f"{what}: {exc}")
+                out[f"{key}_binding"] = {"status": "rejected", "note": str(exc)}
         out["status"] = "ok" if out["checkpoint"]["available"] and not out["errors"] else "partial"
         return out
 
@@ -226,9 +302,14 @@ def activate_checkpoint(run_dir, dev_report_path, experiments_dir=EXPERIMENTS_DI
                         min_dev_seed=960000, min_episodes=200):
     """Explicitly promote a trained run to the active checkpoint (atomic manifest swap).
 
-    ``run_dir`` must lie under experiments/omnistock_rl/checkpoints. The development
-    report must come from development seeds (>= 960000, not the 990000 holdout) with
-    at least ``min_episodes`` episodes per level. The pair is fully validated first.
+    Rules (all must hold, otherwise GuidedCheckpointError and the manifest is untouched):
+      * ``run_dir`` lies under experiments/omnistock_rl/checkpoints and passes the full
+        pair validation used by the live registry;
+      * the development report covers easy/medium/hard with >= ``min_episodes`` each on
+        development seeds only: [960000, 990000). Final holdout seeds (990000+) can
+        never be used for model selection;
+      * the report's checkpoint_identity SHA-256 values equal the candidate's two model
+        files and its recorded metadata equals the candidate's metadata.
     """
     base = os.path.realpath(experiments_dir)
     run_real = os.path.realpath(run_dir)
@@ -236,25 +317,29 @@ def activate_checkpoint(run_dir, dev_report_path, experiments_dir=EXPERIMENTS_DI
     if os.path.commonpath([checkpoints, run_real]) != checkpoints:
         raise GuidedCheckpointError("Run directory must be inside experiments/omnistock_rl/checkpoints")
     report = _read_json(dev_report_path, "Development evaluation report")
-    start = report.get("seed_start")
-    if not isinstance(start, int) or start < min_dev_seed or start >= 990000:
-        raise GuidedCheckpointError("Promotion needs a development-seed report (960000 <= start < 990000)")
+    start, n = report.get("seed_start"), report.get("episodes_per_level")
+    if not isinstance(start, int) or not isinstance(n, int) or start < min_dev_seed or start + n > 990000:
+        raise GuidedCheckpointError("Promotion needs a development-seed report within [960000, 990000); "
+                                    "final holdout seeds (990000+) cannot be used for model selection")
     levels = report.get("levels") or {}
     if set(levels) != {"easy", "medium", "hard"} or any(int(v.get("n", 0)) < min_episodes for v in levels.values()):
         raise GuidedCheckpointError(f"Development report must cover easy/medium/hard with >= {min_episodes} episodes each")
+    identity = verify_report_binding(report, run_real)
+    report_real = os.path.realpath(dev_report_path)
+    if os.path.commonpath([base, report_real]) != base:
+        raise GuidedCheckpointError("Development report must be stored inside experiments/omnistock_rl")
     run_id = os.path.basename(run_real)
     rel = os.path.relpath(run_real, base).replace(os.sep, "/")
-    metas = {rid: _read_json(os.path.join(run_real, f"expected_sarsa_{rid}.json"), f"{rid} metadata") for rid in ROBOT_IDS}
+    meta1 = identity["metadata_by_robot"]["robot_1"]
     candidate = {
         "schema_version": 1, "checkpoint_id": run_id, "checkpoint_path": rel,
         "training_history_path": f"{rel}/training_history.json",
-        "evaluation_report_path": os.path.relpath(os.path.realpath(dev_report_path), base).replace(os.sep, "/"),
+        "evaluation_report_path": os.path.relpath(report_real, base).replace(os.sep, "/"),
         "evaluation_kind": "development",
-        "algorithm": metas["robot_1"].get("algorithm"), "encoder": metas["robot_1"].get("encoder"),
-        "layout_id": metas["robot_1"].get("layout_id"), "task_allocation": metas["robot_1"].get("task_allocation"),
-        "training_seed": metas["robot_1"].get("training_seed"),
-        "training_episodes": metas["robot_1"].get("training_episodes"),
-        "sha256_by_robot": {rid: m.get("sha256") for rid, m in metas.items()},
+        "algorithm": meta1.get("algorithm"), "encoder": meta1.get("encoder"),
+        "layout_id": meta1.get("layout_id"), "task_allocation": meta1.get("task_allocation"),
+        "training_seed": meta1.get("training_seed"), "training_episodes": meta1.get("training_episodes"),
+        "sha256_by_robot": dict(identity["sha256_by_robot"]),
     }
     # Validate against a temporary manifest before swapping.
     tmp = os.path.join(base, f".{MANIFEST_NAME}.candidate")
@@ -264,7 +349,6 @@ def activate_checkpoint(run_dir, dev_report_path, experiments_dir=EXPERIMENTS_DI
     probe.manifest_path = lambda: tmp
     try:
         probe.load()
-        resolve_inside(base, candidate["evaluation_report_path"])
     except Exception:
         os.remove(tmp)
         raise

@@ -199,6 +199,7 @@ export default function ReportPage() {
   const hist = rep.history.map(h => ({ ...h, ok: h.success ? h.team_reward : null }))
   const evalRows = rep.evaluation?.rows ?? []
   const tr = rep.training
+  const g = rep.guided
 
   return (
     <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
@@ -314,7 +315,25 @@ export default function ReportPage() {
       {/* 4 · RL performance + reward/episode statistics */}
       <Item className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)' }}>
         <Panel title="Reinforcement Learning Performance" icon={<TrendingUp size={18} />} right={<Listen text={by('rl').map(x => x.text).join(' ')} />}>
-          <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mb-1">Fixed-seed evaluation · {rep.evaluation?.suite ?? '—'} · {rep.evaluation?.difficulty} · greedy</div>
+          {g && (
+            <div className="rounded-lg border p-2.5 mb-3" style={{ borderColor: `${ALGO_COLORS.expected_sarsa_guided}66`, background: `${ALGO_COLORS.expected_sarsa_guided}0d` }}>
+              <div className="text-[11px] font-display font-bold uppercase tracking-wider mb-1" style={{ color: ALGO_COLORS.expected_sarsa_guided }}>
+                Active policy · guided Expected SARSA · {g.encoder ?? '—'} · {g.checkpoint_id ?? 'unavailable'}
+                {g.episode_used_guided && <span className="ml-1.5 text-[10px] text-cyan border border-cyan/50 rounded px-1 normal-case">LIVE</span>}
+              </div>
+              {g.available && g.level ? (
+                <div className="text-[12.5px] text-slate-200">
+                  {g.evaluation_kind === 'final_holdout' ? 'Final held-out' : 'Development'} evaluation, {g.difficulty} ({g.episodes_per_level} seeds from {g.seed_start}):
+                  team <b>{g.level.team_count}/{g.level.n}</b> ({pct(g.level.team, 1)}) · Robot 1 <b>{g.level.robot_1_count}/{g.level.n}</b> · Robot 2 <b>{g.level.robot_2_count}/{g.level.n}</b>
+                  {g.level.team_ci95 && <span className="text-slate-400"> · team 95% CI {(100 * g.level.team_ci95[0]).toFixed(1)}–{(100 * g.level.team_ci95[1]).toFixed(1)}%</span>}
+                </div>
+              ) : <div className="text-[12px] text-slate-400">{g.reason ?? 'No guided evaluation for this level.'}</div>}
+              {g.episode_used_guided && g.episode_matches_active_checkpoint === true && <div className="text-[11px] text-emerald mt-1">This episode used the active checkpoint's exact Q-table files (SHA-256 match).</div>}
+              {g.episode_matches_active_checkpoint === false && <div className="text-[11px] text-danger mt-1">This episode used different Q-table files than the active checkpoint.</div>}
+              {!g.episode_used_guided && <div className="text-[11px] text-slate-500 mt-1">This episode ran a legacy policy; the guided numbers are shown for reference only.</div>}
+            </div>
+          )}
+          <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mb-1">Legacy se-1.3 fixed-seed evaluation · {rep.evaluation?.suite ?? '—'} · {rep.evaluation?.difficulty} · greedy</div>
           {evalRows.length ? (
             <table className="w-full text-[12.5px]">
               <thead><tr className="text-slate-400 text-left"><th className="font-normal pb-1">Policy</th><th className="font-normal text-right">Team success</th><th className="font-normal text-right">Robot success</th><th className="font-normal text-right">Avg reward</th><th className="font-normal text-right">Avg deliveries</th></tr></thead>
@@ -323,7 +342,7 @@ export default function ReportPage() {
                   const live = r.agent === ep.agent
                   return (
                     <tr key={r.agent} className={`border-t border-blue/10 ${live ? 'bg-cyan/[.07]' : ''}`}>
-                      <td className="py-1.5 font-display font-bold" style={{ color: ALGO_COLORS[r.agent] }}>{r.label}{live && <span className="ml-1.5 text-[10px] text-cyan border border-cyan/50 rounded px-1">LIVE</span>}{rep.evaluation?.best?.agent === r.agent && <span className="ml-1.5 text-[10px] text-emerald border border-emerald/50 rounded px-1">BEST</span>}</td>
+                      <td className="py-1.5 font-display font-bold" style={{ color: ALGO_COLORS[r.agent] }}>{r.label}{live && <span className="ml-1.5 text-[10px] text-cyan border border-cyan/50 rounded px-1">LIVE</span>}{rep.evaluation?.best?.agent === r.agent && <span title="best among legacy se-1.3 policies" className="ml-1.5 text-[10px] text-emerald border border-emerald/50 rounded px-1">BEST</span>}</td>
                       <td className="text-right">{pct(r.success_rate, 1)}</td><td className="text-right">{pct(r.robot_success_rate, 1)}</td>
                       <td className="text-right">{r.avg_reward.toFixed(1)}</td><td className="text-right">{r.avg_deliveries.toFixed(2)}</td>
                     </tr>
@@ -334,7 +353,7 @@ export default function ReportPage() {
           ) : <Empty>No evaluation results file.</Empty>}
           {tr && (
             <>
-              <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mt-3 mb-1">Training · {tr.episodes?.toLocaleString()} episodes on {tr.difficulty} · ε-greedy, shaped reward</div>
+              <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mt-3 mb-1">Legacy se-1.3 training · {tr.episodes?.toLocaleString()} episodes on {tr.difficulty} · ε-greedy, shaped reward</div>
               <div className="grid grid-cols-3 gap-2">
                 {Object.entries(tr.agents).map(([id, a]) => (
                   <div key={id} className="rounded-lg border border-blue/20 bg-white/[.03] p-2 text-[11.5px]">
@@ -387,7 +406,7 @@ export default function ReportPage() {
               ))}
             </ol>
           ) : <div className="text-[12.5px] text-slate-400">No changes recommended from this episode's data.</div>}
-          {recs('rl').length === 0 && rep.evaluation?.best && rep.evaluation.best.agent === ep.agent && <div className="text-[11.5px] text-emerald mt-3">The live policy is already the best performer in the fixed-seed evaluation.</div>}
+          {recs('rl').length === 0 && rep.evaluation?.best && rep.evaluation.best.agent === ep.agent && <div className="text-[11.5px] text-emerald mt-3">The live policy is already the best performer in the legacy se-1.3 fixed-seed evaluation.</div>}
         </Panel>
       </Item>
     </Stagger>

@@ -9,6 +9,7 @@ import { OmniCanvas } from '../three/OmniModel'
 import { BatteryBar, KpiCard, SpeechBubble, statusPhrase, evKey, EVENT_COLOR } from '../components/hud'
 import { AlgoBars, ALGO_COLORS, ALGO_LABELS } from '../components/charts'
 import { Chip, Dot, Item, Num, Panel, Stagger, ago } from '../components/ui'
+import { liveMatch } from '../api/client'
 
 function useNow(ms = 1000) {
   const [n, setN] = useState(() => new Date())
@@ -60,12 +61,13 @@ function Hero() {
 }
 
 function TrainingProgress() {
-  const { results, config } = useSim()
+  const { results, config, session } = useSim()
   const g = results?.guided_rl
   const meta = g?.checkpoint.meta
   const levels = g?.evaluation?.levels
   const n = g?.evaluation?.episodes_per_level
   const active = config?.agent ? (ALGO_LABELS[config.agent] ?? config.agent) : null
+  const match = liveMatch(meta ?? null, session?.loaded_policy)
   return (
     <Panel title="Active Policy" className="h-full">
       <div className="flex items-baseline gap-2">
@@ -81,6 +83,8 @@ function TrainingProgress() {
       <div className="text-[11.5px] text-slate-400 mt-1.5 truncate">
         {meta ? `${meta.encoder} · ${meta.training_episodes.toLocaleString()} ep · ${n ?? '—'} held-out seeds/level` : (g?.checkpoint.reason ?? 'No guided results')}
         {active && <> · live: <b className="text-slate-200">{active}</b></>}
+        {match === true && <span className="text-emerald"> · loaded files ✓</span>}
+        {match === false && <span className="text-danger"> · loaded files differ</span>}
       </div>
     </Panel>
   )

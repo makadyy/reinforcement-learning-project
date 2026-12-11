@@ -14,5 +14,6 @@
   "sha256_by_robot": {
     "robot_1": "7ea550f29ba9bb3e4d965efa52bea4a0897593ba456b9d9852ba2b74e8ee0665",
     "robot_2": "73b344b398ff9a17d3769d1279ea7ae8a5dda641808c7f02962d75efc1eaee25"
-  }
+  },
+  "verification_report_path": "eval/verification_after_runtime.json"
 }

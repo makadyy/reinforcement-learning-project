@@ -20,6 +20,13 @@ export type SimEvent = { time: string; type: string; message: string; robot_id?:
 export type Session = {
   source: string; episodes: number; success_rate: number | null; robot_success_rate: number | null;
   avg_reward: number | null; deliveries: number; online_updates: number;
+  /** Identity of the policy the running/last episode actually loaded (backend source of truth). */
+  loaded_policy?: LoadedPolicy | null
+}
+export type LoadedPolicy = {
+  agent: string; label: string; encoder: string; online_child: boolean
+  checkpoint_id?: string; policy_pair_id?: string | null; sha256_by_robot?: Record<string, string>
+  training_seed?: number; training_episodes?: number; online_child_id?: string | null
 }
 export type SimConfig = {
   agent: string; difficulty: string; num_robots: number; speed: number; online_learning: boolean; adaptive_difficulty: boolean;
@@ -37,6 +44,8 @@ export type GuidedCheckpointMeta = {
 export type AgentInfo = {
   id: string; label: string; trained: boolean; q_table_size: number | null; episodes: number | null; reason: string | null
   encoder?: string; online_learning_supported?: boolean; checkpoint?: GuidedCheckpointMeta
+  /** Set when the policy only runs with this many robots (the guided pair needs 2). */
+  required_num_robots?: number | null
 }
 /** One level of guided_rl.evaluate(): exact counts, rates and Wilson 95% intervals. */
 export type GuidedEvalLevel = {
@@ -49,9 +58,21 @@ export type GuidedEvalLevel = {
 export type GuidedArtifacts = {
   status: 'ok' | 'partial' | 'unavailable'; errors: string[]
   checkpoint: { available: boolean; reason: string | null; meta: GuidedCheckpointMeta | null }
-  manifest: { checkpoint_id: string; evaluation_kind?: string; evaluation_report_path?: string; training_history_path?: string } | null
+  manifest: { checkpoint_id: string; evaluation_kind?: string; evaluation_report_path?: string; training_history_path?: string; verification_report_path?: string } | null
   training_history: { episode: number; difficulty: string; epsilon: number; success: boolean; agreement: number }[] | null
-  evaluation: { checkpoint: string; seed_start: number; episodes_per_level: number; levels: Record<string, GuidedEvalLevel> } | null
+  evaluation: GuidedEvalReport | null
+  /** How the evaluation report is tied to the active model files. */
+  evaluation_binding: ReportBinding | null
+  verification: GuidedEvalReport | null
+  verification_binding: ReportBinding | null
+  /** Training is CLI-only; the UI never starts it. */
+  training_mode: { ui_can_train: false; how: string }
+}
+export type ReportBinding = { status: 'sha256_verified' | 'pre_binding_report' | 'rejected'; note: string }
+export type GuidedEvalReport = {
+  checkpoint: string; seed_start: number; episodes_per_level: number; seed_split?: string
+  checkpoint_identity?: { sha256_by_robot: Record<string, string> }
+  levels: Record<string, GuidedEvalLevel>
 }
 export type Results = { training_curves: any; evaluation: any; legacy_encoder?: string; guided_rl?: GuidedArtifacts }
 
@@ -124,7 +145,24 @@ export type PerformanceReport = {
   history: { episode: number; team_reward: number; success: boolean; delivered: number; total: number; steps: number; difficulty: string; agent: string }[]
   session: Session
   training: { episodes: number; difficulty: string; live_agent: string | null; agents: Record<string, { label: string; first: any; last: any; best_success: number }> } | null
-  evaluation: { suite: string; difficulty: string; rows: EvalRow[]; best: EvalRow | null; current: EvalRow | null } | null
+  evaluation: { suite: string; difficulty: string; rows: EvalRow[]; best: EvalRow | null; current: EvalRow | null; encoder?: string; legacy?: boolean } | null
+  /** Active se-2.1-guided checkpoint facts; never mixed into the legacy evaluation rows. */
+  guided?: GuidedReportBlock | null
   observations: ReportInsight[]
   recommendations: { text: string; evidence: string; section: string | null }[]
+}
+
+export type GuidedReportBlock = {
+  available: boolean; reason?: string | null; encoder?: string | null; checkpoint_id?: string | null
+  sha256_by_robot?: Record<string, string> | null; evaluation_kind?: string | null
+  evaluation_binding?: ReportBinding | null; seed_start?: number | null; episodes_per_level?: number | null
+  difficulty?: string; level?: GuidedEvalLevel | null
+  episode_used_guided?: boolean; episode_policy?: LoadedPolicy | null
+  episode_matches_active_checkpoint?: boolean | null
+}
+
+/** true/false when the live sim's loaded guided Q-tables do/don't match the displayed checkpoint; null if not comparable. */
+export function liveMatch(meta: GuidedCheckpointMeta | null | undefined, loaded: LoadedPolicy | null | undefined): boolean | null {
+  if (!meta || !loaded || loaded.agent !== 'expected_sarsa_guided' || !loaded.sha256_by_robot) return null
+  return ['robot_1', 'robot_2'].every(r => loaded.sha256_by_robot?.[r] === meta.sha256_by_robot[r])
 }

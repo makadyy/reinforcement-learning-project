@@ -257,7 +257,8 @@ def build_report(sim, results_dir, episode_override=None):
     if ep is None:
         return {"available": False, "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "message": "No episode has finished yet. Start the simulation and let one episode complete.",
-                "session": sess, "training": _training_block(curves, None), "evaluation": _evaluation_block(evaluation, None, None)}
+                "session": sess, "training": _training_block(curves, None), "evaluation": _evaluation_block(evaluation, None, None),
+                "guided": _guided_block(sim, None)}
 
     robots = ep["robots"]
     n_rob = len(robots)
@@ -332,6 +333,15 @@ def build_report(sim, results_dir, episode_override=None):
         if best and best["agent"] != ep["agent"] and best["success_rate"] > cur["success_rate"] + 0.02:
             rec(f"Switch the live policy to {best['label']}.",
                 f"On the same evaluation suite it reaches {100 * best['success_rate']:.1f}% vs {100 * cur['success_rate']:.1f}% team success.", "rl")
+    guided = _guided_block(sim, ep)
+    if guided and guided.get("episode_used_guided") and guided.get("level"):
+        lv = guided["level"]
+        obs("conclusion", f"Active guided checkpoint {guided['checkpoint_id']} ({guided['encoder']}) reaches "
+                          f"{lv['team_count']}/{lv['n']} team successes on {ep['difficulty']} in its "
+                          f"{'held-out' if guided.get('evaluation_kind') == 'final_holdout' else ''} evaluation "
+                          f"(Robot 1 {lv['robot_1_count']}/{lv['n']}, Robot 2 {lv['robot_2_count']}/{lv['n']}).", "info", "rl")
+        if guided.get("episode_matches_active_checkpoint") is False:
+            obs("observation", "This episode ran with different Q-table files than the currently active checkpoint.", "warning", "rl")
     if n_rob and len(finished) == n_rob:
         obs("conclusion", "Every robot completed its whole package queue, so this episode counts as a team success.", "good", "summary")
         if not ep["adaptive_difficulty"] and ep["difficulty"] != "hard":
@@ -370,15 +380,58 @@ def build_report(sim, results_dir, episode_override=None):
         "session": sess,
         "training": _training_block(curves, ep["agent"]),
         "evaluation": ev_block,
+        "guided": guided,
         "observations": observations,
         "recommendations": recommendations,
+    }
+
+
+GUIDED_ID = "expected_sarsa_guided"
+
+
+def _guided_block(sim, ep):
+    """Active se-2.1-guided checkpoint facts, kept separate from legacy se-1.3 results.
+
+    Numbers come only from the manifest-bound evaluation report; nothing is estimated.
+    """
+    registry = getattr(sim, "registry", None)
+    if registry is None or not hasattr(registry, "guided_artifacts"):
+        return None
+    try:
+        art = registry.guided_artifacts()
+    except Exception as exc:  # never break the episode report
+        return {"available": False, "reason": f"{type(exc).__name__}: {exc}"}
+    meta = (art.get("checkpoint") or {}).get("meta")
+    evaluation = art.get("evaluation") or {}
+    diff = (ep or {}).get("difficulty") or "easy"
+    level = (evaluation.get("levels") or {}).get(diff)
+    episode_policy = (ep or {}).get("policy")
+    used = bool(ep) and ep.get("agent") == GUIDED_ID
+    matches = None
+    if used and meta and episode_policy:
+        matches = episode_policy.get("sha256_by_robot") == meta.get("sha256_by_robot")
+    return {
+        "available": bool(meta), "reason": (art.get("checkpoint") or {}).get("reason"),
+        "encoder": meta and meta.get("encoder"), "checkpoint_id": meta and meta.get("checkpoint_id"),
+        "sha256_by_robot": meta and meta.get("sha256_by_robot"),
+        "evaluation_kind": (art.get("manifest") or {}).get("evaluation_kind"),
+        "evaluation_binding": art.get("evaluation_binding"),
+        "seed_start": evaluation.get("seed_start"), "episodes_per_level": evaluation.get("episodes_per_level"),
+        "difficulty": diff,
+        "level": level and {k: level.get(k) for k in (
+            "n", "team_count", "robot_1_count", "robot_2_count", "team", "robot_1", "robot_2",
+            "team_ci95", "robot_1_ci95", "robot_2_ci95", "advice_agreement", "fairness_gap_pp",
+            "delivery_completion", "quality_totals")},
+        "episode_used_guided": used, "episode_policy": episode_policy,
+        "episode_matches_active_checkpoint": matches,
     }
 
 
 def _training_block(curves, agent):
     if not curves:
         return None
-    out = {"episodes": curves.get("episodes"), "difficulty": curves.get("train_difficulty"), "agents": {}}
+    out = {"episodes": curves.get("episodes"), "difficulty": curves.get("train_difficulty"), "agents": {},
+           "encoder": "se-1.3", "legacy": True}
     for k, c in curves.get("curves", {}).items():
         if not c:
             continue
@@ -397,4 +450,5 @@ def _evaluation_block(evaluation, agent, difficulty):
              "episodes": v[diff]["episodes"], "outcomes": v[diff].get("outcomes")} for k, v in ev.items() if diff in v]
     best = max(rows, key=lambda r: r["success_rate"]) if rows else None
     return {"suite": evaluation.get("suite"), "difficulty": diff, "rows": rows, "best": best,
+            "encoder": "se-1.3", "legacy": True,
             "current": next((r for r in rows if r["agent"] == agent), None)}

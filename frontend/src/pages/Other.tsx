@@ -30,6 +30,7 @@ export function SettingsPage() {
   // Online-learning eligibility comes from the backend (legacy single policies + guided pair).
   const singlePolicies = agents.filter(a => a.online_learning_supported).map(a => a.id)
   const hasSinglePolicy = agents.some(a => singlePolicies.includes(a.id) && a.trained)
+  const requiredRobots = agents.find(a => a.id === config?.agent)?.required_num_robots ?? null
   const enableOnline = (enabled: boolean) => {
     if (!enabled || (config?.agent && singlePolicies.includes(config.agent))) {
       configure({ online_learning: enabled })
@@ -50,8 +51,9 @@ export function SettingsPage() {
         </label>
         <label className="text-[13px] text-slate-300 block mt-3">Robots
           <select className="neon w-full mt-1" value={config?.num_robots ?? 2} onChange={e => configure({ num_robots: +e.target.value })}>
-            <option value={1}>1 robot</option><option value={2}>2 robots</option>
+            <option value={1} disabled={requiredRobots != null && requiredRobots !== 1}>1 robot{requiredRobots === 2 ? ' (not for this policy)' : ''}</option><option value={2}>2 robots</option>
           </select>
+          {requiredRobots === 2 && <span className="block text-[11.5px] text-slate-500 mt-1">The guided checkpoint was trained and evaluated only as a 2-robot team; 1-robot runs are blocked rather than reported as equivalent.</span>}
         </label>
       </Panel></Item>
       <Item><Panel title="Extensions">

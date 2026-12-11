@@ -28,7 +28,7 @@ from app.environment.env import (WarehouseEnv, ACTIONS, ENCODER_VERSION, STATE_F
 from app.environment.layout import LAYOUT_ID
 from app.environment.task_allocation import TASK_ALLOCATION_ID
 from app.services.reporting import EpisodeRecorder, ReportStore
-from app.services.guided_registry import GUIDED_AGENT_ID, GuidedRegistry
+from app.services.guided_registry import GUIDED_AGENT_ID, GuidedRegistry, file_stamp
 from app.environment import guided_encoder as ge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -41,6 +41,9 @@ AGENT_LABELS = {"q_learning": "Q-Learning", "sarsa": "SARSA", "expected_sarsa": 
 # Policies that may fork an online-learning child. Ensembles never mix encoders:
 # they combine only the three legacy se-1.3 algorithms.
 ONLINE_ELIGIBLE = tuple(ALGORITHMS) + (GUIDED_AGENT_ID,)
+# The guided pair was trained/evaluated with two cooperating robots only; a one-robot
+# run would be an untested configuration, so it is refused rather than misreported.
+GUIDED_NUM_ROBOTS = 2
 
 
 def adaptive_difficulty_transition(current: str, recent_successes, window: int = 5):
@@ -75,6 +78,7 @@ class PolicyRegistry:
     def __init__(self, guided=None):
         self._cache = {}
         self.guided = guided or GuidedRegistry()
+        self.last_loaded_meta = {}
 
     def guided_artifacts(self):
         return self.guided.artifacts()
@@ -164,7 +168,10 @@ class PolicyRegistry:
             status = self.guided.status()
             if not status["available"]:
                 raise LookupError(f"AGENT_NOT_TRAINED: {status['reason']}")
-            return self.guided.load()[0]
+            policy, meta = self.guided.load()
+            # Identity of the tables actually handed to the simulation (same load() call).
+            self.last_loaded_meta[GUIDED_AGENT_ID] = meta
+            return policy
         if not self.trained(name):
             raise LookupError("AGENT_NOT_TRAINED")
         if name.startswith("ensemble"):
@@ -180,8 +187,8 @@ class PolicyRegistry:
         if paired_meta is None:
             raise LookupError("AGENT_NOT_TRAINED")
         paths = {rid: self.path(name, rid) for rid in ("robot_1", "robot_2")}
-        stamp = tuple((rid, os.path.getmtime(paths[rid]),
-                       os.path.getmtime(os.path.splitext(paths[rid])[0] + ".json")) for rid in paths)
+        stamp = tuple((rid, file_stamp(paths[rid]), file_stamp(os.path.splitext(paths[rid])[0] + ".json"))
+                      for rid in paths)
         cache_key = f"{name}:paired"
         if cache_key not in self._cache or self._cache[cache_key][0] != stamp:
             policies = {rid: ALGORITHMS[name]().load(path) for rid, path in paths.items()}
@@ -219,6 +226,7 @@ class SimulationService:
         self._obs = {}
         self._episode_pause = 0
         self.recorder = None               # facts of the running episode (reporting.py)
+        self.loaded_policy = None          # identity of the policy the running episode uses
 
     # ------------------------------------------------------------ state
     def agents_view(self):
@@ -230,7 +238,8 @@ class SimulationService:
                    "q_table_size": m and m.get("q_table_size"), "episodes": m and m.get("episodes"),
                    "encoder": GUIDED_ENCODER_LABEL if k == GUIDED_AGENT_ID else ENCODER_VERSION,
                    "online_learning_supported": k in ONLINE_ELIGIBLE,
-                   "reason": None if trained else self.registry.unavailable_reason(k)}
+                   "reason": None if trained else self.registry.unavailable_reason(k),
+                   "required_num_robots": GUIDED_NUM_ROBOTS if k == GUIDED_AGENT_ID else None}
             if k == GUIDED_AGENT_ID and m:
                 row["checkpoint"] = {key: m.get(key) for key in (
                     "checkpoint_id", "policy_pair_id", "algorithm", "encoder", "layout_id", "task_allocation",
@@ -247,6 +256,7 @@ class SimulationService:
                 "robot_success_rate": s["robot_successes"] / s["robot_episodes"] if s["robot_episodes"] else None,
                 "avg_reward": float(np.mean(s["rewards"])) if s["rewards"] else None,
                 "deliveries": s["deliveries"], "online_updates": self.online_updates,
+                "loaded_policy": self.loaded_policy,
                 "online_lineage": ({k: v for k, v in self.online_lineage.items() if k != "path"}
                                    if self.online_lineage else None)}
 
@@ -290,6 +300,9 @@ class SimulationService:
             if not np.isfinite(speed) or not 0.25 <= speed <= 20.0:
                 raise ValueError("INVALID_SPEED")
             candidate["speed"] = speed
+            if candidate["agent"] == GUIDED_AGENT_ID and candidate["num_robots"] != GUIDED_NUM_ROBOTS:
+                # ft51b was trained and evaluated only as a cooperating two-robot pair.
+                raise ValueError("GUIDED_REQUIRES_TWO_ROBOTS")
             if candidate["online_learning"] and candidate["agent"] not in ONLINE_ELIGIBLE:
                 raise ValueError("ONLINE_REQUIRES_SINGLE_POLICY")
             policy_fields = ("agent", "online_learning", "difficulty", "num_robots")
@@ -338,8 +351,21 @@ class SimulationService:
             return self.online_agent
         return base
 
+    def _loaded_policy_identity(self):
+        agent_id = self.config["agent"]
+        ident = {"agent": agent_id, "label": AGENT_LABELS.get(agent_id, agent_id),
+                 "encoder": GUIDED_ENCODER_LABEL if agent_id == GUIDED_AGENT_ID else ENCODER_VERSION,
+                 "online_child": bool(self.config["online_learning"])}
+        if agent_id == GUIDED_AGENT_ID:
+            meta = self.registry.last_loaded_meta.get(GUIDED_AGENT_ID) or {}
+            ident.update({k: meta.get(k) for k in ("checkpoint_id", "policy_pair_id", "sha256_by_robot",
+                                                    "training_seed", "training_episodes")})
+            ident["online_child_id"] = (self.online_lineage or {}).get("child_id") if self.config["online_learning"] else None
+        return ident
+
     def _new_episode(self):
         self.agent = self._policy()
+        self.loaded_policy = self._loaded_policy_identity()
         if self.env is None or len(self.env.robot_ids) != self.config["num_robots"]:
             self.env = WarehouseEnv(self.config["num_robots"], self.config["difficulty"], shaping=True,
                                     task_allocation="cost_balanced")
@@ -430,6 +456,7 @@ class SimulationService:
             self._episode_pause = 0
             self.agent = None
             self.recorder = None
+            self.loaded_policy = None
             # Completed reports are persistent artifacts and survive simulation reset.
             self.log("reset", "Simulation reset")
             view = self.state_view()
@@ -619,6 +646,7 @@ class SimulationService:
             self._flush_online_child_safely()
         if self.recorder is not None:
             report = self.recorder.finish(env, env.snapshot(), success)
+            report["policy"] = self.loaded_policy
             try:
                 self.last_episode = self.report_store.persist(report)
             except Exception as exc:
