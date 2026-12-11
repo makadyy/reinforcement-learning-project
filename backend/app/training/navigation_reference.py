@@ -23,8 +23,10 @@ class ReferenceController:
         self.last_position = {}
         self.last_yielded_moves = {}
         self.deadlock_ticks = Counter()
+        self.shared_goal_leader = {}
 
     def reset(self):
+        self.shared_goal_leader = {}
         self.waiting_age.clear()
         self.last_position.clear()
         self.last_yielded_moves.clear()
@@ -83,6 +85,86 @@ class ReferenceController:
                 candidates.append((STATIC_DIST[goal][cell], action))
         return min(candidates)[1] if candidates else WAIT
 
+    @staticmethod
+    def intended_route(env, robot_id, limit=14):
+        """Greedy descent of the dynamic distance map (teammate ignored)."""
+        from app.environment.energy import distance_map, route_blocked
+        robot = env.robots[robot_id]
+        goal = env.navigation_target_cell(robot)
+        if goal is None:
+            return [robot.pos]
+        dmap = distance_map(env, goal, route_blocked(env, robot_id))
+        route, cell = [robot.pos], robot.pos
+        for _ in range(limit):
+            if cell == goal or cell not in dmap:
+                break
+            nxt = min(((cell[0] + dx, cell[1] + dy) for dx, dy in MOVES.values()),
+                      key=lambda c: (dmap.get(c, 10**6), c))
+            if dmap.get(nxt, 10**6) >= dmap[cell]:
+                break
+            route.append(nxt)
+            cell = nxt
+        return route
+
+    def _pull_over_cell(self, env, robot_id, leader_id):
+        """Nearest free cell off the leader's intended route, or None if not in the way."""
+        from collections import deque
+        from app.environment.energy import route_blocked
+        from app.environment.layout import FREE
+        if leader_id == robot_id or env.robots[leader_id].status != "active":
+            return None
+        route = self.intended_route(env, leader_id)
+        robot = env.robots[robot_id]
+        if robot.pos not in route[1:]:
+            return None
+        avoid = set(route) | {env.robots[leader_id].pos}
+        blocked = route_blocked(env, robot_id) | {o.pos for o in env.obstacles}
+        seen, queue = {robot.pos}, deque([(robot.pos, 0)])
+        while queue:
+            cell, depth = queue.popleft()
+            if cell not in avoid:
+                return cell
+            if depth > 12:
+                continue
+            for dx, dy in MOVES.values():
+                nxt = (cell[0] + dx, cell[1] + dy)
+                if nxt in FREE and nxt not in blocked and nxt not in seen \
+                        and nxt != env.robots[leader_id].pos:
+                    seen.add(nxt)
+                    queue.append((nxt, depth + 1))
+        return None
+
+    @staticmethod
+    def _forklift_step_aside_cell(env, robot_id):
+        """Nearest cell off the patrol of a forklift that is yielding to this robot."""
+        from collections import deque
+        from app.environment.energy import route_blocked
+        from app.environment.layout import FREE
+        robot = env.robots[robot_id]
+        x, y = robot.pos
+        standoff = [o for o in env.obstacles
+                    if (o.next == robot.pos or (o.next == o.pos and robot.pos in o.route))
+                    and abs(o.pos[0] - x) + abs(o.pos[1] - y) == 1]
+        if not standoff:
+            return None
+        patrol = set().union(*(set(o.route) for o in standoff))
+        occupied = {o.pos for o in env.obstacles} | {
+            r.pos for k, r in env.robots.items() if k != robot_id}
+        blocked = route_blocked(env, robot_id) | occupied
+        seen, queue = {robot.pos}, deque([(robot.pos, 0)])
+        while queue:
+            cell, depth = queue.popleft()
+            if cell not in patrol:
+                return cell
+            if depth > 10:
+                continue
+            for dx, dy in MOVES.values():
+                nxt = (cell[0] + dx, cell[1] + dy)
+                if nxt in FREE and nxt not in blocked and nxt not in seen:
+                    seen.add(nxt)
+                    queue.append((nxt, depth + 1))
+        return None
+
     def act_all(self, env):
         active = env.active_ids()
         for robot_id in active:
@@ -99,6 +181,19 @@ class ReferenceController:
             self.last_yielded_moves[robot_id] = robot.yielded_moves
 
         order = sorted(active, key=lambda rid: self._priority(env, rid))
+        if len(order) == 2:
+            goals = [env.navigation_target_cell(env.robots[rid]) for rid in order]
+            if goals[0] is not None and goals[0] == goals[1]:
+                # Same goal (typically one charger): a rotating/slack-based key
+                # made the two robots back off alternately forever (livelock,
+                # seed 940009 / hard). Keep a stable leader: the robot with the
+                # lower battery, and keep it until the goal changes.
+                key = (goals[0], tuple(sorted(order)))
+                leader = self.shared_goal_leader.get(key)
+                if leader not in order:
+                    leader = min(order, key=lambda rid: (env.robots[rid].battery, rid))
+                    self.shared_goal_leader = {key: leader}
+                order = [leader] + [rid for rid in order if rid != leader]
         actions = {}
         reservations = {}
         horizon = min(48, max(1, env.cfg["max_steps"] - env.step_count))
@@ -119,6 +214,24 @@ class ReferenceController:
                 else:
                     path = time_aware_path(env, robot_id, goal, reservations=reservations,
                                            horizon=horizon) if goal is not None else [robot.pos]
+                    if (reservations and goal is not None
+                            and (len(path) < 2 or path[1] == path[0])):
+                        # Pull over: a lower-priority robot that cannot advance and
+                        # stands on the higher-priority robot's intended route must
+                        # clear the corridor instead of waiting (head-on deadlock in
+                        # 1-wide aisles, e.g. seed 930008 / medium, row y=0).
+                        pull_over = self._pull_over_cell(env, robot_id, order[0])
+                        if pull_over is not None:
+                            path = time_aware_path(env, robot_id, pull_over,
+                                                   reservations=reservations, horizon=horizon)
+                    if goal is not None and (len(path) < 2 or path[1] == path[0]):
+                        # Forklift standoff: a forklift whose next patrol cell is
+                        # this robot's cell yields forever, and the robot cannot
+                        # pass through it. Step off that patrol line.
+                        aside = self._forklift_step_aside_cell(env, robot_id)
+                        if aside is not None:
+                            path = time_aware_path(env, robot_id, aside,
+                                                   reservations=reservations, horizon=horizon)
                     if len(path) < 2:
                         action = WAIT
                     else:

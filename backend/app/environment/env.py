@@ -14,6 +14,7 @@ import numpy as np
 from .layout import (W, H, FREE, SHELVES, PICKUPS, DELIVERIES, CHARGERS, PATROLS, ROBOT_STARTS,
                      BLOCKABLE, MOVES, STATION_NAMES, TARGET_ID, STATIC_DIST, connected)
 from .task_allocation import balance_package_queues
+from . import energy as energy_model
 
 ACTIONS = ["UP", "DOWN", "LEFT", "RIGHT", "WAIT", "CHARGE", "PICKUP", "DELIVER"]
 N_ACTIONS = 8
@@ -163,6 +164,9 @@ class WarehouseEnv:
         self.cfg = dict(DIFFICULTY[difficulty])
         self.episode_seed = None
         self._required_energy_cache = {}
+        self._distance_cache = {}
+        self._charge_commit = {}
+        self._dispatched = {}
 
     # ------------------------------------------------------------------ reset
     def reset(self, seed=None, difficulty=None):
@@ -171,6 +175,9 @@ class WarehouseEnv:
         self.episode_seed = int(np.random.SeedSequence().generate_state(1)[0] & 0x7FFFFFFF) if seed is None else int(seed)
         self.rng = make_streams(self.episode_seed)
         self._required_energy_cache.clear()
+        self._distance_cache.clear()
+        self._charge_commit = {}
+        self._dispatched = {}
         sc = self.rng["scenario"]
         self.step_count = 0
         self.events, self._event_counter = [], 0
@@ -232,6 +239,9 @@ class WarehouseEnv:
         return int(moves + 2)
 
     def required_energy(self, r):
+        return energy_model.required_energy(self, r)
+
+    def required_energy_legacy_v6(self, r):
         """Estimate next-station energy using a safe dynamic path and reserve.
 
         The route is recomputed from the current forklift plan and temporary
@@ -300,6 +310,9 @@ class WarehouseEnv:
         return value
 
     def navigation_target_cell(self, r):
+        return energy_model.navigation_target(self, r)
+
+    def navigation_target_cell_legacy_v6(self, r):
         """Return the actual navigation objective: task station or a reachable charger."""
         task_target = self.target_cell(r)
         if task_target is None or r.status != "active":
@@ -331,6 +344,9 @@ class WarehouseEnv:
         ))
 
     def should_charge_here(self, r):
+        return energy_model.should_charge_here(self, r)
+
+    def should_charge_here_legacy_v6(self, r):
         return (r.pos in CHARGERS and self.charger_online(r.pos)
                 and r.battery + 1e-9 < min(float(BATTERY["capacity"]), self.required_energy(r)))
 
@@ -342,6 +358,7 @@ class WarehouseEnv:
         conservatively. Package ownership and delivery state are never shared.
         """
         active = [self.robots[rid] for rid in self.robot_ids if self.robots[rid].status == "active"]
+        self._avoid_stations_held_by_inactive_robots(active)
         if len(active) < 2:
             return
         for index, robot in enumerate(active):
@@ -376,6 +393,36 @@ class WarehouseEnv:
                         "message": f"{robot.id} task target reassigned to avoid conflict with {teammate.id}",
                     })
 
+    def _avoid_stations_held_by_inactive_robots(self, active):
+        """Reassign a station that a finished/crashed/depleted robot occupies forever.
+
+        Inactive robots stay physically present. A robot that finished on D2
+        would otherwise make every later D2 delivery impossible for its
+        teammate (guaranteed timeout). Only the active station index changes;
+        the layout, package count and ownership are unchanged.
+        """
+        dead = {r.pos for r in self.robots.values() if r.status != "active"}
+        if not dead:
+            return
+        for robot in active:
+            package = robot.package
+            if package is None:
+                continue
+            stations, field_name = (DELIVERIES, "delivery") if robot.carrying else (PICKUPS, "pickup")
+            current = getattr(package, field_name)
+            if stations[current] not in dead:
+                continue
+            options = [i for i in range(3) if stations[i] not in dead]
+            if not options:
+                continue
+            chosen = min(options, key=lambda i: STATIC_DIST[stations[i]][robot.pos])
+            setattr(package, field_name, chosen)
+            required_moves = self._remaining_task_moves(robot)
+            package.deadline = max(package.deadline, self.step_count + math.ceil(
+                self.cfg["deadline_tightness"] * required_moves) + BASE_DEADLINE_SLACK)
+            self.tick_events.append({"type": "task_reassigned", "robot_id": robot.id,
+                                     "message": f"{robot.id} station reassigned: target held by a stopped robot"})
+
     def valid_actions(self, rid):
         r = self.robots[rid]
         blocked = self.blocked_cells()
@@ -407,8 +454,9 @@ class WarehouseEnv:
             mask[a] = (n in FREE and n not in blocked and n not in occupied_positions
                        and n not in forklift_next and not edge_swap)
         mask[WAIT] = True
-        mask[CHARGE] = (self.charger_online(r.pos) and
-                        r.battery + 1e-9 < min(float(BATTERY["capacity"]), self.required_energy(r)))
+        mask[CHARGE] = (self.charger_online(r.pos)
+                        and (self.should_charge_here(r)
+                             or r.battery + 1e-9 < min(float(BATTERY["capacity"]), self.required_energy(r))))
         p = r.package
         mask[PICKUP] = (p is not None and p.state == "waiting" and r.pos == PICKUPS[p.pickup]
                         and not r.carrying)
@@ -426,10 +474,24 @@ class WarehouseEnv:
             # Energy feasibility is a safety constraint, not a preference for a
             # tabular policy to rediscover. When a charger is the active
             # navigation target, only permit moves that shorten the static route.
-            distance = STATIC_DIST[nav_target].get(r.pos, 10**6)
+            # Dynamic distance: temporary blockages and stationary inactive
+            # robots are walls, so a dead robot in a 1-wide aisle cannot trap
+            # the teammate behind a static-distance-only mask.
+            dmap = energy_model.distance_map(self, nav_target, energy_model.route_blocked(self, rid))
+            distance = dmap.get(r.pos, 10**6)
+            # Feasibility invariant instead of strict monotone progress: any
+            # safe move is allowed while the charger stays reachable on the
+            # remaining battery. Strict progress forced robots head-on into a
+            # 1-wide forklift aisle (x=9 / M3) and froze them there until
+            # depletion (seed 930006 / hard), because a forklift yields forever
+            # to a robot standing in its next cell.
             for action, (dx, dy) in MOVES.items():
                 next_cell = (x + dx, y + dy)
-                mask[action] = mask[action] and STATIC_DIST[nav_target].get(next_cell, 10**6) < distance
+                after = dmap.get(next_cell, 10**6)
+                if after < distance:
+                    continue
+                feasible = after * BATTERY["move_cost"] <= r.battery - BATTERY["move_cost"] - 2
+                mask[action] = mask[action] and feasible
         return mask
 
     @staticmethod
@@ -497,12 +559,13 @@ class WarehouseEnv:
             return 0.0
         nav_target = self.navigation_target_cell(r)
         p = r.package
-        rest = 0 if r.carrying else STATIC_DIST[DELIVERIES[p.delivery]][PICKUPS[p.pickup]]
+        d = lambda goal, cell: min(energy_model.dyn_dist(self, r.id, goal, cell), 60)
+        rest = 0 if r.carrying else d(DELIVERIES[p.delivery], PICKUPS[p.pickup])
         if nav_target != task_target:
             # Reward progress toward a charger while the battery cannot safely
             # complete the current task; include the remaining post-charge route.
-            return -float(STATIC_DIST[nav_target][r.pos] + rest + STATIC_DIST[task_target][nav_target])
-        return -float(STATIC_DIST[task_target][r.pos] + rest)
+            return -float(d(nav_target, r.pos) + rest + d(task_target, nav_target))
+        return -float(d(task_target, r.pos) + rest)
 
     # ------------------------------------------------------------- obstacles / events
     def _plan_obstacles(self):

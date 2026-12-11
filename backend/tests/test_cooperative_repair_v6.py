@@ -109,8 +109,17 @@ def test_low_battery_action_mask_forces_progress_toward_selected_charger():
     mask = env.valid_actions("robot_1")
     legal_moves = [action for action in MOVES if mask[action]]
     assert legal_moves
-    assert all(STATIC_DIST[charger][(robot.pos[0] + MOVES[a][0], robot.pos[1] + MOVES[a][1])]
+    # Engineering change (docs/engineering/OMNISTOCK_FINAL_ENGINEERING_REPORT.md):
+    # the mask enforces energy *feasibility*, not strict monotone progress.
+    # Strict progress froze robots head-on with a forklift in 1-wide aisles.
+    # Invariant 1: at least one legal move makes progress toward the charger.
+    assert any(STATIC_DIST[charger][(robot.pos[0] + MOVES[a][0], robot.pos[1] + MOVES[a][1])]
                < STATIC_DIST[charger][robot.pos] for a in legal_moves)
+    # Invariant 2: every legal move keeps the charger reachable on the battery
+    # left after paying for that move.
+    for a in legal_moves:
+        cell = (robot.pos[0] + MOVES[a][0], robot.pos[1] + MOVES[a][1])
+        assert STATIC_DIST[charger][cell] * 2 <= robot.battery - 2
 
 
 def test_experiment_training_uses_two_isolated_q_tables():

@@ -91,13 +91,22 @@ def time_aware_path(env, robot_id: str, goal: tuple, reservations=None,
     horizon = max(1, horizon)
     reservations = reservations or {}
     fork_cells, fork_edges = forklift_forecast(env, min(horizon, 12))
-    blocked_events = tuple(env.events)
+    # Only aisle blockages are impassable. A charger outage leaves the cell
+    # traversable; treating it as a wall made robots dance beside an offline
+    # charger instead of waiting on it (seed 940009 / hard).
+    blocked_events = tuple(event for event in env.events if event.kind == "blockage")
     active_mask = env.valid_actions(robot_id) if check_mask else None
     occupied_now = {other.pos for other_id, other in env.robots.items() if other_id != robot_id}
     action_sequence = itertools.count()
 
+    from .energy import distance_map, inactive_robot_cells, route_blocked
+    dead_cells = inactive_robot_cells(env, robot_id)
+    goal_map = distance_map(env, goal, route_blocked(env, robot_id))
+
     def heuristic(cell):
-        return float(STATIC_DIST[goal].get(cell, 1_000_000))
+        # Dynamic distance (blockages + stopped robots are walls) keeps the
+        # search from steering into a corridor that a dead robot seals.
+        return float(goal_map.get(cell, 1_000 + abs(cell[0] - goal[0]) + abs(cell[1] - goal[1])))
 
     start_state = (start, 0)
     frontier = [(heuristic(start), 0.0, next(action_sequence), start_state)]
@@ -105,6 +114,14 @@ def time_aware_path(env, robot_id: str, goal: tuple, reservations=None,
     cost_so_far = {start_state: 0.0}
     best_state = start_state
     best_key = (heuristic(start), 0, 0.0)
+    forecast_end = max(fork_cells) if fork_cells else 0
+
+    def holdable(cell, time_index):
+        # A partial (frontier) path may only end where the robot can safely
+        # keep waiting for the rest of the forecast window. Otherwise the search
+        # greedily walks into a 1-wide forklift aisle toward an oncoming
+        # forklift and gets frozen there (seed 940008 / hard, x=9 aisle).
+        return all(cell not in fork_cells.get(t, ()) for t in range(time_index + 1, forecast_end + 1))
 
     while frontier:
         _priority, current_cost, _order, (cell, time_index) = heapq.heappop(frontier)
@@ -124,7 +141,7 @@ def time_aware_path(env, robot_id: str, goal: tuple, reservations=None,
         moves.append((4, (0, 0)))  # WAIT
         for action, (dx, dy) in moves:
             next_cell = (cell[0] + dx, cell[1] + dy)
-            if action != 4 and next_cell not in FREE:
+            if action != 4 and (next_cell not in FREE or next_cell in dead_cells):
                 continue
             if time_index == 0 and action != 4:
                 if active_mask is not None and not active_mask[action]:
@@ -145,7 +162,10 @@ def time_aware_path(env, robot_id: str, goal: tuple, reservations=None,
             if other_previous is not None and next_cell == other_previous and cell == other_next:
                 continue
 
-            step_cost = 1.18 if action == 4 else 1.0
+            # Waiting costs half the energy of a move (idle 1 vs move 2). A wait
+            # dearer than a move made back-and-forth "dancing" the cheapest
+            # way to pass time in partial plans.
+            step_cost = 0.75 if action == 4 else 1.0
             new_cost = current_cost + step_cost
             new_state = (next_cell, next_time)
             if new_cost + 1e-9 >= cost_so_far.get(new_state, float("inf")):
@@ -154,7 +174,7 @@ def time_aware_path(env, robot_id: str, goal: tuple, reservations=None,
             came_from[new_state] = state
             h = heuristic(next_cell)
             candidate_key = (h, -next_time, new_cost)
-            if candidate_key < best_key:
+            if candidate_key < best_key and holdable(next_cell, next_time):
                 best_key, best_state = candidate_key, new_state
             heapq.heappush(frontier, (new_cost + h, new_cost, next(action_sequence), new_state))
 
