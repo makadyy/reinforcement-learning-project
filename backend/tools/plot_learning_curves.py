@@ -28,7 +28,7 @@ def main(out, runs):
             ys = rolling([h["success"] for h in rows])
             ax.plot(range(len(ys)), ys, label=os.path.basename(run.rstrip("/\\")))
     for ax, level in zip(axes, ("easy", "medium", "hard")):
-        ax.set_title(f"{level} - training team success (rolling 50, exploration on)")
+        ax.set_title(f"{level}: training team success (rolling 50)")
         ax.set_xlabel(f"{level} training episode")
         ax.set_ylim(0, 1.02)
         ax.grid(alpha=0.3)

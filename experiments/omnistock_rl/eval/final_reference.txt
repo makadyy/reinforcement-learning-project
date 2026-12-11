@@ -1,0 +1,7 @@
+easy team 500/500 R1 500 R2 500 {}
+   failing seeds: []
+medium team 498/500 R1 500 R2 498 {('robot_2', 'battery_depleted_away_from_online_charger'): 2}
+   failing seeds: [990429, 990151]
+hard team 493/500 R1 496 R2 497 {('robot_2', 'battery_depleted_away_from_online_charger'): 3, ('robot_1', 'battery_depleted_away_from_online_charger'): 4}
+   failing seeds: [990160, 990168, 990251, 990363, 990317, 990047, 990143]
+190s

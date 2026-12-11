@@ -1,0 +1,35 @@
+{
+  "training_seeds": "seed*1_000_000 + 100_000 + episode (train seeds 51,81,95 for the selected lineage run51->ft51->ft51b)",
+  "development_seeds": {
+    "range": [
+      960000,
+      960199
+    ],
+    "per_level": 200,
+    "use": "candidate comparison/selection"
+  },
+  "final_holdout_seeds": {
+    "range": [
+      990000,
+      990499
+    ],
+    "per_level": 500,
+    "use": "final report only, never used for tuning"
+  },
+  "earlier_controller_dev_seeds": [
+    [
+      940000,
+      940099
+    ],
+    [
+      950000,
+      950199
+    ]
+  ],
+  "levels": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "evaluation": "greedy (epsilon=0), learn=False, task_allocation=cost_balanced"
+}

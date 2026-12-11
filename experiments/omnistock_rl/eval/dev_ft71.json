@@ -1,0 +1,200 @@
+{
+  "checkpoint": "../.scratch_ckpt/ft71",
+  "seed_start": 960000,
+  "episodes_per_level": 200,
+  "levels": {
+    "easy": {
+      "team": 0.995,
+      "team_ci95": [
+        0.9722,
+        0.9991
+      ],
+      "robot_1": 1.0,
+      "robot_1_ci95": [
+        0.9812,
+        1.0
+      ],
+      "robot_2": 0.995,
+      "robot_2_ci95": [
+        0.9722,
+        0.9991
+      ],
+      "team_count": 199,
+      "robot_1_count": 200,
+      "robot_2_count": 199,
+      "n": 200,
+      "fairness_gap_pp": 0.5,
+      "advice_agreement": 0.9860174459228369,
+      "quality_totals": {
+        "charge_ticks": 7176,
+        "charging_sessions": 1095,
+        "deliveries": 798,
+        "packages": 800,
+        "prevented_robot_conflicts": 8
+      },
+      "deliveries_per_episode": 3.99,
+      "delivery_completion": 0.9975,
+      "deliveries_by_robot": {
+        "robot_1": 400,
+        "robot_2": 398
+      },
+      "mean_steps": 123.92,
+      "failures": {
+        "robot_2:battery_depleted_away_from_online_charger": 1
+      },
+      "failing_seeds": [
+        960146
+      ]
+    },
+    "medium": {
+      "team": 0.9,
+      "team_ci95": [
+        0.8506,
+        0.9343
+      ],
+      "robot_1": 0.935,
+      "robot_1_ci95": [
+        0.892,
+        0.9616
+      ],
+      "robot_2": 0.95,
+      "robot_2_ci95": [
+        0.9104,
+        0.9726
+      ],
+      "team_count": 180,
+      "robot_1_count": 187,
+      "robot_2_count": 190,
+      "n": 200,
+      "fairness_gap_pp": 1.5,
+      "advice_agreement": 0.9699646354933656,
+      "quality_totals": {
+        "charge_ticks": 12183,
+        "charging_sessions": 1988,
+        "deliveries": 1159,
+        "packages": 1200,
+        "prevented_robot_conflicts": 34,
+        "deadlock_episode": 6
+      },
+      "deliveries_per_episode": 5.795,
+      "delivery_completion": 0.9658333333333333,
+      "deliveries_by_robot": {
+        "robot_1": 580,
+        "robot_2": 579
+      },
+      "mean_steps": 200.225,
+      "failures": {
+        "robot_2:battery_depleted_away_from_online_charger": 10,
+        "robot_1:battery_depleted_away_from_online_charger": 13
+      },
+      "failing_seeds": [
+        960021,
+        960028,
+        960040,
+        960071,
+        960096,
+        960099,
+        960103,
+        960105,
+        960116,
+        960117,
+        960118,
+        960121,
+        960122,
+        960160,
+        960166,
+        960167,
+        960177,
+        960186,
+        960193,
+        960196
+      ]
+    },
+    "hard": {
+      "team": 0.79,
+      "team_ci95": [
+        0.7284,
+        0.8407
+      ],
+      "robot_1": 0.885,
+      "robot_1_ci95": [
+        0.8334,
+        0.9221
+      ],
+      "robot_2": 0.855,
+      "robot_2_ci95": [
+        0.7995,
+        0.8971
+      ],
+      "team_count": 158,
+      "robot_1_count": 177,
+      "robot_2_count": 171,
+      "n": 200,
+      "fairness_gap_pp": 3.0,
+      "advice_agreement": 0.9576866024142225,
+      "quality_totals": {
+        "charge_ticks": 16653,
+        "charging_sessions": 2701,
+        "prevented_robot_conflicts": 40,
+        "deliveries": 1467,
+        "packages": 1600,
+        "deadlock_episode": 7
+      },
+      "deliveries_per_episode": 7.335,
+      "delivery_completion": 0.916875,
+      "deliveries_by_robot": {
+        "robot_1": 752,
+        "robot_2": 715
+      },
+      "mean_steps": 280.68,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 23,
+        "robot_2:battery_depleted_away_from_online_charger": 29
+      },
+      "failing_seeds": [
+        960000,
+        960003,
+        960011,
+        960029,
+        960037,
+        960038,
+        960049,
+        960051,
+        960059,
+        960065,
+        960066,
+        960072,
+        960074,
+        960076,
+        960077,
+        960078,
+        960082,
+        960084,
+        960094,
+        960096,
+        960100,
+        960101,
+        960103,
+        960104,
+        960105,
+        960110,
+        960116,
+        960124,
+        960140,
+        960148,
+        960151,
+        960166,
+        960167,
+        960176,
+        960178,
+        960180,
+        960184,
+        960186,
+        960190,
+        960193,
+        960196,
+        960197
+      ]
+    }
+  }
+}

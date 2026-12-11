@@ -45,7 +45,7 @@ class UnguidedExpectedSARSA(GuidedExpectedSARSA):
     encoder_version = ge.UNGUIDED_ENCODER_VERSION
 
 
-def make_policies(seed, guided=True, alpha=0.1, gamma=0.98):
+def make_policies(seed, guided=True, alpha=0.1, gamma=0.99):
     cls = GuidedExpectedSARSA if guided else UnguidedExpectedSARSA
     return RobotPolicySet({rid: cls(alpha=alpha, gamma=gamma, epsilon=1.0,
                                     seed=seed + (1009 if rid == "robot_2" else 0))
@@ -116,7 +116,7 @@ def run_episode(policies, env, advisor, seed, difficulty, learn, eps=0.0, guided
 
 
 def train(episodes, seed, out, guided=True, eps_end=0.02, log_every=100, eps_start=1.0, alpha=0.1,
-          init=None, schedule="easy,medium,hard"):
+          init=None, schedule="easy,medium,hard", gamma=0.99):
     if init:
         policies, guided = load_policies(init)
         for p in policies.policies.values():
@@ -125,6 +125,7 @@ def train(episodes, seed, out, guided=True, eps_end=0.02, log_every=100, eps_sta
         policies = make_policies(seed, guided)
     for p in policies.policies.values():
         p.alpha = alpha
+        p.gamma = gamma   # must equal REWARD['shaping_gamma'] for policy-invariant shaping (Ng et al. 1999)
     levels = schedule.split(",")
     advisor = ge.RouteAdvisor()
     envs = {d: WarehouseEnv(2, d, shaping=True, task_allocation="cost_balanced") for d in LEVELS}
@@ -150,7 +151,7 @@ def train(episodes, seed, out, guided=True, eps_end=0.02, log_every=100, eps_sta
     meta = {"training_episodes": episodes, "training_seed": seed, "guided": guided,
             "training_seed_formula": "seed*1e6+100000+episode", "difficulty_schedule": f"round-robin {schedule}",
             "epsilon_schedule": f"linear {eps_start} -> {eps_end} over first 60%, then constant",
-            "parent_checkpoint": init, "alpha": alpha, "gamma": 0.98, "reward": "environment reward + potential shaping (env.shaping=True)",
+            "parent_checkpoint": init, "alpha": alpha, "gamma": gamma, "reward": "environment reward + potential shaping (env.shaping=True)",
             "task_allocation_mode": "cost_balanced"}
     for rid, policy in policies.policies.items():
         policy.epsilon = 0.0
@@ -236,11 +237,12 @@ def main(argv=None):
     ap.add_argument("--eps-start", type=float, default=1.0)
     ap.add_argument("--eps-end", type=float, default=0.02)
     ap.add_argument("--alpha", type=float, default=0.1)
+    ap.add_argument("--gamma", type=float, default=0.99)
     ap.add_argument("--schedule", default="easy,medium,hard")
     a = ap.parse_args(argv)
     if a.mode == "train":
         train(a.episodes, a.seed, a.out, guided=not a.unguided, eps_start=a.eps_start, eps_end=a.eps_end,
-              alpha=a.alpha, init=a.init, schedule=a.schedule)
+              alpha=a.alpha, init=a.init, schedule=a.schedule, gamma=a.gamma)
     else:
         rep = evaluate(a.ckpt, a.start, a.n)
         text = json.dumps(rep, indent=2)

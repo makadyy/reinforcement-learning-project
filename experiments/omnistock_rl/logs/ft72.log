@@ -1,0 +1,15 @@
+ep 100 eps=0.089 recent={'easy': 1.0, 'medium': 0.88, 'hard': 0.7} agree=0.88 rows=2287 103s
+ep 200 eps=0.078 recent={'easy': 0.967, 'medium': 0.9, 'hard': 0.7} agree=0.85 rows=2300 187s
+ep 300 eps=0.067 recent={'easy': 1.0, 'medium': 0.8, 'hard': 0.733} agree=0.88 rows=2312 274s
+ep 400 eps=0.056 recent={'easy': 1.0, 'medium': 0.9, 'hard': 0.767} agree=0.94 rows=2321 360s
+ep 500 eps=0.045 recent={'easy': 0.967, 'medium': 0.867, 'hard': 0.733} agree=0.93 rows=2328 436s
+ep 600 eps=0.033 recent={'easy': 0.967, 'medium': 0.867, 'hard': 0.8} agree=0.94 rows=2331 511s
+ep 700 eps=0.022 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.667} agree=0.91 rows=2334 583s
+ep 800 eps=0.011 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.7} agree=0.94 rows=2339 661s
+ep 900 eps=0.000 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.733} agree=0.94 rows=2350 730s
+ep 1000 eps=0.000 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.833} agree=0.92 rows=2350 809s
+ep 1100 eps=0.000 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.7} agree=0.97 rows=2351 883s
+ep 1200 eps=0.000 recent={'easy': 0.933, 'medium': 0.967, 'hard': 0.833} agree=0.97 rows=2361 956s
+ep 1300 eps=0.000 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.733} agree=0.83 rows=2367 1029s
+ep 1400 eps=0.000 recent={'easy': 1.0, 'medium': 0.867, 'hard': 0.8} agree=0.96 rows=2373 1108s
+ep 1500 eps=0.000 recent={'easy': 0.967, 'medium': 0.8, 'hard': 0.767} agree=1.00 rows=2387 1170s
