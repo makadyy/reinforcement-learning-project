@@ -23,10 +23,10 @@ class ReferenceController:
         self.last_position = {}
         self.last_yielded_moves = {}
         self.deadlock_ticks = Counter()
-        self.shared_goal_leader = {}
+        self.interaction_leader = None
 
     def reset(self):
-        self.shared_goal_leader = {}
+        self.interaction_leader = None
         self.waiting_age.clear()
         self.last_position.clear()
         self.last_yielded_moves.clear()
@@ -182,18 +182,21 @@ class ReferenceController:
 
         order = sorted(active, key=lambda rid: self._priority(env, rid))
         if len(order) == 2:
+            a, b = (env.robots[rid] for rid in order)
+            close = abs(a.pos[0] - b.pos[0]) + abs(a.pos[1] - b.pos[1]) <= 3
             goals = [env.navigation_target_cell(env.robots[rid]) for rid in order]
-            if goals[0] is not None and goals[0] == goals[1]:
-                # Same goal (typically one charger): a rotating/slack-based key
-                # made the two robots back off alternately forever (livelock,
-                # seed 940009 / hard). Keep a stable leader: the robot with the
-                # lower battery, and keep it until the goal changes.
-                key = (goals[0], tuple(sorted(order)))
-                leader = self.shared_goal_leader.get(key)
+            if close or (goals[0] is not None and goals[0] == goals[1]):
+                # Interacting robots (close together, or chasing one charger):
+                # the rotating/slack key made them back off alternately forever
+                # (livelocks, seeds 940009 / hard and 950032 / easy in row y=0).
+                # Keep one stable leader -- the lower battery -- while they interact.
+                leader = self.interaction_leader
                 if leader not in order:
                     leader = min(order, key=lambda rid: (env.robots[rid].battery, rid))
-                    self.shared_goal_leader = {key: leader}
+                    self.interaction_leader = leader
                 order = [leader] + [rid for rid in order if rid != leader]
+            else:
+                self.interaction_leader = None
         actions = {}
         reservations = {}
         horizon = min(48, max(1, env.cfg["max_steps"] - env.step_count))
