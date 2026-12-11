@@ -1,3 +1,5 @@
+> Historical visual audit: this report describes the pre-16x16 frontend snapshot. Capture fresh screenshots after migration before treating its build or visual claims as current.
+
 # Frontend Transformation Report
 
 Spec: `design/OMNISTOCK_VISUAL_REFERENCES/FRONTEND_VISUAL_EXECUTION_PROMPT.md` + images 00–09.
@@ -15,7 +17,7 @@ Screenshots (1600×900, live backend, captured from the running app): `docs/scre
 - `docs/FRONTEND_VISUAL_AUDIT.md`, this report, `docs/screenshots/*`.
 
 **Modified**
-- `frontend/src/scenes/warehouse/Warehouse3D.tsx` (rewritten: instanced racks, building, reflective floor, hex stations, charger towers, forklifts, blocked cells, interpolated robots, confirmed trails, BFS guide, camera rig).
+- `frontend/src/scenes/warehouse/Warehouse3D.tsx` (rewritten: instanced racks, building, reflective floor, hex stations, charger towers, forklifts, blocked cells, interpolated robots, confirmed trails, camera rig).
 - `frontend/src/App.tsx`, `main.tsx`, `index.css`, `stores/sim.tsx`, `pages/Dashboard.tsx`, `Training.tsx`, `Other.tsx`.
 - `backend/app/main.py` (speak endpoint), `backend/requirements.txt` (+pyttsx3), `frontend/package.json` (+@react-three/postprocessing).
 
@@ -25,7 +27,7 @@ Screenshots (1600×900, live backend, captured from the running app): `docs/scre
 
 | Route | Reference | Result | Remaining deviation |
 |---|---|---|---|
-| `/simulation/3d` | 02 | Title bar + chips, full warehouse twin, tool rail, playback bar w/ deadline dots, mini-map, robot inspector (turntable thumb), events, legend | Real env is 12×12 with 42 rack cells → scene reads denser than the reference render |
+| `/simulation/3d` | 02 | Title bar + chips, full warehouse twin, tool rail, playback bar w/ deadline dots, mini-map, robot inspector (turntable thumb), events, legend | Real env is 16×16 with the canonical rack manifest → scene reads denser than the reference render |
 | `/` | 01 | OMNI + bubble left, KPI cards, 3D hero, training/events/CTA row, fleet cards, algorithm bars | Hero camera angle differs slightly |
 | `/simulation/2d` | 03 | Metrics column, controls, SVG grid with shelves/hex badges/robots/trails, event log + legend; works without WebGL | — |
 | `/voice` | 04 | 3D OMNI bust, state chips, mic, text command, Enable Audio, bonus tiles | Recognition is the browser recognizer, not GMM-HMM |

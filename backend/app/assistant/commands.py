@@ -122,7 +122,7 @@ async def h_speed(c):
         v = next((s for s in SPEEDS if s > cur), SPEEDS[-1])
     else:
         v = next((s for s in reversed(SPEEDS) if s < cur), SPEEDS[0])
-    c.sim.configure(speed=float(v)); await _broadcast(c.sim)
+    await c.sim.configure(speed=float(v)); await _broadcast(c.sim)
     return {"reply": f"Speed set to {v} ticks per second.", "action": "speed", "ui": None}
 
 
@@ -135,7 +135,7 @@ async def h_difficulty(c):
         lv = LEVELS[min(2, cur + 1)]
     else:
         lv = LEVELS[max(0, cur - 1)]
-    c.sim.configure(difficulty=lv); await _broadcast(c.sim)
+    await c.sim.configure(difficulty=lv); await _broadcast(c.sim)
     return {"reply": f"Difficulty set to {lv}. It applies from the next episode.", "action": "difficulty", "ui": None}
 
 
@@ -148,8 +148,8 @@ async def h_agent(c):
     else: a = "q_learning"
     if c.sim.config.get("online_learning") and a.startswith("ensemble"):
         return {"reply": "Online learning needs a single policy. Turn online learning off first.", "action": "agent", "ui": None}
-    c.sim.configure(agent=a); await _broadcast(c.sim)
-    return {"reply": f"Switched to {AGENT_NAMES[a]}. It drives the robots from the next episode; say restart to apply it now.",
+    await c.sim.configure(agent=a); await _broadcast(c.sim)
+    return {"reply": f"Switched to {AGENT_NAMES[a]}. Pause the simulation before changing policies, then resume to start a fresh episode with this policy.",
             "action": "agent", "ui": None}
 
 
@@ -159,7 +159,7 @@ async def h_toggle(c):
     on = not re.search(r"\b(off|disable|stop|deactivate)\b", t)
     if key == "online_learning" and on and c.sim.config["agent"].startswith("ensemble"):
         return {"reply": "Online learning needs a single policy. Say 'use expected SARSA' first.", "action": key, "ui": None}
-    c.sim.configure(**{key: on}); await _broadcast(c.sim)
+    await c.sim.configure(**{key: on}); await _broadcast(c.sim)
     label = "Online learning" if key == "online_learning" else "Adaptive difficulty"
     return {"reply": f"{label} {'on' if on else 'off'}.", "action": key, "ui": None}
 
@@ -305,8 +305,25 @@ async def handle(text: str, sim, results_dir: str) -> dict:
         if re.search(it.pattern, t):
             try:
                 out = await it.handler(c)
+            except LookupError:
+                return {"reply": "No compatible 16x16 policy checkpoint is available yet. Train the current algorithms before starting the simulation.", "action": it.name, "ui": {"route": "/training"}}
             except ValueError as e:
-                return {"reply": f"I couldn't do that: {e}.", "action": it.name, "ui": None}
+                code = str(e)
+                if code == "PAUSE_BEFORE_POLICY_CHANGE":
+                    reply = "Pause the simulation first. Then change the algorithm, difficulty, online-learning mode or robot count."
+                elif code == "ONLINE_REQUIRES_SINGLE_POLICY":
+                    reply = "Online learning needs one selected policy. Choose Q-Learning, SARSA or Expected SARSA instead of an ensemble."
+                elif code == "INVALID_DIFFICULTY":
+                    reply = "Choose easy, medium or hard difficulty."
+                elif code == "INVALID_ROBOT_COUNT":
+                    reply = "This warehouse supports one or two robots only."
+                elif code == "INVALID_AGENT":
+                    reply = "Choose a valid trained algorithm or ensemble policy."
+                elif code == "INVALID_SPEED":
+                    reply = "Simulation speed must be between 0.25 and 20."
+                else:
+                    reply = f"I couldn't do that: {code}."
+                return {"reply": reply, "action": it.name, "ui": None}
             if out is not None:
                 out.setdefault("ui", None)
                 out["intent"] = it.name

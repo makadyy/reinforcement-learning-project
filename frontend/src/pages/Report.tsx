@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
-import { AlertTriangle, BatteryCharging, Bot, CheckCircle2, Clock, FileBarChart2, Gauge, Info, Lightbulb, ListChecks, Navigation, Play, RefreshCw, Route, ShieldAlert, Sparkles, Target, TrendingUp, Volume2, XCircle } from 'lucide-react'
-import { api, type PerformanceReport, type ReportInsight, type ReportRobot } from '../api/client'
+import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
+import { AlertTriangle, BatteryCharging, Bot, CheckCircle2, Clock, FileBarChart2, Gauge, Info, Lightbulb, ListChecks, Navigation, Play, RefreshCw, ShieldAlert, Sparkles, Target, TrendingUp, Volume2, XCircle } from 'lucide-react'
+import { api, type PerformanceReport, type ReportInsight, type ReportRobot, type SavedReportSummary } from '../api/client'
 import { ROBOT_COLORS } from '../stores/sim'
 import { useOmni } from '../stores/omni'
 import { ALGO_COLORS } from '../components/charts'
@@ -91,18 +91,22 @@ function RobotCard({ r }: { r: ReportRobot }) {
         <span className="ml-auto text-[11.5px] font-display font-bold px-2 py-0.5 rounded-md border" style={{ color: st.c, borderColor: `${st.c}88`, background: `${st.c}14` }}>{st.label}</span>
       </div>
       <div className="grid grid-cols-4 gap-2 mt-3 text-center">
-        {[['Delivered', `${r.deliveries}/${r.packages}`], ['Reward', sign(r.reward)], ['Path eff.', pct(r.path_efficiency)], ['Collisions', String(r.collisions)]].map(([l, v]) => (
+        {[['Delivered', `${r.deliveries}/${r.packages}`], ['Reward', sign(r.reward)], ['Active steps', String(r.active_steps)], ['Collisions', String(r.collisions)]].map(([l, v]) => (
           <div key={l} className="rounded-lg bg-white/[.04] border border-blue/20 py-1.5"><div className="text-[10.5px] text-slate-400">{l}</div><div className="font-display font-bold text-[15px]">{v}</div></div>
         ))}
       </div>
       <div className="mt-3">
-        <div className="flex justify-between text-[11px] text-slate-400"><span className="flex items-center gap-1"><BatteryCharging size={12} /> Battery {r.battery_start}% → {r.battery_end}%</span><span>min {r.battery_min}% · used {r.battery_used}%</span></div>
+        <div className="flex justify-between text-[11px] text-slate-400"><span className="flex items-center gap-1"><BatteryCharging size={12} /> Battery {r.battery_start}% → {r.battery_end}%</span><span>min {r.battery_min}% · energy consumed {r.energy_consumed.toFixed(1)} units · charged {r.energy_charged.toFixed(1)} units · net battery change {r.battery_net_change_pct.toFixed(1)} pp</span></div>
         <div className="h-2 rounded-full bg-white/10 mt-1 overflow-hidden relative">
           <motion.div className="h-full rounded-full" initial={{ width: 0 }} animate={{ width: `${r.battery_end}%` }} transition={{ duration: 0.9 }}
             style={{ background: r.battery_end < 25 ? '#ff4d70' : r.battery_end < 50 ? '#ffb648' : '#28e8a1' }} />
           <span className="absolute top-0 bottom-0 w-[2px] bg-white/70" style={{ left: `${r.battery_min}%` }} title="minimum" />
         </div>
       </div>
+      {r.failure_reason && <div className="mt-3 rounded-lg border border-rose-400/35 bg-rose-400/[.06] px-2.5 py-2 text-[11.5px] text-rose-100">
+        <b>Failure:</b> {r.failure_reason} · Step {r.failure_step ?? '—'}
+        {r.failure_position ? ` · Position (${r.failure_position[0]}, ${r.failure_position[1]})` : ''}
+      </div>}
       <div className="mt-3">
         <div className="text-[11px] text-slate-400 mb-1">Policy actions ({r.active_steps} active steps)</div>
         <div className="flex h-3 rounded-full overflow-hidden">
@@ -115,8 +119,9 @@ function RobotCard({ r }: { r: ReportRobot }) {
       <div className="grid grid-cols-4 gap-2 mt-3 text-[11px] text-slate-300">
         <span>Moves <b className="text-white">{r.moves}</b></span><span>Waits <b className="text-white">{r.waits}</b></span>
         <span>Charging <b className="text-white">{r.charge_steps}</b></span><span>Longest stall <b className="text-white">{r.longest_stall}</b></span>
-        <span>Detours <b className="text-white">{r.detours}</b></span><span>Re-routes <b className="text-white">{r.reroutes}</b></span>
         <span>Overdue <b className="text-white">{r.overdue}</b></span><span>Invalid <b className="text-white">{r.invalid_actions}</b></span>
+        <span>Collisions <b className="text-white">{r.collisions}</b></span><span>Yielded <b className="text-white">{r.yielded_moves}</b></span>
+        <span>Packages <b className="text-white">{r.packages}</b></span>
       </div>
     </div>
   )
@@ -128,11 +133,18 @@ export default function ReportPage() {
   const [rep, setRep] = useState<PerformanceReport | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const load = useCallback(() => {
+  const [savedReports, setSavedReports] = useState<SavedReportSummary[]>([])
+  const [selectedReportId, setSelectedReportId] = useState('')
+  const load = useCallback((reportId?: string) => {
     setLoading(true)
-    api.report().then(r => { setRep(r); setErr(null) }).catch(e => setErr(e.message)).finally(() => setLoading(false))
+    Promise.all([api.report(reportId), api.reports(50)])
+      .then(([r, saved]) => {
+        setRep(r); setSavedReports(saved.reports); setErr(null)
+        setSelectedReportId(r.available ? (r.episode.report_id ?? '') : '')
+      })
+      .catch(e => setErr(e.message)).finally(() => setLoading(false))
   }, [])
-  useEffect(load, [load])
+  useEffect(() => load(), [load])
   // refresh automatically when a new episode report arrives
   useEffect(() => { if (o.report) load() }, [o.report?.at]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -145,9 +157,17 @@ export default function ReportPage() {
         <Chip tone="violet">{rep.episode.agent_label}</Chip>
       </>}
       <div className="ml-auto flex items-center gap-2">
-        {rep?.available && <span className="text-[11.5px] text-slate-400">{rep.source} · generated {rep.generated_at.slice(11)}</span>}
+        <select aria-label="Saved episode reports" value={selectedReportId}
+          onChange={e => { const id = e.target.value; setSelectedReportId(id); load(id || undefined) }}
+          className="neon max-w-[270px] !py-1.5 text-[12px]">
+          <option value="">Latest saved report</option>
+          {savedReports.map(row => <option key={row.report_id} value={row.report_id}>
+            Episode {row.episode} · {row.difficulty} · {row.success ? 'Success' : 'Partial'} · {row.finished_at}
+          </option>)}
+        </select>
+        {rep?.available && <span className="text-[11.5px] text-slate-400">{rep.source} · {rep.episode.persisted ? 'saved' : 'not saved'}</span>}
         {rep?.available && <button className="btn-neon !py-1.5 !text-[13px]" onClick={() => o.say(rep.summary.speech, rep.summary.success ? 'CELEBRATING' : 'EXPLAINING')}><Volume2 size={15} /> Listen to summary</button>}
-        <button className="btn-neon !py-1.5 !text-[13px]" onClick={load} disabled={loading}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh</button>
+        <button className="btn-neon !py-1.5 !text-[13px]" onClick={() => load(selectedReportId || undefined)} disabled={loading}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh</button>
       </div>
     </Item>
   )
@@ -174,7 +194,6 @@ export default function ReportPage() {
   const by = (s: string) => rep.observations.filter(x => x.section === s)
   const recs = (s: string) => rep.recommendations.filter(x => x.section === s)
   const crit = rep.observations.filter(x => x.severity === 'critical').length
-  const legs = ep.robots.flatMap(r => r.legs.map((l, i) => ({ name: `R${r.id.slice(-1)} ${l.target}`, key: `${r.id}-${i}`, optimal: l.optimal, actual: l.actual, completed: l.completed, robot: r.id })))
   const evCounts = Object.entries(ep.events).filter(([t]) => !['episode_start', 'episode_end'].includes(t)).sort((a, b) => b[1] - a[1])
   const maxEv = evCounts[0]?.[1] ?? 1
   const hist = rep.history.map(h => ({ ...h, ok: h.success ? h.team_reward : null }))
@@ -196,8 +215,8 @@ export default function ReportPage() {
             <Kpi label="Delivered" icon={<Target size={14} />} color="#28e8a1" value={<Num value={k.delivery_rate != null ? 100 * k.delivery_rate : null} format={v => `${v.toFixed(0)}%`} />} sub={`${ep.packages_delivered} of ${ep.packages_total} packages`} />
             <Kpi label="Team reward" icon={<TrendingUp size={14} />} color="#ffb648" value={<Num value={k.team_reward} format={sign} />} sub="raw env reward" />
             <Kpi label="Steps used" icon={<Clock size={14} />} color="#18e7ff" value={<Num value={k.steps} format={v => v.toFixed(0)} />} sub={`of ${k.max_steps} (${pct(k.step_share)})`} />
-            <Kpi label="Path efficiency" icon={<Route size={14} />} color="#3478ff" value={pct(k.path_efficiency)} sub="BFS shortest ÷ actual" />
-            <Kpi label="Battery / delivery" icon={<BatteryCharging size={14} />} color="#c45cff" value={k.battery_per_delivery == null ? '—' : `${k.battery_per_delivery.toFixed(0)}%`} sub={`${k.battery_used}% used in total`} />
+            <Kpi label="Robots finished" icon={<Bot size={14} />} color="#3478ff" value={`${k.robots_finished}/${k.robots}`} sub="completed their package queues" />
+            <Kpi label="Energy / delivery" icon={<BatteryCharging size={14} />} color="#c45cff" value={k.energy_per_delivery == null ? '—' : `${k.energy_per_delivery.toFixed(1)} units`} sub={`${k.energy_consumed.toFixed(1)} units consumed`} />
             <Kpi label="Collisions" icon={<ShieldAlert size={14} />} color={k.collisions ? '#ff4d70' : '#28e8a1'} value={String(k.collisions)} sub={`${k.robots_finished}/${k.robots} robots finished`} />
           </div>
         </Panel>
@@ -212,30 +231,34 @@ export default function ReportPage() {
         </Panel>
       </Item>
 
-      {/* 2 · robots + navigation */}
+      {/* 2 · robots + measured policy activity */}
       <Item className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)' }}>
         <Panel title="Robot Performance" icon={<Bot size={18} />} right={<Listen text={by('failures').map(x => x.text).join(' ')} />}>
           <div className="grid grid-cols-2 gap-3">{ep.robots.map(r => <RobotCard key={r.id} r={r} />)}</div>
           {by('failures').length > 0 && <div className="mt-3"><Insights items={by('failures')} /></div>}
         </Panel>
-        <Panel title="Navigation & Path Efficiency" icon={<Navigation size={18} />} right={<Listen text={[...by('navigation'), ...by('obstacles')].map(x => x.text).join(' ')} />}>
-          <div className="text-[11.5px] text-slate-400 mb-1">Steps per route leg: shortest BFS distance at the start of the leg vs steps actually taken</div>
-          {legs.length ? (
-            <ResponsiveContainer width="100%" height={210}>
-              <BarChart data={legs} margin={{ top: 6, right: 6, left: -18, bottom: 0 }} barGap={2}>
-                <CartesianGrid stroke="#2a4a90" strokeOpacity={0.35} vertical={false} />
-                <XAxis dataKey="name" {...axis} interval={0} fontSize={10} />
-                <YAxis {...axis} />
-                <Tooltip contentStyle={tip} cursor={{ fill: 'rgba(52,120,255,.1)' }} formatter={(v, n) => [v, n === 'optimal' ? 'shortest (BFS)' : 'actual']} />
-                <Legend wrapperStyle={{ fontSize: 11 }} formatter={v => (v === 'optimal' ? 'Shortest (BFS)' : 'Actual steps')} />
-                <Bar dataKey="optimal" fill="#3478ff" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="actual" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-                  {legs.map(l => <Cell key={l.key} fill={l.completed ? ROBOT_COLORS[l.robot]?.main ?? '#18e7ff' : '#7b8bb5'} fillOpacity={l.completed ? 1 : 0.5} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          ) : <Empty>No route legs were recorded.</Empty>}
-          <div className="text-[10.5px] text-slate-500 mb-2">Grey bars: leg not completed when the robot's run ended.</div>
+        <Panel title="Policy Activity" icon={<Navigation size={18} />} right={<Listen text={by('navigation').map(x => x.text).join(' ')} />}>
+          <div className="text-[11.5px] text-slate-400 mb-1">Observed actions chosen by the selected reinforcement-learning policy</div>
+          <ResponsiveContainer width="100%" height={230}>
+            <BarChart data={ep.robots.map(r => ({ name: `Robot ${r.id.slice(-1)}`, moves: r.moves, waits: r.waits, charging: r.charge_steps }))}
+              margin={{ top: 6, right: 6, left: -18, bottom: 0 }} barGap={3}>
+              <CartesianGrid stroke="#2a4a90" strokeOpacity={0.35} vertical={false} />
+              <XAxis dataKey="name" {...axis} />
+              <YAxis {...axis} allowDecimals={false} />
+              <Tooltip contentStyle={tip} cursor={{ fill: 'rgba(52,120,255,.1)' }} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar dataKey="moves" name="Moves" fill="#18e7ff" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="waits" name="Waits" fill="#7b8bb5" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="charging" name="Charging" fill="#28e8a1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {ep.robots.map(r => <div key={r.id} className="rounded-lg bg-white/[.03] border border-blue/20 p-2 text-[11.5px]">
+              <div className="font-display font-bold text-slate-200">Robot {r.id.slice(-1)}</div>
+              <div className="text-slate-400 mt-1">Longest stationary streak: <b className="text-white">{r.longest_stall}</b> steps</div>
+              <div className="text-slate-400">Invalid actions: <b className="text-white">{r.invalid_actions}</b></div>
+            </div>)}
+          </div>
           <Insights items={by('navigation')} />
         </Panel>
       </Item>

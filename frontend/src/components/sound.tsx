@@ -27,10 +27,10 @@ export function SoundControl() {
         <input type="range" min={0} max={1} step={0.05} value={o.prefs.volume} disabled={!on} aria-label="Voice volume"
           onChange={e => o.setPrefs({ volume: +e.target.value })} className="ml-auto w-[70px] accent-cyan disabled:opacity-40" />
       </div>
-      <div className="grid grid-cols-4 gap-1" role="radiogroup" aria-label="Commentary level">
+      <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Commentary level">
         {LEVELS.map(l => (
           <button key={l.id} role="radio" aria-checked={o.prefs.verbosity === l.id} title={VERBOSITY_LABEL[l.id]} onClick={() => o.setPrefs({ verbosity: l.id })}
-            className={`text-[10.5px] py-1 rounded-md font-display font-bold border transition-colors ${o.prefs.verbosity === l.id ? 'bg-blue/45 border-cyan text-white' : 'border-blue/30 text-slate-400 hover:text-white'}`}>{l.label}</button>
+            className={`text-[11px] px-1.5 py-1.5 whitespace-nowrap rounded-md font-display font-bold border transition-colors ${o.prefs.verbosity === l.id ? 'bg-blue/45 border-cyan text-white' : 'border-blue/30 text-slate-400 hover:text-white'}`}>{l.label}</button>
         ))}
       </div>
       <div className="text-[10px] text-slate-500 mt-1.5 leading-snug">{VERBOSITY_LABEL[o.prefs.verbosity]}</div>

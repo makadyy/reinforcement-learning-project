@@ -1,0 +1,5402 @@
+[
+  {
+    "episode": 1,
+    "seed": 930000,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -138.25000000000006,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 2,
+    "seed": 930001,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -172.50000000000023,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 3,
+    "seed": 930002,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -60.34999999999956,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 4,
+    "seed": 930003,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -130.00000000000014,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 5,
+    "seed": 930004,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -157.24999999999974,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 6,
+    "seed": 930005,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -157.24999999999966,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 7,
+    "seed": 930006,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -192.49999999999952,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 8,
+    "seed": 930007,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -160.99999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 9,
+    "seed": 930008,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -188.74999999999955,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 10,
+    "seed": 930009,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -193.6000000000002,
+    "deliveries": 0,
+    "steps": 189,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 11,
+    "seed": 930010,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -43.99999999999914,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 12,
+    "seed": 930011,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -51.24999999999975,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 13,
+    "seed": 930012,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -154.25000000000003,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 14,
+    "seed": 930013,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -177.4999999999996,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 15,
+    "seed": 930014,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -159.49999999999991,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 16,
+    "seed": 930015,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -160.24999999999977,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 17,
+    "seed": 930016,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -68.99999999999962,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 18,
+    "seed": 930017,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -34.24999999999921,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 19,
+    "seed": 930018,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -141.0,
+    "deliveries": 0,
+    "steps": 119,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 20,
+    "seed": 930019,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -70.25000000000001,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 21,
+    "seed": 930020,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -48.249999999999815,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 22,
+    "seed": 930021,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -150.24999999999983,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 23,
+    "seed": 930022,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -145.8000000000001,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 24,
+    "seed": 930023,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -153.4999999999999,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 25,
+    "seed": 930024,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -51.99999999999975,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 26,
+    "seed": 930025,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -165.24999999999977,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 27,
+    "seed": 930026,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -160.65,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 28,
+    "seed": 930027,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -121.50000000000003,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 29,
+    "seed": 930028,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -166.50000000000023,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 30,
+    "seed": 930029,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -170.25000000000028,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 31,
+    "seed": 930030,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -85.7499999999998,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 32,
+    "seed": 930031,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -142.69999999999982,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 33,
+    "seed": 930032,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -39.25000000000031,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 34,
+    "seed": 930033,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -143.04999999999993,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 35,
+    "seed": 930034,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -139.99999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 36,
+    "seed": 930035,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -45.4499999999994,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 37,
+    "seed": 930036,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -58.700000000000045,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 38,
+    "seed": 930037,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -190.39999999999998,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 39,
+    "seed": 930038,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -78.74999999999966,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 40,
+    "seed": 930039,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -37.95000000000001,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 41,
+    "seed": 930040,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -166.24999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 42,
+    "seed": 930041,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -149.04999999999984,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 43,
+    "seed": 930042,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -52.24999999999904,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 44,
+    "seed": 930043,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -154.39999999999992,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 45,
+    "seed": 930044,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -68.84999999999982,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 46,
+    "seed": 930045,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -84.24999999999994,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 47,
+    "seed": 930046,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -144.99999999999997,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 48,
+    "seed": 930047,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -91.49999999999997,
+    "deliveries": 0,
+    "steps": 64,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 49,
+    "seed": 930048,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -165.50000000000028,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 50,
+    "seed": 930049,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -49.74999999999986,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 51,
+    "seed": 930050,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -150.99999999999977,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 52,
+    "seed": 930051,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -166.00000000000009,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 53,
+    "seed": 930052,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -17.999999999999467,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 54,
+    "seed": 930053,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -165.75,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 55,
+    "seed": 930054,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -157.00000000000006,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 56,
+    "seed": 930055,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -56.0999999999999,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 57,
+    "seed": 930056,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -167.6999999999999,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 58,
+    "seed": 930057,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -151.24999999999977,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 59,
+    "seed": 930058,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -160.99999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 60,
+    "seed": 930059,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -115.89999999999998,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 61,
+    "seed": 930060,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -40.000000000000064,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 62,
+    "seed": 930061,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -172.49999999999986,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 63,
+    "seed": 930062,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -158.25,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 64,
+    "seed": 930063,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -26.599999999999362,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 65,
+    "seed": 930064,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -15.499999999999261,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 66,
+    "seed": 930065,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -136.25000000000023,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 67,
+    "seed": 930066,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -144.5,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 68,
+    "seed": 930067,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -118.99999999999987,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 69,
+    "seed": 930068,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -144.25,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 70,
+    "seed": 930069,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -117.0000000000001,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 71,
+    "seed": 930070,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -133.50000000000017,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 72,
+    "seed": 930071,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -156.39999999999986,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 73,
+    "seed": 930072,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -172.24999999999974,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 74,
+    "seed": 930073,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -169.49999999999972,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 75,
+    "seed": 930074,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -57.24999999999921,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 76,
+    "seed": 930075,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -198.99999999999977,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 77,
+    "seed": 930076,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -191.74999999999966,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 78,
+    "seed": 930077,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -169.74999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 79,
+    "seed": 930078,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -198.4500000000001,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 80,
+    "seed": 930079,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -34.9999999999994,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 81,
+    "seed": 930080,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -138.50000000000006,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 82,
+    "seed": 930081,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": 3.5000000000004263,
+    "deliveries": 1,
+    "steps": 99,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 83,
+    "seed": 930082,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -145.50000000000003,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 84,
+    "seed": 930083,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -173.49999999999991,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 85,
+    "seed": 930084,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -157.74999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 86,
+    "seed": 930085,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -178.24999999999966,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 87,
+    "seed": 930086,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -150.74999999999986,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 88,
+    "seed": 930087,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -171.35000000000008,
+    "deliveries": 0,
+    "steps": 215,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 89,
+    "seed": 930088,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -139.0,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 90,
+    "seed": 930089,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -90.24999999999991,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 91,
+    "seed": 930090,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -178.8999999999999,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 92,
+    "seed": 930091,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -131.4,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 93,
+    "seed": 930092,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -153.74999999999994,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 94,
+    "seed": 930093,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -129.00000000000026,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 95,
+    "seed": 930094,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -244.39999999999986,
+    "deliveries": 0,
+    "steps": 194,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 96,
+    "seed": 930095,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -167.75000000000014,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 97,
+    "seed": 930096,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -189.60000000000022,
+    "deliveries": 0,
+    "steps": 209,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 98,
+    "seed": 930097,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -163.15000000000006,
+    "deliveries": 0,
+    "steps": 178,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 99,
+    "seed": 930098,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -37.99999999999905,
+    "deliveries": 1,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 100,
+    "seed": 930099,
+    "difficulty": "easy",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -135.50000000000009,
+    "deliveries": 0,
+    "steps": 220,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 1,
+    "seed": 930000,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -172.30000000000013,
+    "deliveries": 0,
+    "steps": 177,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 2,
+    "seed": 930001,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -282.2499999999982,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 3,
+    "seed": 930002,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -256.4999999999993,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 4,
+    "seed": 930003,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -241.89999999999958,
+    "deliveries": 0,
+    "steps": 267,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 5,
+    "seed": 930004,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -256.94999999999925,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 6,
+    "seed": 930005,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -182.99999999999915,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 7,
+    "seed": 930006,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -306.2499999999993,
+    "deliveries": 0,
+    "steps": 311,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 8,
+    "seed": 930007,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -154.90000000000012,
+    "deliveries": 0,
+    "steps": 171,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 9,
+    "seed": 930008,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -163.74999999999898,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 10,
+    "seed": 930009,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -267.7499999999985,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 11,
+    "seed": 930010,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -236.64999999999924,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 12,
+    "seed": 930011,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -274.34999999999945,
+    "deliveries": 0,
+    "steps": 252,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 13,
+    "seed": 930012,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -175.04999999999933,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 14,
+    "seed": 930013,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -177.75000000000014,
+    "deliveries": 0,
+    "steps": 157,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 15,
+    "seed": 930014,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -258.74999999999875,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 16,
+    "seed": 930015,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -294.9999999999983,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 17,
+    "seed": 930016,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -226.49999999999926,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 18,
+    "seed": 930017,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -281.2999999999997,
+    "deliveries": 0,
+    "steps": 231,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 19,
+    "seed": 930018,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -241.4499999999997,
+    "deliveries": 0,
+    "steps": 246,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 20,
+    "seed": 930019,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -275.7499999999984,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 21,
+    "seed": 930020,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -136.399999999999,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 22,
+    "seed": 930021,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -183.99999999999943,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 23,
+    "seed": 930022,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -221.69999999999916,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 24,
+    "seed": 930023,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -245.74999999999898,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 25,
+    "seed": 930024,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -303.9999999999984,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 26,
+    "seed": 930025,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -224.69999999999916,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 27,
+    "seed": 930026,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -217.2499999999989,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 28,
+    "seed": 930027,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -199.0999999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 29,
+    "seed": 930028,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -231.54999999999927,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 30,
+    "seed": 930029,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -143.49999999999866,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 31,
+    "seed": 930030,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -161.49999999999838,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 32,
+    "seed": 930031,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -231.0999999999998,
+    "deliveries": 0,
+    "steps": 210,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 33,
+    "seed": 930032,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -195.59999999999906,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 34,
+    "seed": 930033,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -96.3499999999988,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 35,
+    "seed": 930034,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -236.8999999999999,
+    "deliveries": 0,
+    "steps": 236,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 36,
+    "seed": 930035,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -215.64999999999958,
+    "deliveries": 0,
+    "steps": 259,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 37,
+    "seed": 930036,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -173.65000000000015,
+    "deliveries": 0,
+    "steps": 158,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 38,
+    "seed": 930037,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -124.99999999999997,
+    "deliveries": 0,
+    "steps": 79,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 39,
+    "seed": 930038,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -119.54999999999959,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 40,
+    "seed": 930039,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -110.54999999999997,
+    "deliveries": 0,
+    "steps": 84,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 41,
+    "seed": 930040,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -209.94999999999908,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 42,
+    "seed": 930041,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -173.49999999999895,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 43,
+    "seed": 930042,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -228.74999999999872,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 44,
+    "seed": 930043,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -142.49999999999915,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 45,
+    "seed": 930044,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -181.24999999999847,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 46,
+    "seed": 930045,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -183.9999999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 47,
+    "seed": 930046,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -262.7499999999986,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 48,
+    "seed": 930047,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -166.1500000000001,
+    "deliveries": 0,
+    "steps": 145,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 49,
+    "seed": 930048,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -263.6999999999989,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 50,
+    "seed": 930049,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -5.949999999999839,
+    "deliveries": 1,
+    "steps": 67,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 51,
+    "seed": 930050,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -137.50000000000003,
+    "deliveries": 0,
+    "steps": 136,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 52,
+    "seed": 930051,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -165.6999999999994,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 53,
+    "seed": 930052,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -3.299999999999791,
+    "deliveries": 1,
+    "steps": 62,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 54,
+    "seed": 930053,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -272.4999999999985,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 55,
+    "seed": 930054,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -233.0499999999993,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 56,
+    "seed": 930055,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -197.24999999999915,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 57,
+    "seed": 930056,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -186.2499999999992,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 58,
+    "seed": 930057,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -276.099999999999,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 59,
+    "seed": 930058,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -242.49999999999875,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 60,
+    "seed": 930059,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -130.49999999999997,
+    "deliveries": 0,
+    "steps": 68,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 61,
+    "seed": 930060,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -131.49999999999858,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 62,
+    "seed": 930061,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -275.349999999999,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 63,
+    "seed": 930062,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -84.599999999999,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 64,
+    "seed": 930063,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -184.54999999999927,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 65,
+    "seed": 930064,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -298.3999999999992,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 66,
+    "seed": 930065,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -247.34999999999894,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 67,
+    "seed": 930066,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -223.59999999999917,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 68,
+    "seed": 930067,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -126.69999999999996,
+    "deliveries": 0,
+    "steps": 80,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 69,
+    "seed": 930068,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -223.34999999999906,
+    "deliveries": 0,
+    "steps": 317,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 70,
+    "seed": 930069,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -228.89999999999927,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 71,
+    "seed": 930070,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -221.4999999999995,
+    "deliveries": 0,
+    "steps": 268,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 72,
+    "seed": 930071,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -258.5999999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 73,
+    "seed": 930072,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -286.2499999999984,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 74,
+    "seed": 930073,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -231.79999999999924,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 75,
+    "seed": 930074,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -124.74999999999997,
+    "deliveries": 0,
+    "steps": 81,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 76,
+    "seed": 930075,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -88.59999999999997,
+    "deliveries": 0,
+    "steps": 65,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 77,
+    "seed": 930076,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -250.49999999999878,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 78,
+    "seed": 930077,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -146.9999999999987,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 79,
+    "seed": 930078,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -280.4999999999985,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 80,
+    "seed": 930079,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -253.0499999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 81,
+    "seed": 930080,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -323.1999999999982,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 82,
+    "seed": 930081,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -198.49999999999912,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 83,
+    "seed": 930082,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -252.14999999999932,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 84,
+    "seed": 930083,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -185.50000000000009,
+    "deliveries": 0,
+    "steps": 162,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 85,
+    "seed": 930084,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -239.3499999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 86,
+    "seed": 930085,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -145.30000000000007,
+    "deliveries": 0,
+    "steps": 159,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 87,
+    "seed": 930086,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -158.9999999999995,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 88,
+    "seed": 930087,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -227.24999999999952,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 89,
+    "seed": 930088,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -152.79999999999853,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 90,
+    "seed": 930089,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -174.9999999999993,
+    "deliveries": 1,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 91,
+    "seed": 930090,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -184.3999999999992,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 92,
+    "seed": 930091,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -181.19999999999933,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 93,
+    "seed": 930092,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -271.9999999999991,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 94,
+    "seed": 930093,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -128.2,
+    "deliveries": 0,
+    "steps": 72,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 95,
+    "seed": 930094,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -196.44999999999942,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 96,
+    "seed": 930095,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -208.99999999999898,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 97,
+    "seed": 930096,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -227.54999999999916,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 98,
+    "seed": 930097,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -253.29999999999936,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 99,
+    "seed": 930098,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -200.14999999999907,
+    "deliveries": 0,
+    "steps": 320,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 100,
+    "seed": 930099,
+    "difficulty": "medium",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -272.4499999999996,
+    "deliveries": 0,
+    "steps": 279,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 1,
+    "seed": 930000,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -256.2999999999991,
+    "deliveries": 0,
+    "steps": 289,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 2,
+    "seed": 930001,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -339.24999999999716,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 3,
+    "seed": 930002,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -127.74999999999815,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 4,
+    "seed": 930003,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -284.3999999999986,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 5,
+    "seed": 930004,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -241.64999999999952,
+    "deliveries": 0,
+    "steps": 243,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 6,
+    "seed": 930005,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -300.9999999999984,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 7,
+    "seed": 930006,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -149.49999999999997,
+    "deliveries": 0,
+    "steps": 82,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 8,
+    "seed": 930007,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -149.0,
+    "deliveries": 0,
+    "steps": 77,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 9,
+    "seed": 930008,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -260.8499999999994,
+    "deliveries": 0,
+    "steps": 266,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 10,
+    "seed": 930009,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -333.349999999999,
+    "deliveries": 0,
+    "steps": 295,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 11,
+    "seed": 930010,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -191.5999999999995,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 12,
+    "seed": 930011,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -106.74999999999997,
+    "deliveries": 0,
+    "steps": 76,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 13,
+    "seed": 930012,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -181.94999999999996,
+    "deliveries": 0,
+    "steps": 152,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 14,
+    "seed": 930013,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -242.14999999999984,
+    "deliveries": 0,
+    "steps": 209,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 15,
+    "seed": 930014,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -126.99999999999996,
+    "deliveries": 0,
+    "steps": 82,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 16,
+    "seed": 930015,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -168.74999999999827,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 17,
+    "seed": 930016,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -297.3999999999989,
+    "deliveries": 0,
+    "steps": 354,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 18,
+    "seed": 930017,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -145.69999999999797,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 19,
+    "seed": 930018,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -126.54999999999997,
+    "deliveries": 0,
+    "steps": 75,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 20,
+    "seed": 930019,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -311.84999999999854,
+    "deliveries": 0,
+    "steps": 406,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 21,
+    "seed": 930020,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -278.29999999999984,
+    "deliveries": 0,
+    "steps": 204,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 22,
+    "seed": 930021,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -190.95000000000016,
+    "deliveries": 0,
+    "steps": 143,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 23,
+    "seed": 930022,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -238.39999999999944,
+    "deliveries": 0,
+    "steps": 244,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 24,
+    "seed": 930023,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -112.1,
+    "deliveries": 1,
+    "steps": 153,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 25,
+    "seed": 930024,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -125.84999999999997,
+    "deliveries": 0,
+    "steps": 72,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 26,
+    "seed": 930025,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -139.15000000000003,
+    "deliveries": 0,
+    "steps": 90,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 27,
+    "seed": 930026,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -236.79999999999956,
+    "deliveries": 0,
+    "steps": 246,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 28,
+    "seed": 930027,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -122.69999999999997,
+    "deliveries": 0,
+    "steps": 81,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 29,
+    "seed": 930028,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -345.5999999999989,
+    "deliveries": 0,
+    "steps": 325,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 30,
+    "seed": 930029,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -127.99999999999997,
+    "deliveries": 0,
+    "steps": 73,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 31,
+    "seed": 930030,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -235.9999999999975,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 32,
+    "seed": 930031,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -268.3999999999987,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 33,
+    "seed": 930032,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -266.5999999999986,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 34,
+    "seed": 930033,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -212.19999999999914,
+    "deliveries": 1,
+    "steps": 318,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 35,
+    "seed": 930034,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -190.34999999999985,
+    "deliveries": 0,
+    "steps": 162,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 36,
+    "seed": 930035,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -151.84999999999965,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 37,
+    "seed": 930036,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -211.1500000000001,
+    "deliveries": 0,
+    "steps": 167,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 38,
+    "seed": 930037,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -242.59999999999957,
+    "deliveries": 0,
+    "steps": 242,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 39,
+    "seed": 930038,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -103.89999999999957,
+    "deliveries": 1,
+    "steps": 192,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 40,
+    "seed": 930039,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -148.75,
+    "deliveries": 0,
+    "steps": 80,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 41,
+    "seed": 930040,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -358.4999999999987,
+    "deliveries": 0,
+    "steps": 339,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 42,
+    "seed": 930041,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -143.9,
+    "deliveries": 0,
+    "steps": 87,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 43,
+    "seed": 930042,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -178.2999999999983,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 44,
+    "seed": 930043,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -189.3,
+    "deliveries": 0,
+    "steps": 142,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 45,
+    "seed": 930044,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -162.55000000000007,
+    "deliveries": 0,
+    "steps": 124,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 46,
+    "seed": 930045,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -176.20000000000005,
+    "deliveries": 0,
+    "steps": 126,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 47,
+    "seed": 930046,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -254.49999999999838,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 48,
+    "seed": 930047,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -108.34999999999997,
+    "deliveries": 0,
+    "steps": 66,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 49,
+    "seed": 930048,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -264.04999999999916,
+    "deliveries": 0,
+    "steps": 281,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 50,
+    "seed": 930049,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": 11.050000000000203,
+    "deliveries": 1,
+    "steps": 61,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 51,
+    "seed": 930050,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -380.59999999999866,
+    "deliveries": 0,
+    "steps": 324,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 52,
+    "seed": 930051,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -367.69999999999766,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 53,
+    "seed": 930052,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -182.04999999999995,
+    "deliveries": 0,
+    "steps": 138,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 54,
+    "seed": 930053,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -117.44999999999806,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 55,
+    "seed": 930054,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -147.29999999999848,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 56,
+    "seed": 930055,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -147.49999999999997,
+    "deliveries": 0,
+    "steps": 78,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 57,
+    "seed": 930056,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -229.64999999999958,
+    "deliveries": 0,
+    "steps": 203,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 58,
+    "seed": 930057,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -282.3499999999989,
+    "deliveries": 0,
+    "steps": 350,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 59,
+    "seed": 930058,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -266.0999999999986,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 60,
+    "seed": 930059,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -125.94999999999999,
+    "deliveries": 0,
+    "steps": 82,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 61,
+    "seed": 930060,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -404.7499999999971,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_timeout",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 62,
+    "seed": 930061,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -373.39999999999793,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 63,
+    "seed": 930062,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -129.05,
+    "deliveries": 0,
+    "steps": 99,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 64,
+    "seed": 930063,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -120.80000000000011,
+    "deliveries": 1,
+    "steps": 165,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 65,
+    "seed": 930064,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -243.7499999999995,
+    "deliveries": 0,
+    "steps": 262,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 66,
+    "seed": 930065,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -320.3499999999989,
+    "deliveries": 0,
+    "steps": 343,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 67,
+    "seed": 930066,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -266.2999999999996,
+    "deliveries": 0,
+    "steps": 256,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 68,
+    "seed": 930067,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -158.20000000000005,
+    "deliveries": 0,
+    "steps": 118,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 69,
+    "seed": 930068,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -278.7499999999993,
+    "deliveries": 0,
+    "steps": 208,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 70,
+    "seed": 930069,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -95.39999999999927,
+    "deliveries": 1,
+    "steps": 262,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 71,
+    "seed": 930070,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -159.25000000000006,
+    "deliveries": 0,
+    "steps": 123,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 72,
+    "seed": 930071,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -282.7999999999997,
+    "deliveries": 0,
+    "steps": 272,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 73,
+    "seed": 930072,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -286.64999999999833,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 74,
+    "seed": 930073,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -182.89999999999998,
+    "deliveries": 0,
+    "steps": 136,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 75,
+    "seed": 930074,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -136.14999999999827,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 76,
+    "seed": 930075,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -188.64999999999986,
+    "deliveries": 0,
+    "steps": 164,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 77,
+    "seed": 930076,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -124.39999999999996,
+    "deliveries": 0,
+    "steps": 81,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 78,
+    "seed": 930077,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -137.65000000000006,
+    "deliveries": 0,
+    "steps": 126,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 79,
+    "seed": 930078,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -227.59999999999968,
+    "deliveries": 0,
+    "steps": 241,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 80,
+    "seed": 930079,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -177.05000000000007,
+    "deliveries": 0,
+    "steps": 129,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 81,
+    "seed": 930080,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -361.49999999999807,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 82,
+    "seed": 930081,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -126.14999999999996,
+    "deliveries": 0,
+    "steps": 85,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 83,
+    "seed": 930082,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -255.49999999999835,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 84,
+    "seed": 930083,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -243.29999999999862,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 85,
+    "seed": 930084,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -251.1999999999993,
+    "deliveries": 0,
+    "steps": 267,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 86,
+    "seed": 930085,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -176.44999999999845,
+    "deliveries": 1,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 87,
+    "seed": 930086,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -285.59999999999957,
+    "deliveries": 0,
+    "steps": 261,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 88,
+    "seed": 930087,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -173.85000000000005,
+    "deliveries": 0,
+    "steps": 123,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 89,
+    "seed": 930088,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -127.15000000000003,
+    "deliveries": 0,
+    "steps": 87,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 90,
+    "seed": 930089,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -282.6999999999985,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 91,
+    "seed": 930090,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -386.69999999999754,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 92,
+    "seed": 930091,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -220.5999999999998,
+    "deliveries": 0,
+    "steps": 189,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 93,
+    "seed": 930092,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -275.49999999999955,
+    "deliveries": 1,
+    "steps": 324,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 94,
+    "seed": 930093,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -357.099999999998,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 95,
+    "seed": 930094,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -285.6499999999984,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_timeout"
+    }
+  },
+  {
+    "episode": 96,
+    "seed": 930095,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -311.6999999999987,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 97,
+    "seed": 930096,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -291.6499999999987,
+    "deliveries": 0,
+    "steps": 420,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_timeout"
+    }
+  },
+  {
+    "episode": 98,
+    "seed": 930097,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -240.69999999999948,
+    "deliveries": 0,
+    "steps": 247,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 99,
+    "seed": 930098,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_1": false,
+      "robot_2": false
+    },
+    "reward": -248.44999999999834,
+    "deliveries": 1,
+    "steps": 357,
+    "outcomes": {
+      "robot_1": "failure_battery_depleted",
+      "robot_2": "failure_battery_depleted"
+    }
+  },
+  {
+    "episode": 100,
+    "seed": 930099,
+    "difficulty": "hard",
+    "success": false,
+    "robot_success": 0.0,
+    "robot_success_by_id": {
+      "robot_2": false,
+      "robot_1": false
+    },
+    "reward": -150.75,
+    "deliveries": 0,
+    "steps": 101,
+    "outcomes": {
+      "robot_2": "failure_battery_depleted",
+      "robot_1": "failure_battery_depleted"
+    }
+  }
+]

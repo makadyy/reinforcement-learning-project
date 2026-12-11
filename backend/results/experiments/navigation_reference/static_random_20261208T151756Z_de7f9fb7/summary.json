@@ -1,0 +1,428 @@
+{
+  "run_id": "static_random_20261208T151756Z_de7f9fb7",
+  "controller_type": "reference_navigation_not_RL",
+  "controller_mode": "static",
+  "task_allocation": "random",
+  "episodes_per_difficulty": 50,
+  "seed_base": 930000,
+  "wilson_method": "two-sided 95% Wilson score interval over episode-level Bernoulli outcomes",
+  "difficulty": {
+    "easy": {
+      "episodes": 50,
+      "team_success": {
+        "successes": 34,
+        "rate": 0.68,
+        "wilson_95": [
+          0.5418970269185592,
+          0.7924178373934316
+        ]
+      },
+      "per_robot": {
+        "robot_1": {
+          "successes": 40,
+          "rate": 0.8,
+          "wilson_95": [
+            0.6696289406777459,
+            0.887562499842239
+          ],
+          "outcomes": {
+            "success": 40,
+            "battery_depleted_away_from_online_charger": 8,
+            "episode_step_limit_reached": 2
+          },
+          "deliveries": {
+            "mean": 1.78,
+            "std": 0.46467017049401693
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 178.62,
+            "std": 37.12685919209148
+          },
+          "energy_charged": {
+            "mean": 115.0,
+            "std": 48.791518165537326
+          },
+          "charging_actions": {
+            "mean": 11.5,
+            "std": 4.879151816553733
+          },
+          "waiting_actions": {
+            "mean": 10.46,
+            "std": 29.208057317200986
+          },
+          "yielded_moves": {
+            "mean": 0.04,
+            "std": 0.282842712474619
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 0.04,
+            "std": 0.19794866372215741
+          },
+          "deadlock_ticks": {
+            "mean": 2.88,
+            "std": 8.634624177917505
+          }
+        },
+        "robot_2": {
+          "successes": 37,
+          "rate": 0.74,
+          "wilson_95": [
+            0.6044684273515117,
+            0.8412847250644762
+          ],
+          "outcomes": {
+            "success": 37,
+            "episode_step_limit_reached": 5,
+            "battery_depleted_away_from_online_charger": 8
+          },
+          "deliveries": {
+            "mean": 1.68,
+            "std": 0.586932530976404
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 218.98,
+            "std": 49.78832335856614
+          },
+          "energy_charged": {
+            "mean": 155.6,
+            "std": 60.17525425363649
+          },
+          "charging_actions": {
+            "mean": 15.56,
+            "std": 6.017525425363648
+          },
+          "waiting_actions": {
+            "mean": 9.78,
+            "std": 25.198226371014645
+          },
+          "yielded_moves": {
+            "mean": 0.12,
+            "std": 0.38544964466377263
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 0.06,
+            "std": 0.31363569143000214
+          },
+          "deadlock_ticks": {
+            "mean": 3.16,
+            "std": 8.430653495865368
+          }
+        }
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "success": 40,
+          "battery_depleted_away_from_online_charger": 8,
+          "episode_step_limit_reached": 2
+        },
+        "robot_2": {
+          "success": 37,
+          "episode_step_limit_reached": 5,
+          "battery_depleted_away_from_online_charger": 8
+        }
+      },
+      "deliveries": {
+        "mean": 3.46,
+        "std": 0.9521190115972362
+      },
+      "steps": {
+        "mean": 141.96,
+        "std": 34.230288533128444
+      }
+    },
+    "medium": {
+      "episodes": 50,
+      "team_success": {
+        "successes": 16,
+        "rate": 0.32,
+        "wilson_95": [
+          0.20758216260656845,
+          0.45810297308144077
+        ]
+      },
+      "per_robot": {
+        "robot_1": {
+          "successes": 21,
+          "rate": 0.42,
+          "wilson_95": [
+            0.2937500335471198,
+            0.5576655823142176
+          ],
+          "outcomes": {
+            "episode_step_limit_reached": 6,
+            "success": 21,
+            "battery_depleted_away_from_online_charger": 23
+          },
+          "deliveries": {
+            "mean": 2.04,
+            "std": 0.9467452300446223
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 266.28,
+            "std": 98.15710855146291
+          },
+          "energy_charged": {
+            "mean": 191.0,
+            "std": 118.87654374628
+          },
+          "charging_actions": {
+            "mean": 19.1,
+            "std": 11.887654374628001
+          },
+          "waiting_actions": {
+            "mean": 29.34,
+            "std": 56.55469088611916
+          },
+          "yielded_moves": {
+            "mean": 0.28,
+            "std": 0.7835033829029765
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 0.46,
+            "std": 0.7879189847507244
+          },
+          "deadlock_ticks": {
+            "mean": 8.98,
+            "std": 18.256103256786453
+          }
+        },
+        "robot_2": {
+          "successes": 24,
+          "rate": 0.48,
+          "wilson_95": [
+            0.34797135286578046,
+            0.6148825510995539
+          ],
+          "outcomes": {
+            "success": 24,
+            "battery_depleted_away_from_online_charger": 21,
+            "episode_step_limit_reached": 5
+          },
+          "deliveries": {
+            "mean": 1.96,
+            "std": 1.1598733217248252
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 280.42,
+            "std": 98.37207377075663
+          },
+          "energy_charged": {
+            "mean": 207.88,
+            "std": 119.62213295990651
+          },
+          "charging_actions": {
+            "mean": 21.14,
+            "std": 12.46056637098468
+          },
+          "waiting_actions": {
+            "mean": 25.46,
+            "std": 54.00045729209246
+          },
+          "yielded_moves": {
+            "mean": 0.24,
+            "std": 0.5910903104450629
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 0.3,
+            "std": 0.762648446573665
+          },
+          "deadlock_ticks": {
+            "mean": 8.32,
+            "std": 16.473156891111785
+          }
+        }
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "episode_step_limit_reached": 6,
+          "success": 21,
+          "battery_depleted_away_from_online_charger": 23
+        },
+        "robot_2": {
+          "success": 24,
+          "battery_depleted_away_from_online_charger": 21,
+          "episode_step_limit_reached": 5
+        }
+      },
+      "deliveries": {
+        "mean": 4.0,
+        "std": 1.8070158058105026
+      },
+      "steps": {
+        "mean": 218.18,
+        "std": 66.61086814553644
+      }
+    },
+    "hard": {
+      "episodes": 50,
+      "team_success": {
+        "successes": 0,
+        "rate": 0.0,
+        "wilson_95": [
+          6.938893903907228e-18,
+          0.07134759913335872
+        ]
+      },
+      "per_robot": {
+        "robot_1": {
+          "successes": 2,
+          "rate": 0.04,
+          "wilson_95": [
+            0.011038884327619805,
+            0.1346009068750702
+          ],
+          "outcomes": {
+            "episode_step_limit_reached": 24,
+            "success": 2,
+            "battery_depleted_away_from_online_charger": 24
+          },
+          "deliveries": {
+            "mean": 1.42,
+            "std": 0.9055385138137416
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 419.5,
+            "std": 179.63037445980964
+          },
+          "energy_charged": {
+            "mean": 361.4,
+            "std": 216.80838902362706
+          },
+          "charging_actions": {
+            "mean": 63.0,
+            "std": 48.20534308601917
+          },
+          "waiting_actions": {
+            "mean": 39.32,
+            "std": 66.2873891414021
+          },
+          "yielded_moves": {
+            "mean": 0.58,
+            "std": 2.515989682338275
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 2.56,
+            "std": 1.3576690709161967
+          },
+          "deadlock_ticks": {
+            "mean": 20.48,
+            "std": 29.012481480091513
+          }
+        },
+        "robot_2": {
+          "successes": 4,
+          "rate": 0.08,
+          "wilson_95": [
+            0.03154951408859298,
+            0.18838246918342838
+          ],
+          "outcomes": {
+            "battery_depleted_away_from_online_charger": 30,
+            "episode_step_limit_reached": 16,
+            "success": 4
+          },
+          "deliveries": {
+            "mean": 1.3,
+            "std": 1.1823532398033463
+          },
+          "collisions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "energy_consumed": {
+            "mean": 374.06,
+            "std": 183.97930340566205
+          },
+          "energy_charged": {
+            "mean": 304.36,
+            "std": 217.56685671962342
+          },
+          "charging_actions": {
+            "mean": 49.74,
+            "std": 44.98880132764107
+          },
+          "waiting_actions": {
+            "mean": 27.38,
+            "std": 54.08681230490592
+          },
+          "yielded_moves": {
+            "mean": 0.7,
+            "std": 2.712405363721075
+          },
+          "invalid_actions": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "deadline_violations": {
+            "mean": 1.94,
+            "std": 1.5832026440872622
+          },
+          "deadlock_ticks": {
+            "mean": 12.72,
+            "std": 21.576669183662812
+          }
+        }
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "episode_step_limit_reached": 24,
+          "success": 2,
+          "battery_depleted_away_from_online_charger": 24
+        },
+        "robot_2": {
+          "battery_depleted_away_from_online_charger": 30,
+          "episode_step_limit_reached": 16,
+          "success": 4
+        }
+      },
+      "deliveries": {
+        "mean": 2.72,
+        "std": 1.654184551557729
+      },
+      "steps": {
+        "mean": 376.46,
+        "std": 76.81098188915118
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "episodes": 9000,
+  "train_difficulty": "easy",
+  "num_robots": 2,
+  "seed": 9,
+  "run_id": "ea547ae334054720b9be0609f7347f14",
+  "train_time_s": 112.8,
+  "curriculum_transitions": [],
+  "coverage": {
+    "visited_states_total": 443128,
+    "coverage_of_theoretical_total": 2.7142692384165568e-08,
+    "per_robot_rows": {
+      "robot_1": 213283,
+      "robot_2": 229845
+    }
+  },
+  "policy_pair_id": "81da4ff52bbf4baa99e70d48e2096e4d",
+  "robot_id": "robot_1",
+  "independent_policy": true,
+  "schema_version": 2,
+  "algorithm": "q_learning",
+  "encoder": "se-1.3",
+  "layout_id": "default_16x16_v1",
+  "theoretical_state_space": 16325867520000,
+  "q_table_size": 213283,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "sha256": "7af8f0903d17e2e0a114c09aa2e80b7592d889db5812e3bae48694f438598320"
+}

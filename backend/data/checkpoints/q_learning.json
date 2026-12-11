@@ -1,17 +1,21 @@
 {
-  "algorithm": "q_learning",
-  "encoder": "se-1.1",
-  "q_table_size": 10461,
-  "alpha": 0.1,
-  "gamma": 0.99,
   "episodes": 30000,
   "train_difficulty": "easy",
   "num_robots": 2,
   "seed": 7,
-  "train_time_s": 474.4,
+  "train_time_s": 482.7,
   "coverage": {
-    "visited_states": 10461,
-    "coverage_of_theoretical": 0.0013840465122186658,
-    "coverage_of_reachable_bound": 0.0791780199818347
-  }
+    "visited_states": 10707,
+    "coverage_of_theoretical": 0.0007968339191815272,
+    "coverage_of_free_cell_encoder_bound": 0.0011086384962525596
+  },
+  "schema_version": 2,
+  "algorithm": "q_learning",
+  "encoder": "se-1.2",
+  "layout_id": "default_16x16_v1",
+  "theoretical_state_space": 13436928,
+  "q_table_size": 10707,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "sha256": "6635c573201c77413182ad339ab77d18b34ebac539e74505ce49300dd51ec7d8"
 }

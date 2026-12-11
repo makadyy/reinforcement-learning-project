@@ -1,6 +1,6 @@
-# OMNI Warehouse Robot: Reinforcement Learning Project
+# Amazon Warehouse Robot: Reinforcement Learning Project
 
-OMNI, an autonomous warehouse robot, gets a new order each episode. It has to drive to the pod that holds the item, carry the pod to the packing station, and deliver it before the deadline. Along the way it has to manage its battery and avoid a worker walking through the aisles.
+An Amazon-style warehouse robot gets a new order each episode. It has to drive to the pod that holds the item, carry the pod to the packing station, and deliver it before the deadline. Along the way it has to manage its battery and avoid a worker walking through the aisles.
 
 ## Run it
 ```

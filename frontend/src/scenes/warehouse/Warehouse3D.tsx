@@ -8,7 +8,9 @@ import { ROBOT_COLORS } from '../../stores/sim'
 import { RobotModel } from '../../three/RobotModel'
 
 /** DATA_MODELS §coordinates: origin top-left, x → east, y → south. 3D maps x → world X, y → world Z. */
-const cell = (x: number, y: number, h = 0) => new THREE.Vector3(x - 5.5, h, y - 5.5)
+const GRID_SIZE = 16
+const GRID_HALF = GRID_SIZE / 2
+const cell = (x: number, y: number, h = 0) => new THREE.Vector3(x - (GRID_SIZE - 1) / 2, h, y - (GRID_SIZE - 1) / 2)
 const HEADING: Record<string, number> = { UP: Math.PI, DOWN: 0, LEFT: -Math.PI / 2, RIGHT: Math.PI / 2 }
 const glow = (c: string, k = 2) => new THREE.Color(c).multiplyScalar(k)
 
@@ -109,17 +111,23 @@ function Building({ showCeiling }: { showCeiling: boolean }) {
   }, [])
   const columns = useMemo(() => {
     const out: Item[] = [], bands: Item[] = []
-    for (const x of [-7, 7]) for (const z of [-7, -2.5, 2]) {
+    for (const x of [-9, 9]) for (const z of [-8.5, -2.5, 2.5, 8.5]) {
       out.push({ p: [x, 3.8, z], s: [0.32, 7.6, 0.32] })
       bands.push({ p: [x, 0.35, z], s: [0.36, 0.7, 0.36] })
     }
     return { out, bands }
   }, [])
+  // Re-spaced for the 16x16 floor: keep the original slim cool-white fixtures,
+  // but spread them over the full operating area instead of clustering them centrally.
   const lights = useMemo(() => {
     const out: Item[] = []
-    for (const z of [-10, -6, -2, 2, 6]) for (const x of [-6, -2, 2, 6]) out.push({ p: [x, 7.4, z], s: [1.6, 0.06, 0.22] })
+    for (const z of [-6, -3, 0, 3, 6]) for (const x of [-6, -2, 2, 6]) {
+      out.push({ p: [x, 7.35, z], s: [1.8, 0.075, 0.26] })
+    }
     return out
   }, [])
+  const ceilingLightPositions = useMemo(() =>
+    [-5.5, 0, 5.5].flatMap(x => [-5.5, 0, 5.5].map(z => [x, z] as [number, number])), [])
   return (
     <group>
       <RackSet acc={deco} shadows={false} />
@@ -130,7 +138,9 @@ function Building({ showCeiling }: { showCeiling: boolean }) {
       <mesh position={[13, 3.5, -2]} material={M.wall}><boxGeometry args={[0.3, 7, 26]} /></mesh>
       {[-9, -3, 3, 9].map(x => <mesh key={x} position={[x, 3.2, -13.8]}><boxGeometry args={[0.1, 4.5, 0.05]} /><meshBasicMaterial color={glow('#3478ff', 2.2)} toneMapped={false} /></mesh>)}
       {showCeiling && <Boxes items={lights} material={M.light} />}
-      {showCeiling && [[-4, -4], [4, -4], [-4, 4], [4, 4]].map(([x, z], i) => <pointLight key={i} position={[x, 6.8, z]} intensity={14} distance={11} color="#cfe0ff" />)}
+      {showCeiling && ceilingLightPositions.map(([x, z], i) =>
+        <pointLight key={i} position={[x, 6.85, z]} intensity={7.5} distance={9.5} color="#dce8ff" />
+      )}
     </group>
   )
 }
@@ -154,7 +164,7 @@ function useConcreteTexture() {
     for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n }   // fine grain
     g.putImageData(img, 0, 0)
     g.strokeStyle = 'rgba(30,40,60,.35)'; g.lineWidth = 2   // slab seams every 2 cells
-    for (let k = 0; k <= 6; k++) { const t = (k * N) / 6; g.beginPath(); g.moveTo(t, 0); g.lineTo(t, N); g.moveTo(0, t); g.lineTo(N, t); g.stroke() }
+    for (let k = 0; k <= 8; k++) { const t = (k * N) / 8; g.beginPath(); g.moveTo(t, 0); g.lineTo(t, N); g.moveTo(0, t); g.lineTo(N, t); g.stroke() }
     g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1   // scuffs
     for (let i = 0; i < 160; i++) { const x = rnd() * N, y = rnd() * N, a = rnd() * Math.PI; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40); g.stroke() }
     const t = new THREE.CanvasTexture(c)
@@ -182,17 +192,18 @@ function Floor({ layout }: { layout: Layout }) {
   const outer = useMemo(() => { const t = concrete.clone(); t.needsUpdate = true; t.repeat.set(5, 5); return t }, [concrete])
   const grid = useMemo(() => {
     const pts: number[] = []
-    for (let i = 0; i <= 12; i++) pts.push(i - 6, 0.006, -6, i - 6, 0.006, 6, -6, 0.006, i - 6, 6, 0.006, i - 6)
+    for (let i = 0; i <= GRID_SIZE; i++) pts.push(i - GRID_HALF, 0.006, -GRID_HALF, i - GRID_HALF, 0.006, GRID_HALF, -GRID_HALF, 0.006, i - GRID_HALF, GRID_HALF, 0.006, i - GRID_HALF)
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
     return g
   }, [])
   const dashes = useMemo(() => {
     const out: Item[] = []
-    for (let i = 0; i < 24; i++) {
-      const t = -6 + i * 0.5 + 0.12
-      out.push({ p: [t, 0.008, -6.12], s: [0.24, 0.005, 0.07] }, { p: [t, 0.008, 6.12], s: [0.24, 0.005, 0.07] })
-      out.push({ p: [-6.12, 0.008, t], s: [0.07, 0.005, 0.24] }, { p: [6.12, 0.008, t], s: [0.07, 0.005, 0.24] })
+    for (let i = 0; i < GRID_SIZE * 2; i++) {
+      const t = -GRID_HALF + i * 0.5 + 0.12
+      const edge = GRID_HALF + 0.12
+      out.push({ p: [t, 0.008, -edge], s: [0.24, 0.005, 0.07] }, { p: [t, 0.008, edge], s: [0.24, 0.005, 0.07] })
+      out.push({ p: [-edge, 0.008, t], s: [0.07, 0.005, 0.24] }, { p: [edge, 0.008, t], s: [0.07, 0.005, 0.24] })
     }
     return out
   }, [])
@@ -209,9 +220,9 @@ function Floor({ layout }: { layout: Layout }) {
         <MeshReflectorMaterial blur={[300, 90]} resolution={512} mixBlur={1} mixStrength={3.2} roughness={0.7} map={outer}
           depthScale={1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#2a3550" metalness={0.45} mirror={0.35} />
       </mesh>
-      {/* the 12×12 operating area: brighter polished concrete with crisp reflections */}
+      {/* the single 16×16 operating area: brighter polished concrete with crisp reflections */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow>
-        <planeGeometry args={[12, 12]} />
+        <planeGeometry args={[GRID_SIZE, GRID_SIZE]} />
         <MeshReflectorMaterial blur={[220, 60]} resolution={1024} mixBlur={0.8} mixStrength={4.5} roughness={0.55} map={inner}
           depthScale={1.1} minDepthThreshold={0.35} maxDepthThreshold={1.25} color="#4a587a" metalness={0.5} mirror={0.5} />
       </mesh>
@@ -320,20 +331,28 @@ function ChargerTower({ x, y, id, online }: { x: number; y: number; id: string; 
 }
 
 /* ================================================================ dynamic obstacles (backend-driven) */
-function Forklift({ x, y, nx, ny, tick }: { x: number; y: number; nx: number; ny: number; tick: number }) {
+function Forklift({ x, y, nx, ny, tick, cargoState = 'empty' }: { x: number; y: number; nx: number; ny: number; tick: number; cargoState?: 'empty' | 'loading' | 'loaded' | 'unloading' }) {
   const g = useRef<THREE.Group>(null)
   const beacon = useRef<THREE.MeshBasicMaterial>(null)
+  const lift = useRef<THREE.Group>(null)
+  const cargo = useRef<THREE.Group>(null)
   const from = useRef(cell(x, y)); const to = useRef(cell(x, y)); const t0 = useRef(0)
   useEffect(() => { if (g.current) from.current.copy(g.current.position); to.current = cell(x, y); t0.current = performance.now() }, [x, y])
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     if (!g.current) return
     const a = Math.min(1, (performance.now() - t0.current) / (tick * 900))
     g.current.position.lerpVectors(from.current, to.current, a * a * (3 - 2 * a))
     const d = cell(nx, ny).sub(to.current)
     if (d.lengthSq() > 0.01) {
       const want = Math.atan2(d.x, d.z)
-      g.current.rotation.y += Math.atan2(Math.sin(want - g.current.rotation.y), Math.cos(want - g.current.rotation.y)) * 0.15
+      const delta = Math.atan2(Math.sin(want - g.current.rotation.y), Math.cos(want - g.current.rotation.y))
+      g.current.rotation.y += delta * (1 - Math.exp(-8 * dt))
     }
+    if (lift.current) {
+      const targetLift = cargoState === 'loaded' ? 0.22 : cargoState === 'loading' ? 0.11 : 0.035
+      lift.current.position.y = THREE.MathUtils.damp(lift.current.position.y, targetLift, 8, dt)
+    }
+    if (cargo.current) cargo.current.visible = cargoState !== 'empty'
     beacon.current?.color.set(Math.sin(clock.elapsedTime * 10) > 0 ? glow('#ffb648', 3) : new THREE.Color('#3a1a00'))
   })
   return (
@@ -342,7 +361,22 @@ function Forklift({ x, y, nx, ny, tick }: { x: number; y: number; nx: number; ny
         <RoundedBox args={[0.5, 0.34, 0.6]} radius={0.06} position-y={0.24} castShadow><meshStandardMaterial color="#f2a900" metalness={0.4} roughness={0.4} /></RoundedBox>
         <mesh position={[0, 0.56, -0.14]} castShadow><boxGeometry args={[0.42, 0.32, 0.3]} /><meshStandardMaterial color="#1b1f29" /></mesh>
         <mesh position={[0, 0.66, 0.32]} material={M.steel}><boxGeometry args={[0.06, 1.0, 0.05]} /></mesh>
-        {[-0.12, 0.12].map(dx => <mesh key={dx} position={[dx, 0.07, 0.5]} material={M.steel}><boxGeometry args={[0.06, 0.03, 0.42]} /></mesh>)}
+        <group ref={lift}>
+          {[-0.12, 0.12].map(dx => <mesh key={dx} position={[dx, 0.07, 0.5]} material={M.steel}><boxGeometry args={[0.06, 0.03, 0.42]} /></mesh>)}
+          <group ref={cargo} position={[0, 0.25, 0.43]} visible={false}>
+            <RoundedBox args={[0.34, 0.28, 0.34]} radius={0.035} position-y={0.14} castShadow>
+              <meshStandardMaterial color="#bd8245" roughness={0.82} />
+            </RoundedBox>
+            <mesh position={[0, 0.285, 0.0]}>
+              <boxGeometry args={[0.34, 0.025, 0.055]} />
+              <meshStandardMaterial color="#e7c18a" roughness={0.72} />
+            </mesh>
+            <mesh position={[0, 0.14, 0.176]}>
+              <boxGeometry args={[0.17, 0.12, 0.006]} />
+              <meshBasicMaterial color="#87572d" />
+            </mesh>
+          </group>
+        </group>
         {[-0.22, 0.22].flatMap(dx => [-0.18, 0.18].map(dz => <mesh key={`${dx}${dz}`} position={[dx, 0.08, dz]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.08, 0.08, 0.06, 14]} /><meshStandardMaterial color="#0b0d12" /></mesh>))}
         <mesh position={[0, 0.78, -0.14]}><sphereGeometry args={[0.055, 12, 12]} /><meshBasicMaterial ref={beacon} toneMapped={false} /></mesh>
       </group>
@@ -437,11 +471,6 @@ function Trail({ pts, color }: { pts: number[][]; color: string }) {
   if (pts.length < 2) return null
   return <Line points={pts.map(([x, y]) => cell(x, y, 0.03))} color={glow(color, 2.2)} lineWidth={4} transparent opacity={0.9} toneMapped={false} />
 }
-/** Environment-computed BFS guide to the current target (not the RL policy's plan) — drawn faint & dashed. */
-function Guide({ pts, color }: { pts: number[][]; color: string }) {
-  if (pts.length < 2) return null
-  return <Line points={pts.map(([x, y]) => cell(x, y, 0.025))} color={color} lineWidth={1.5} dashed dashSize={0.18} gapSize={0.14} transparent opacity={0.45} />
-}
 
 function TargetPin({ x, y, color, label }: { x: number; y: number; color: string; label: string }) {
   const g = useRef<THREE.Group>(null)
@@ -465,10 +494,10 @@ function TargetPin({ x, y, color, label }: { x: number; y: number; color: string
 
 /* ================================================================ camera */
 const VIEWS: Record<CamView, { pos: [number, number, number]; target: [number, number, number] }> = {
-  cinematic: { pos: [0.4, 8.6, 9.4], target: [0, 0, 0.9] },
-  hero: { pos: [-3.2, 3.4, 9.2], target: [2.2, 1.0, -1.5] },
-  top: { pos: [0, 15.5, 0.01], target: [0, 0, 0] },
-  focus: { pos: [0, 3.2, 4], target: [0, 0.3, 0] },
+  cinematic: { pos: [0.5, 9.2, 18.5], target: [0, 0.45, 0.4] },
+  hero: { pos: [-5.2, 5.5, 16.2], target: [2.5, 0.9, -1.2] },
+  top: { pos: [0, 21.5, 0.01], target: [0, 0, 0] },
+  focus: { pos: [0, 3.4, 4.8], target: [0, 0.3, 0] },
 }
 
 function CameraRig({ view, resetKey, zoomCmd, focus }: { view: CamView; resetKey: number; zoomCmd: { id: number; factor: number }; focus: THREE.Vector3 | null }) {
@@ -505,8 +534,14 @@ function CameraRig({ view, resetKey, zoomCmd, focus }: { view: CamView; resetKey
     }
     c.update()
   })
-  // a user who starts orbiting keeps control until they pick another view
-  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.1} minDistance={2.5} maxDistance={30}
+  // Manual orbit/pan/zoom remains enabled in every 3D view. A user gesture takes
+  // ownership from the automatic view/focus rig until the next explicit view reset.
+  return <OrbitControls ref={controls} makeDefault
+    enableRotate enablePan enableZoom screenSpacePanning
+    enableDamping dampingFactor={0.085}
+    rotateSpeed={0.72} panSpeed={0.78} zoomSpeed={0.88}
+    minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.03}
+    minDistance={3} maxDistance={36}
     onStart={() => { userActive.current = true; goal.current = null }} />
 }
 
@@ -527,14 +562,14 @@ export function Warehouse3D({ layout, snapshot, trails, speed, view, resetKey, z
   const hasFocus = !!snapshot?.robots.some(r => r.id === selected)
   const v = VIEWS[view]
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 45, position: v.pos, near: 0.1, far: 80 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
+    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 47, position: v.pos, near: 0.1, far: 90 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}>
       <color attach="background" args={['#050a18']} />
-      <fog attach="fog" args={['#070e24', 16, 38]} />
+      <fog attach="fog" args={['#070e24', 22, 52]} />
       <ambientLight intensity={0.28} />
       <hemisphereLight args={['#8fb4ff', '#0a0f22', 0.55]} />
       <directionalLight position={[5, 11, 7]} intensity={1.15} castShadow shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} />
+        shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
       <pointLight position={[-7, 3.5, -5]} color="#3478ff" intensity={40} distance={16} />
       <pointLight position={[7, 3.5, 5]} color="#9560ff" intensity={30} distance={16} />
       <CameraRig view={view} resetKey={resetKey} zoomCmd={zoomCmd} focus={hasFocus ? focus.current : null} />
@@ -547,13 +582,12 @@ export function Warehouse3D({ layout, snapshot, trails, speed, view, resetKey, z
         {layout.deliveries.map(d => <DeliveryStation key={d.id} {...d} />)}
         {chargers.map(c => <ChargerTower key={c.id} {...c} />)}
         {snapshot?.blocked.map(([x, y]) => <Blocked key={`${x}-${y}`} x={x} y={y} />)}
-        {snapshot?.obstacles.map(o => <Forklift key={o.id} x={o.x} y={o.y} nx={o.next_x} ny={o.next_y} tick={tick} />)}
+        {snapshot?.obstacles.map(o => <Forklift key={o.id} x={o.x} y={o.y} nx={o.next_x} ny={o.next_y} tick={tick} cargoState={o.cargo_state} />)}
         {snapshot?.robots.map(r => {
           const col = (ROBOT_COLORS[r.id] ?? ROBOT_COLORS.robot_1).main
           return (
             <group key={r.id}>
               <Trail pts={trails[r.id] ?? []} color={col} />
-              {r.status === 'active' && <Guide pts={r.path} color={col} />}
               {r.target && r.status === 'active' && <TargetPin x={r.target.x} y={r.target.y} color={col} label={r.target.name} />}
               <RobotActor r={r} tick={tick} selected={selected === r.id} onSelect={() => onSelect(r.id)} showLabel={showLabels}
                 onPose={p => focus.current.copy(p)} />

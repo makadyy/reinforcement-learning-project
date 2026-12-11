@@ -1,0 +1,1 @@
+python -m app.training.navigation_experiment --mode time_aware --allocation random --episodes 50 --seed-base 930000

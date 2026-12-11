@@ -1,17 +1,21 @@
 {
-  "algorithm": "sarsa",
-  "encoder": "se-1.1",
-  "q_table_size": 10723,
-  "alpha": 0.1,
-  "gamma": 0.99,
   "episodes": 30000,
   "train_difficulty": "easy",
   "num_robots": 2,
   "seed": 7,
-  "train_time_s": 317.6,
+  "train_time_s": 430.7,
   "coverage": {
-    "visited_states": 10723,
-    "coverage_of_theoretical": 0.0014187105200765466,
-    "coverage_of_reachable_bound": 0.08116106569785043
-  }
+    "visited_states": 12300,
+    "coverage_of_theoretical": 0.0009153878029263832,
+    "coverage_of_free_cell_encoder_bound": 0.001273583030158446
+  },
+  "schema_version": 2,
+  "algorithm": "sarsa",
+  "encoder": "se-1.2",
+  "layout_id": "default_16x16_v1",
+  "theoretical_state_space": 13436928,
+  "q_table_size": 12300,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "sha256": "c7ddc5fd7584bae9a2d4e9df22aa1f225b7b824d0b2bac84717004f800ab429c"
 }

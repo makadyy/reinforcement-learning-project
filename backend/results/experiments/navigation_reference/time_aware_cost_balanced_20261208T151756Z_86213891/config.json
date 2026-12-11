@@ -1,0 +1,652 @@
+{
+  "run_id": "time_aware_cost_balanced_20261208T151756Z_86213891",
+  "created_at_utc": "2026-12-08T15:21:12.691291+00:00",
+  "controller_type": "reference_navigation_not_RL",
+  "controller_mode": "time_aware",
+  "task_allocation": "cost_balanced",
+  "episodes_per_difficulty": 50,
+  "seed_base": 930000,
+  "evaluation_seeds": [
+    930000,
+    930001,
+    930002,
+    930003,
+    930004,
+    930005,
+    930006,
+    930007,
+    930008,
+    930009,
+    930010,
+    930011,
+    930012,
+    930013,
+    930014,
+    930015,
+    930016,
+    930017,
+    930018,
+    930019,
+    930020,
+    930021,
+    930022,
+    930023,
+    930024,
+    930025,
+    930026,
+    930027,
+    930028,
+    930029,
+    930030,
+    930031,
+    930032,
+    930033,
+    930034,
+    930035,
+    930036,
+    930037,
+    930038,
+    930039,
+    930040,
+    930041,
+    930042,
+    930043,
+    930044,
+    930045,
+    930046,
+    930047,
+    930048,
+    930049
+  ],
+  "layout_id": "default_16x16_v1",
+  "layout": {
+    "layout_id": "default_16x16_v1",
+    "width": 16,
+    "height": 16,
+    "shelves": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        9
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        2,
+        14
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        3,
+        14
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        4,
+        11
+      ],
+      [
+        4,
+        14
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        9
+      ],
+      [
+        6,
+        11
+      ],
+      [
+        6,
+        14
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        7,
+        11
+      ],
+      [
+        7,
+        14
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        10,
+        9
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        11,
+        2
+      ],
+      [
+        11,
+        4
+      ],
+      [
+        11,
+        5
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        11,
+        9
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        12,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        12,
+        4
+      ],
+      [
+        12,
+        5
+      ],
+      [
+        12,
+        8
+      ],
+      [
+        12,
+        9
+      ],
+      [
+        12,
+        11
+      ],
+      [
+        12,
+        14
+      ]
+    ],
+    "pickups": [
+      {
+        "id": "P1",
+        "x": 0,
+        "y": 2
+      },
+      {
+        "id": "P2",
+        "x": 0,
+        "y": 5
+      },
+      {
+        "id": "P3",
+        "x": 0,
+        "y": 9
+      }
+    ],
+    "deliveries": [
+      {
+        "id": "D1",
+        "x": 15,
+        "y": 3
+      },
+      {
+        "id": "D2",
+        "x": 15,
+        "y": 8
+      },
+      {
+        "id": "D3",
+        "x": 15,
+        "y": 13
+      }
+    ],
+    "chargers": [
+      {
+        "id": "C1",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "C2",
+        "x": 9,
+        "y": 15
+      }
+    ],
+    "robot_starts": {
+      "robot_1": [
+        1,
+        0
+      ],
+      "robot_2": [
+        14,
+        15
+      ]
+    },
+    "patrols": {
+      "M1": [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          12,
+          7
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          14,
+          7
+        ]
+      ],
+      "M2": [
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          14
+        ]
+      ],
+      "M3": [
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          8
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          9,
+          14
+        ]
+      ]
+    }
+  },
+  "encoder_version": "se-1.3",
+  "difficulty_config": {
+    "easy": {
+      "num_packages_per_robot": 2,
+      "moving_obstacles": 1,
+      "obstacle_move_period": 2,
+      "obstacle_pause_prob": 0.3,
+      "event_rate_per_step": 0.005,
+      "deadline_tightness": 2.5,
+      "max_steps": 220
+    },
+    "medium": {
+      "num_packages_per_robot": 3,
+      "moving_obstacles": 2,
+      "obstacle_move_period": 1,
+      "obstacle_pause_prob": 0.15,
+      "event_rate_per_step": 0.015,
+      "deadline_tightness": 1.8,
+      "max_steps": 320
+    },
+    "hard": {
+      "num_packages_per_robot": 4,
+      "moving_obstacles": 3,
+      "obstacle_move_period": 1,
+      "obstacle_pause_prob": 0.05,
+      "event_rate_per_step": 0.03,
+      "deadline_tightness": 1.4,
+      "max_steps": 420
+    }
+  },
+  "battery_config": {
+    "capacity": 100,
+    "move_cost": 2,
+    "idle_cost": 1,
+    "charge_rate": 10,
+    "warning_percent": 20
+  },
+  "reward_config": {
+    "delivery_reward": 100.0,
+    "pickup_reward": 15.0,
+    "collision_penalty": -30.0,
+    "battery_depletion_penalty": -50.0,
+    "deadline_violation_penalty": -20.0,
+    "step_penalty": -0.1,
+    "invalid_action_penalty": -2.0,
+    "coordination_yield_penalty": -0.25,
+    "shaping_gamma": 0.99
+  },
+  "base_deadline_slack": 10,
+  "controller_parameters": {
+    "time_aware_prediction_horizon": 12,
+    "path_search_horizon_max": 48,
+    "forklift_block_probability_threshold": 0.3,
+    "robot_reservation": "priority-ordered time-indexed paths",
+    "edge_swap_protection": true,
+    "energy_policy": "WarehouseEnv navigation_target_cell and required_energy",
+    "deadline_priority": "least remaining slack first",
+    "deadlock_observation": "consecutive WAIT or yielded movement ticks"
+  },
+  "python_version": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "runtime_seconds": 196.257,
+  "exact_command_template": "python -m app.training.navigation_experiment --mode MODE --allocation ALLOCATION --episodes N --seed-base BASE"
+}

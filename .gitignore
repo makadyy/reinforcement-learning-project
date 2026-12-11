@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 node_modules/
+
+.pytest-tmp*/
+.omnistock_backups/
+OMNISTOCK_STAGE1_BACKUPS/

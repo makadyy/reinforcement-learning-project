@@ -21,7 +21,7 @@ export default function VoicePage() {
   useEffect(() => { api.commands().then(r => setCmds(r.commands)).catch(() => setCmds([])) }, [])
   const groups = cmds ? [...new Set(cmds.map(c => c.group))].map(g => [g, cmds.filter(c => c.group === g).flatMap(c => c.examples)] as const) : []
   const flash = omni.uiCmd?.panel === 'commands'
-  const toggleMic = () => { if (omni.voiceOn) { omni.stopVoice(); omni.setListening(false) } else { omni.startVoice(); omni.setListening(true) } }
+  const toggleMic = () => { if (omni.voiceOn) omni.stopVoice(); else omni.startVoice() }
 
   return (
     <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
@@ -48,10 +48,10 @@ export default function VoicePage() {
             </motion.button>
           </div>
           <div className="font-display font-bold text-[20px] text-cyan">{listening ? 'Listening…' : omni.state === 'THINKING' ? 'Thinking…' : 'Tap to speak'}</div>
-          <div className="text-[14px] text-slate-300 mt-1">Say: “Start Simulation”</div>
+          <div className="text-[14px] text-slate-300 mt-1">Tap once, speak one command, then OMNI replies after the microphone closes.</div>
           {heard && <div className="text-[13px] text-slate-400 mt-2">Heard: <b className="text-white">“{heard}”</b></div>}
           {micNote && <div className="text-[12px] text-amber mt-2">{micNote}</div>}
-          <form className="flex gap-2 w-full mt-5" onSubmit={e => { e.preventDefault(); if (text.trim()) { omni.ask(text); setText('') } }}>
+          <form className="flex gap-2 w-full mt-5" onSubmit={e => { e.preventDefault(); if (text.trim()) { void omni.ask(text); setText('') } }}>
             <input className="neon flex-1 min-w-0 !py-2" placeholder="Or type a command…" value={text} onChange={e => setText(e.target.value)} />
             <button className="btn-neon px-3" aria-label="Send"><Send size={16} /></button>
           </form>
@@ -79,7 +79,7 @@ export default function VoicePage() {
               <div key={g}>
                 <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mb-1.5">{g}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {ex.map(e => <button key={e} onClick={() => omni.ask(e)} className="text-[12px] px-2 py-0.5 rounded-md border border-blue/35 bg-white/[.03] text-slate-200 hover:border-cyan hover:text-cyan transition-colors">“{e}”</button>)}
+                  {ex.map(e => <button key={e} onClick={() => { void omni.ask(e) }} className="text-[12px] px-2 py-0.5 rounded-md border border-blue/35 bg-white/[.03] text-slate-200 hover:border-cyan hover:text-cyan transition-colors">“{e}”</button>)}
                 </div>
               </div>
             ))}

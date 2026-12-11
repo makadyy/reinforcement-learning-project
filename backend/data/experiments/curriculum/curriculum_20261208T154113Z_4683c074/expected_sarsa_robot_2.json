@@ -1,0 +1,335 @@
+{
+  "episodes": 500,
+  "seed": 3417,
+  "run_id": "curriculum_20261208T154113Z_4683c074",
+  "curriculum": "fixed_mixed_cycle_40_30_30",
+  "difficulty_training_schedule": {
+    "type": "fixed_mixed_cycle_40_30_30",
+    "pattern": [
+      "easy",
+      "easy",
+      "medium",
+      "hard",
+      "easy",
+      "medium",
+      "hard",
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "counts": {
+      "easy": 200,
+      "medium": 150,
+      "hard": 150
+    }
+  },
+  "task_allocation": "cost_balanced_v1",
+  "policy_pair_id": "3f3bfaaa0ae349769e568c6dd9c3f278",
+  "evaluation_summary": {
+    "easy": {
+      "episodes": 100,
+      "success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "robot_success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "mean": -114.03449999999995,
+        "std": 46.82006104127902,
+        "ci95": [
+          -123.21123196409064,
+          -104.85776803590926
+        ]
+      },
+      "deliveries": {
+        "mean": 0.39,
+        "std": 0.4902071300001973,
+        "ci95": [
+          0.29391940251996135,
+          0.4860805974800387
+        ]
+      },
+      "steps": {
+        "mean": 210.27,
+        "std": 28.800903114347307,
+        "ci95": [
+          204.62502298958793,
+          215.9149770104121
+        ]
+      },
+      "per_robot_success": {
+        "robot_1": 0.0,
+        "robot_2": 0.0
+      },
+      "team_success_count": 0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "per_robot_wilson_95": {
+        "robot_1": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ],
+        "robot_2": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ]
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_battery_depleted": 34,
+          "failure_timeout": 66
+        },
+        "robot_2": {
+          "failure_timeout": 57,
+          "failure_battery_depleted": 43
+        }
+      },
+      "outcomes": {
+        "failure_battery_depleted": 77,
+        "failure_timeout": 123
+      }
+    },
+    "medium": {
+      "episodes": 100,
+      "success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "robot_success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "mean": -181.3229999999995,
+        "std": 56.89728536422576,
+        "ci95": [
+          -192.47486793138773,
+          -170.17113206861126
+        ]
+      },
+      "deliveries": {
+        "mean": 0.32,
+        "std": 0.4688261722621506,
+        "ci95": [
+          0.2281100702366185,
+          0.4118899297633815
+        ]
+      },
+      "steps": {
+        "mean": 254.48,
+        "std": 87.68106576068344,
+        "ci95": [
+          237.29451111090603,
+          271.6654888890939
+        ]
+      },
+      "per_robot_success": {
+        "robot_1": 0.0,
+        "robot_2": 0.0
+      },
+      "team_success_count": 0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "per_robot_wilson_95": {
+        "robot_1": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ],
+        "robot_2": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ]
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_timeout": 45,
+          "failure_battery_depleted": 55
+        },
+        "robot_2": {
+          "failure_battery_depleted": 65,
+          "failure_timeout": 35
+        }
+      },
+      "outcomes": {
+        "failure_battery_depleted": 120,
+        "failure_timeout": 80
+      }
+    },
+    "hard": {
+      "episodes": 100,
+      "success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "robot_success": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "mean": -196.21399999999957,
+        "std": 68.64339782270683,
+        "ci95": [
+          -209.6681059732501,
+          -182.75989402674904
+        ]
+      },
+      "deliveries": {
+        "mean": 0.16,
+        "std": 0.3684529491774706,
+        "ci95": [
+          0.08778322196121575,
+          0.23221677803878427
+        ]
+      },
+      "steps": {
+        "mean": 221.65,
+        "std": 129.43500962711641,
+        "ci95": [
+          196.2807381130852,
+          247.01926188691482
+        ]
+      },
+      "per_robot_success": {
+        "robot_1": 0.0,
+        "robot_2": 0.0
+      },
+      "team_success_count": 0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "per_robot_wilson_95": {
+        "robot_1": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ],
+        "robot_2": [
+          3.469446951953614e-18,
+          0.03699349820698568
+        ]
+      },
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_battery_depleted": 93,
+          "failure_timeout": 7
+        },
+        "robot_2": {
+          "failure_battery_depleted": 88,
+          "failure_timeout": 12
+        }
+      },
+      "outcomes": {
+        "failure_battery_depleted": 181,
+        "failure_timeout": 19
+      }
+    }
+  },
+  "paired_policy_set": true,
+  "robot_id": "robot_2",
+  "independent_policy": true,
+  "schema_version": 4,
+  "algorithm": "expected_sarsa",
+  "encoder": "se-1.3",
+  "encoder_version": "se-1.3",
+  "state_radices": [
+    16,
+    16,
+    3,
+    9,
+    9,
+    10,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    5,
+    3,
+    10,
+    3,
+    10,
+    4,
+    2
+  ],
+  "state_feature_order": [
+    "x",
+    "y",
+    "task_stage",
+    "task_target_id",
+    "navigation_target_id",
+    "battery_bucket",
+    "deadline_bucket",
+    "nbr_up",
+    "nbr_right",
+    "nbr_down",
+    "nbr_left",
+    "charger_state",
+    "last_move",
+    "stagnation_bucket",
+    "teammate_sector",
+    "teammate_stage",
+    "teammate_battery_bucket",
+    "teammate_status",
+    "team_target_conflict"
+  ],
+  "action_space_version": "warehouse-actions-v1",
+  "actions": [
+    "UP",
+    "DOWN",
+    "LEFT",
+    "RIGHT",
+    "WAIT",
+    "CHARGE",
+    "PICKUP",
+    "DELIVER"
+  ],
+  "layout_id": "default_16x16_v1",
+  "theoretical_state_space": 16325867520000,
+  "q_table_size": 54037,
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "hyperparameters": {
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "epsilon": 0.08,
+    "q_init": 0.0
+  },
+  "training_seed": 3417,
+  "episode_count": 500,
+  "parent_checkpoint_id": null,
+  "training_timestamp_utc": "2026-12-08T15:41:13.857597+00:00",
+  "sha256": "73b76e996ea5b05dbd578ad9551641d1b8de031231f703ef141351b01b802866",
+  "checkpoint_sha256": "73b76e996ea5b05dbd578ad9551641d1b8de031231f703ef141351b01b802866"
+}

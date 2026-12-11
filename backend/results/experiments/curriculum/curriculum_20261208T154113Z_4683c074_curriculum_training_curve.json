@@ -1,0 +1,62 @@
+{
+  "curve": [
+    {
+      "episode": 250,
+      "difficulty_counts": {
+        "easy": 100,
+        "medium": 75,
+        "hard": 75
+      },
+      "success_rate": 0.0,
+      "robot_1_success_rate": 0.0,
+      "robot_2_success_rate": 0.0,
+      "avg_reward": -253.30599999999907,
+      "avg_deliveries": 0.02,
+      "epsilon": 0.20626770754424859,
+      "q_table_size": 58574,
+      "q_table_size_by_robot": {
+        "robot_1": 26822,
+        "robot_2": 31752
+      }
+    },
+    {
+      "episode": 500,
+      "difficulty_counts": {
+        "easy": 200,
+        "medium": 150,
+        "hard": 150
+      },
+      "success_rate": 0.0,
+      "robot_1_success_rate": 0.0,
+      "robot_2_success_rate": 0.0,
+      "avg_reward": -180.58199999999965,
+      "avg_deliveries": 0.196,
+      "epsilon": 0.08,
+      "q_table_size": 101425,
+      "q_table_size_by_robot": {
+        "robot_1": 47388,
+        "robot_2": 54037
+      }
+    }
+  ],
+  "difficulty_schedule": {
+    "type": "fixed_mixed_cycle_40_30_30",
+    "pattern": [
+      "easy",
+      "easy",
+      "medium",
+      "hard",
+      "easy",
+      "medium",
+      "hard",
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "counts": {
+      "easy": 200,
+      "medium": 150,
+      "hard": 150
+    }
+  }
+}

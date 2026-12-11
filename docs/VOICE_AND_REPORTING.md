@@ -1,3 +1,5 @@
+> Historical verification note: the checks documented below were run before the 16x16 / se-1.2 migration. Re-run them after installing the repair pack; they are not evidence for the migrated build.
+
 # OMNI Voice, Commentary & Intelligent Reporting
 
 Branch `omnistock`. Everything here is driven by real simulation/RL data — no synthetic events, no invented numbers.
@@ -45,7 +47,7 @@ one AudioContext → gain → compressor → speakers; analyser drives OMNI's mo
 | critical | collision, battery depleted | 10 s | 15 s |
 | high | pickup, delivery, battery warning, deadline missed, blocked aisle on a robot's path, charger outage, episode summary | 15 s (summary 30 s) | 9 s (summary 25 s) |
 | normal | new task, charging start, stall ≥10 steps | 25 s | 5 s |
-| low | event cleared | never spoken | – |
+| low | event cleared / routine progress | All mode only | 6 s |
 
 Rules:
 
@@ -54,8 +56,8 @@ Rules:
 - **Queue limit.** At most 4 items wait. When full, the oldest item of the lowest priority is dropped. Items past their TTL expire instead of being read late.
 - **Keys are released when items are not spoken.** An item that expires or is dropped gives back its cooldown key, so the next real occurrence is not muted.
 - **The episode summary supersedes** queued normal/high chatter. User replies clear everything else that is not user-level.
-- **Default verbosity is "Key"** (critical + high).
-- **History is never narrated.** On page load the existing event history is the baseline, and bursts of more than 8 events are treated as catch-up and skipped.
+- **Default verbosity is "Key"** (critical + high). All also admits low-priority progress; Off suppresses automatic narration while direct command responses remain available.
+- **History is never narrated.** Existing event history at page load is ignored; bursts of more than 8 events are treated as catch-up and skipped.
 - **Debugging:** `window.__omniSpeech()` returns the scheduler log (spoken / dropped + reason / interrupted / expired).
 
 ## Intelligent report (`GET /api/v1/report`, page `/report`)
@@ -65,9 +67,8 @@ Rules:
 Per robot:
 - active steps, moves, waits, charge steps;
 - action distribution;
-- battery start, minimum, end and used;
-- route legs, with the BFS shortest distance at leg start compared with the steps actually taken;
-- reroutes (the environment made the path longer) and detours (the policy left the shortest path);
+- battery start, minimum and end;
+  - gross battery energy consumed and energy charged, separately from net battery change;
 - longest stall, collisions, overdue packages.
 
 `build_report()` produces 12 sections:
@@ -75,7 +76,7 @@ Per robot:
 1. Executive summary
 2. Simulation overview
 3. Robot performance
-4. Navigation & path efficiency
+4. Policy activity
 5. Tasks & completion
 6. Obstacles & recovery
 7. RL performance
@@ -90,7 +91,7 @@ The summary sentence is short and is the only thing spoken automatically. The re
 ## Visual work
 
 - **Animated background** (`components/AmbientBackground.tsx` + `.ambient*` CSS): colour pools, light streaks, a flowing grid and a particle canvas. It pauses while the tab is hidden and stays static under `prefers-reduced-motion`.
-- **Warehouse floor** (`scenes/warehouse/Warehouse3D.tsx`): a procedural concrete texture (mottling, grain, slab seams, scuffs) with a reflective `MeshReflectorMaterial`. The inner 12×12 grid is brighter. Zone tints: pickups cyan, deliveries amber, chargers green.
+- **Warehouse floor** (`scenes/warehouse/Warehouse3D.tsx`): a procedural concrete texture (mottling, grain, slab seams, scuffs) with a reflective `MeshReflectorMaterial`. The 16×16 grid is brighter. Zone tints: pickups cyan, deliveries amber, chargers green.
 - **Report page** follows the reference panel language: glass panels, cyan/violet accents, KPI tiles, ring gauge, recharts.
 
 Screenshots: `docs/screenshots/01_dashboard.jpg`, `02_simulation_3d.jpg`, `04_voice_omni.jpg`, `08_report.jpg`.

@@ -8,9 +8,9 @@
  *   high     – pickups/deliveries, low battery, missed deadlines, a blocked aisle on a robot's route,
  *              a robot finishing its queue, the episode summary
  *   normal   – episode start, a robot starting a new leg, charging, detected stalls, difficulty changes
- *   low      – routine movement / cleared events (never spoken)
+ *   low      – routine progress / cleared events (All mode only)
  */
-import type { RobotView, SimConfig, SimEvent, Snapshot } from '../api/client'
+import type { SimConfig, SimEvent, Snapshot } from '../api/client'
 import type { Utterance } from './scheduler'
 
 const AGENT: Record<string, string> = {
@@ -20,7 +20,7 @@ const AGENT: Record<string, string> = {
 const name = (id?: string | null) => (id ? `Robot ${id.slice(-1)}` : 'A robot')
 const pick = <T,>(arr: T[], n: number) => arr[n % arr.length]
 
-type Mem = { pos: string; target: string | null; status: string; anim: string; still: number; carrying: boolean; pathLen: number }
+type Mem = { pos: string; target: string | null; status: string; anim: string; still: number; carrying: boolean }
 
 export class Commentator {
   private mem = new Map<string, Mem>()
@@ -86,13 +86,9 @@ export class Commentator {
           break
         case 'aisle_blocked': {
           const cell = e.message.match(/\((\d+), (\d+)\)/)
-          const hit = cell && snap ? snap.robots.filter(x => this.wasOnPath(x.id, +cell[1], +cell[2])) : []
-          if (hit.length) {
-            out.push({ priority: 'high', key: 'aisle_blocked', mood: 'WARNING', cooldownMs: 12_000,
-              text: `An aisle on ${name(hit[0].id)}'s route is blocked. Its shortest path is now ${Math.max(0, hit[0].path.length - 1)} steps.` })
-          } else {
-            out.push({ priority: 'normal', key: 'aisle_blocked', mood: 'WARNING', cooldownMs: 30_000, text: 'An aisle has been blocked. No robot route is affected right now.' })
-          }
+          const place = cell ? `near cell ${cell[1]}, ${cell[2]}` : 'in the warehouse'
+          out.push({ priority: 'high', key: 'aisle_blocked', mood: 'WARNING', cooldownMs: 12_000,
+            text: `An aisle is blocked ${place}. OMNI is monitoring the live warehouse state.` })
           break
         }
         case 'charger_outage': {
@@ -126,7 +122,7 @@ export class Commentator {
           if (r.status === 'active' && tgt && tgt !== m.target && tgt.startsWith('P')) {
             out.push({ priority: 'normal', key: `leg:${r.id}`, mood: 'EXPLAINING', robot: r.id, cooldownMs: 20_000,
               text: pick([
-                `${name(r.id)} is starting its next task: pick-up at ${tgt}, ${Math.max(0, r.path.length - 1)} steps away.`,
+                `${name(r.id)} is starting its next task: pick-up at ${tgt}.`,
                 `New task for ${name(r.id)}. Heading to ${tgt}.`,
               ], v()) })
           }
@@ -151,26 +147,16 @@ export class Commentator {
           const count = still ? m.still + 1 : 0
           if (count === 10) {
             out.push({ priority: 'normal', key: `stall:${r.id}`, mood: 'WARNING', robot: r.id, cooldownMs: 45_000,
-              text: `${name(r.id)} has not moved for 10 steps. Its policy keeps choosing ${r.last_action === 'WAIT' ? 'to wait' : r.last_action.toLowerCase()}${r.target ? ` while ${r.path.length - 1} steps from ${r.target.name}` : ''}.` })
+              text: `${name(r.id)} has not moved for 10 steps. Its most recent action is ${r.last_action.toLowerCase()}.` })
           }
-          this.mem.set(r.id, { pos, target: tgt, status: r.status, anim: r.anim, still: count, carrying: r.carrying, pathLen: r.path.length })
+          this.mem.set(r.id, { pos, target: tgt, status: r.status, anim: r.anim, still: count, carrying: r.carrying })
         } else if (!m) {
-          this.mem.set(r.id, { pos, target: tgt, status: r.status, anim: r.anim, still: 0, carrying: r.carrying, pathLen: r.path.length })
+          this.mem.set(r.id, { pos, target: tgt, status: r.status, anim: r.anim, still: 0, carrying: r.carrying })
         }
       }
     }
     return out
   }
 
-  private wasOnPath(id: string, x: number, y: number) {
-    // memory keeps only the length; the live snapshot path is already re-planned, so check the current robot target corridor
-    return this.mem.has(id) && this.pathCells.get(id)?.has(`${x},${y}`) === true
-  }
 
-  private pathCells = new Map<string, Set<string>>()
-  /** Remember each robot's planned cells BEFORE applying the next snapshot (called by the store). */
-  rememberPaths(snap: Snapshot | null) {
-    if (!snap) return
-    for (const r of snap.robots as RobotView[]) this.pathCells.set(r.id, new Set(r.path.map(c => `${c[0]},${c[1]}`)))
-  }
 }

@@ -174,8 +174,7 @@ export default function Simulation3D() {
             </div>
           )}
           <div className="absolute top-3 left-3 z-10 flex gap-2 text-[11.5px] text-slate-300">
-            <span className="chip !py-1 !px-2.5 !text-[11.5px]"><span className="w-4 h-[3px] rounded bg-cyan" /> confirmed path</span>
-            <span className="chip !py-1 !px-2.5 !text-[11.5px]"><span className="w-4 border-t-2 border-dashed border-cyan/60" /> BFS guide (env)</span>
+            <span className="chip !py-1 !px-2.5 !text-[11.5px]"><span className="w-4 h-[3px] rounded bg-cyan" /> confirmed movement trail</span>
           </div>
         </div>
         {/* right HUD column */}

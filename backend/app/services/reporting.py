@@ -11,6 +11,8 @@ Rules: every number comes from recorded data; when something is not tracked it i
 import json
 import os
 import time
+import uuid
+from pathlib import Path
 from collections import Counter, deque
 
 from app.environment.env import BATTERY
@@ -24,10 +26,109 @@ def _pct(a, b):
     return None if not b else a / b
 
 
+class ReportStore:
+    """Crash-safe JSON persistence for completed episode reports."""
+
+    def __init__(self, directory, keep=1000):
+        self.directory = Path(directory)
+        self.keep = max(30, int(keep))
+        self.directory.mkdir(parents=True, exist_ok=True)
+
+    def persist(self, report):
+        report = dict(report)
+        report_id = report.get("report_id") or f"{int(report.get('episode', 0)):06d}-{uuid.uuid4().hex[:12]}"
+        report["report_id"] = report_id
+        report["persisted"] = True
+        report["persistence_pending"] = False
+        destination = self.directory / f"episode_{report_id}.json"
+        temporary = self.directory / f".{destination.name}.{uuid.uuid4().hex}.tmp"
+        payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
+        try:
+            with temporary.open("w", encoding="utf-8", newline="\n") as stream:
+                stream.write(payload)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, destination)
+            # Bound disk usage without touching recent reports; the newest report
+            # and its trajectory are always retained.
+            existing = sorted(self.directory.glob("episode_*.json"),
+                              key=lambda p: p.stat().st_mtime, reverse=True)
+            for stale in existing[self.keep:]:
+                try:
+                    stale.unlink()
+                except OSError:
+                    pass
+            # Best-effort directory fsync: supported on POSIX, not required on Windows.
+            try:
+                fd = os.open(str(self.directory), os.O_RDONLY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+            except OSError:
+                pass
+        finally:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+        return report
+
+    def load_recent(self, limit=30):
+        loaded = []
+        files = sorted(self.directory.glob("episode_*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for path in files[:max(1, int(limit))]:
+            try:
+                with path.open("r", encoding="utf-8") as stream:
+                    row = json.load(stream)
+                if isinstance(row, dict) and isinstance(row.get("robots"), list):
+                    row["persisted"] = True
+                    row.setdefault("report_id", path.stem.removeprefix("episode_"))
+                    loaded.append(row)
+            except (OSError, ValueError, TypeError):
+                continue
+        return loaded
+
+    def get(self, report_id):
+        # IDs are generated locally; reject path separators and unexpected forms.
+        if not isinstance(report_id, str) or not report_id or any(ch not in "0123456789abcdef-" for ch in report_id.lower()):
+            return None
+        path = self.directory / f"episode_{report_id}.json"
+        try:
+            with path.open("r", encoding="utf-8") as stream:
+                row = json.load(stream)
+            if isinstance(row, dict) and isinstance(row.get("robots"), list):
+                row["persisted"] = True
+                row.setdefault("report_id", report_id)
+                return row
+        except (OSError, ValueError, TypeError):
+            return None
+        return None
+
+    def list_recent(self, limit=30):
+        rows = self.load_recent(limit)
+        # Do not send full per-tick trajectories in the history listing; retrieve
+        # a selected report by ID through GET /report?report_id=... instead.
+        return [{
+            "report_id": row.get("report_id"), "episode": row.get("episode"),
+            "finished_at": row.get("finished_at"), "agent": row.get("agent"),
+            "agent_label": row.get("agent_label"), "difficulty": row.get("difficulty"),
+            "seed": row.get("seed"), "success": row.get("success"),
+            "team_reward": row.get("team_reward"), "packages_delivered": row.get("packages_delivered"),
+            "packages_total": row.get("packages_total"), "steps": row.get("steps"),
+            "persisted": bool(row.get("persisted", True)),
+            "robots": [{"id": robot.get("id"), "status": robot.get("status"),
+                        "failure_reason": robot.get("failure_reason"), "deliveries": robot.get("deliveries"),
+                        "battery_end": robot.get("battery_end")} for robot in row.get("robots", [])],
+        } for row in rows]
+
+
+
 class EpisodeRecorder:
     """Per-episode facts, collected from real ticks only."""
 
-    def __init__(self, episode, config, snapshot):
+    def __init__(self, episode, config, snapshot, initial_events=()):
         self.episode = episode
         self.config = dict(config)
         self.started = time.time()
@@ -36,20 +137,22 @@ class EpisodeRecorder:
         self.seed = snapshot["seed"]
         self.events = Counter()
         self.timeline = []                     # (step, type, message, robot) of notable events
+        for event in initial_events:
+            if event.get("type") == "episode_start":
+                continue
+            self.events[event["type"]] += 1
+            self.timeline.append({"step": 0, "type": event["type"], "message": event["message"],
+                                  "robot_id": event.get("robot_id")})
         self.robots = {}
         for r in snapshot["robots"]:
             self.robots[r["id"]] = dict(
                 id=r["id"], active_steps=0, moves=0, waits=0, charge_steps=0, actions=Counter(),
                 battery_start=r["battery_pct"], battery_min=r["battery_pct"], battery_end=r["battery_pct"],
-                reroutes=0, detours=0, legs=[], leg=None, longest_stall=0, stall=0, pos=(r["x"], r["y"]),
-                last_path=r["path"], last_target=(r["target"] or {}).get("name"))
-            self._open_leg(self.robots[r["id"]], r, 0)
-
-    @staticmethod
-    def _open_leg(rec, r, step):
-        tgt = r.get("target")
-        rec["leg"] = None if not tgt else {"target": tgt["name"], "start_step": step,
-                                           "optimal": max(0, len(r["path"]) - 1), "kind": "delivery" if r["carrying"] else "pickup"}
+                longest_stall=0, stall=0, pos=(r["x"], r["y"]), trajectory=[{
+                    "step": 0, "x": r["x"], "y": r["y"], "status": r["status"],
+                    "battery_pct": r["battery_pct"], "action": None, "task": r.get("task"),
+                    "carrying": r.get("carrying", False), "target": r.get("target"),
+                }])
 
     def observe(self, snapshot, actions, events):
         step = snapshot["step"]
@@ -74,44 +177,35 @@ class EpisodeRecorder:
                     rec["stall"] += 1; rec["longest_stall"] = max(rec["longest_stall"], rec["stall"])
             rec["battery_min"] = min(rec["battery_min"], r["battery_pct"])
             rec["battery_end"] = r["battery_pct"]
-            tgt = (r["target"] or {}).get("name")
-            if tgt != rec["last_target"]:
-                # leg finished (or abandoned when the robot stopped being active)
-                if rec["leg"] is not None:
-                    leg = rec["leg"]; leg["actual"] = step - leg["start_step"]; leg["completed"] = r["status"] in ("active", "finished")
-                    rec["legs"].append(leg)
-                self._open_leg(rec, r, step)
-            elif tgt and rec["last_path"] and r["path"]:
-                lp = [tuple(c) for c in rec["last_path"]]
-                if pos != rec["pos"] and len(lp) > 1 and pos != lp[1]:
-                    rec["detours"] += 1           # policy stepped off the shortest route
-                else:
-                    expected = len(lp) - 2 if pos != rec["pos"] else len(lp) - 1
-                    if len(r["path"]) - 1 > expected:
-                        rec["reroutes"] += 1      # environment change made the shortest route longer
-            rec["last_target"], rec["last_path"], rec["pos"] = tgt, r["path"], pos
+            rec["pos"] = pos
+            rec["trajectory"].append({
+                "step": step, "x": r["x"], "y": r["y"], "status": r["status"],
+                "battery_pct": r["battery_pct"], "action": act,
+                "task": r.get("task"), "carrying": r.get("carrying", False),
+                "target": r.get("target"), "navigation_target": r.get("navigation_target"),
+                "no_progress_steps": r.get("no_progress_steps", 0),
+            })
 
     def finish(self, env, snapshot, success):
         robots = []
         for rid, rec in self.robots.items():
             r = env.robots[rid]
-            if rec["leg"] is not None:                      # leg still open when the episode ended
-                leg = rec["leg"]; leg["actual"] = snapshot["step"] - leg["start_step"]; leg["completed"] = False
-                rec["legs"].append(leg); rec["leg"] = None
-            done_legs = [l for l in rec["legs"] if l["completed"] and l["actual"] > 0]
-            opt, act = sum(l["optimal"] for l in done_legs), sum(l["actual"] for l in done_legs)
             pk = [p for p in r.queue]
             robots.append(dict(
                 id=rid, status=r.status, deliveries=r.deliveries, packages=len(pk),
                 pickups=sum(p.state in ("carried", "delivered") for p in pk),
                 overdue=sum(bool(p.overdue) for p in pk), reward=round(r.total_reward, 2),
-                collisions=r.collisions, invalid_actions=r.invalid_actions,
+                collisions=r.collisions, yielded_moves=r.yielded_moves, invalid_actions=r.invalid_actions,
                 active_steps=rec["active_steps"], moves=rec["moves"], waits=rec["waits"], charge_steps=rec["charge_steps"],
                 actions=dict(rec["actions"]), battery_start=rec["battery_start"], battery_end=rec["battery_end"],
-                battery_min=rec["battery_min"], battery_used=rec["battery_start"] - rec["battery_end"],
-                reroutes=rec["reroutes"], detours=rec["detours"], longest_stall=rec["longest_stall"],
-                legs=[{k: l[k] for k in ("target", "kind", "optimal", "actual", "completed")} for l in rec["legs"]],
-                path_efficiency=round(opt / act, 3) if act else None,
+                battery_min=rec["battery_min"], energy_consumed=round(r.energy_consumed, 1),
+                energy_charged=round(r.energy_charged, 1),
+                battery_net_change_pct=round(rec["battery_end"] - rec["battery_start"], 1),
+                longest_stall=rec["longest_stall"],
+                failure_reason=r.failure_reason,
+                failure_step=r.failure_step,
+                failure_position=list(r.failure_position) if r.failure_position else None,
+                trajectory=rec["trajectory"],
             ))
         packages = snapshot["packages"]
         return dict(
@@ -124,6 +218,7 @@ class EpisodeRecorder:
             packages_total=len(packages), packages_delivered=sum(p["state"] == "delivered" for p in packages),
             packages_overdue=sum(bool(p["overdue"]) for p in packages),
             packages=packages, robots=robots, events=dict(self.events), timeline=self.timeline[-40:],
+            recording_schema="episode-report-v2", persistence_pending=True,
         )
 
 
@@ -145,8 +240,8 @@ def _status_word(s):
             "depleted": "ran out of battery", "timeout": "ran out of time", "active": "was still working"}.get(s, s)
 
 
-def build_report(sim, results_dir):
-    ep = sim.last_episode
+def build_report(sim, results_dir, episode_override=None):
+    ep = episode_override if episode_override is not None else sim.last_episode
     history = list(sim.episode_history)
     sess = sim.session_view()
     curves = _load(results_dir, "training_curves")
@@ -178,22 +273,14 @@ def build_report(sim, results_dir):
         obs("observation", txt, "good" if missing == 0 else ("warning" if del_rate >= 0.5 else "critical"), "tasks")
     for r in robots:
         if r["status"] != "finished":
-            cause = {"crashed": "a collision ended its run", "depleted": "its battery reached zero",
+            cause = r.get("failure_reason") or {"crashed": "a collision ended its run", "depleted": "its battery reached zero",
                      "timeout": "the step limit was reached"}.get(r["status"], r["status"])
-            obs("conclusion", f"Robot {r['id'][-1]} delivered {r['deliveries']}/{r['packages']} packages; {cause}.",
+            obs("conclusion", f"Robot {r['id'][-1]} delivered {r['deliveries']}/{r['packages']} packages; failure: {cause}.",
                 "critical" if r["status"] in ("crashed", "depleted") else "warning", "failures")
     if ep["packages_overdue"]:
         obs("observation", f"{ep['packages_overdue']} package{'s were' if ep['packages_overdue'] > 1 else ' was'} delivered or still pending after its deadline.", "warning", "tasks")
 
-    # ---------------------------------------------------------------- navigation
-    effs = [r["path_efficiency"] for r in robots if r["path_efficiency"] is not None]
-    if effs:
-        avg_eff = sum(effs) / len(effs)
-        obs("observation", f"Completed route legs used {100 * avg_eff:.0f}% path efficiency on average "
-                           f"(shortest BFS distance at leg start ÷ steps actually taken; time spent charging on the way counts as extra steps).", "good" if avg_eff >= 0.8 else "warning", "navigation")
-        if avg_eff < 0.7:
-            rec("Add a distance-to-target term to reward shaping or train longer on this difficulty.",
-                f"Average path efficiency was {100 * avg_eff:.0f}%, so robots took noticeably longer than the shortest route.", "navigation")
+    # ---------------------------------------------------------------- policy activity (measured from actual simulation actions)
     stalls = [r for r in robots if r["longest_stall"] >= 8]
     for r in stalls:
         top = max(r["actions"].items(), key=lambda kv: kv[1])[0] if r["actions"] else "—"
@@ -202,14 +289,6 @@ def build_report(sim, results_dir):
     if stalls:
         rec("Check the WAIT behaviour in states near moving forklifts; consider a small per-step penalty for waiting.",
             f"Longest stationary streak: {max(r['longest_stall'] for r in stalls)} steps.", "navigation")
-    reroutes = sum(r["reroutes"] for r in robots)
-    detours = sum(r["detours"] for r in robots)
-    if reroutes:
-        obs("observation", f"A change in the warehouse (blocked aisle) lengthened a robot's shortest route {reroutes} time{'s' if reroutes > 1 else ''}.", "info", "obstacles")
-    if detours:
-        obs("observation", f"The policy stepped off the shortest route {detours} time{'s' if detours > 1 else ''} "
-                           f"(sometimes deliberate, e.g. to avoid a forklift; the environment does not record why).", "info", "navigation")
-
     # ---------------------------------------------------------------- obstacles / recovery
     ev = ep["events"]
     coll = ev.get("collision", 0)
@@ -226,7 +305,9 @@ def build_report(sim, results_dir):
         if r["status"] == "depleted":
             rec(f"Encourage earlier charging for Robot {r['id'][-1]}'s situation (battery bucket thresholds or charge reward).",
                 f"Battery went from {r['battery_start']}% to 0% with {r['charge_steps']} charging step(s).", "resources")
-    used = sum(r["battery_used"] for r in robots)
+    used = sum(r["energy_consumed"] for r in robots)  # gross energy consumed
+    charged = sum(r["energy_charged"] for r in robots)
+    net_change = sum(r["battery_net_change_pct"] for r in robots)  # percentage points
     dels = sum(r["deliveries"] for r in robots)
     step_share = _pct(ep["steps"], ep["max_steps"])
 
@@ -272,7 +353,7 @@ def build_report(sim, results_dir):
     return {
         "available": True,
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "source": "live_session · last finished episode",
+        "source": ("persisted_report" if episode_override is not None else "live_session · last finished episode"),
         "episode": ep,
         "summary": {"text": exec_text, "speech": speech, "success": ep["success"]},
         "overview": {"agent": ep["agent_label"], "difficulty": ep["difficulty"], "seed": ep["seed"], "robots": n_rob,
@@ -280,9 +361,9 @@ def build_report(sim, results_dir):
                      "max_steps": ep["max_steps"], "wall_seconds": ep["wall_seconds"]},
         "kpis": {"delivery_rate": del_rate, "team_reward": ep["team_reward"], "steps": ep["steps"], "max_steps": ep["max_steps"],
                  "step_share": step_share, "robots_finished": len(finished), "robots": n_rob,
-                 "path_efficiency": (sum(effs) / len(effs)) if effs else None, "collisions": coll,
-                 "battery_used": used, "battery_per_delivery": (used / dels) if dels else None,
-                 "reroutes": reroutes, "detours": detours, "overdue": ep["packages_overdue"]},
+                 "collisions": coll, "energy_consumed": used, "energy_charged": charged,
+                 "battery_net_change_pct": net_change,
+                 "energy_per_delivery": (used / dels) if dels else None, "overdue": ep["packages_overdue"]},
         "history": [{"episode": h["episode"], "team_reward": h["team_reward"], "success": h["success"],
                      "delivered": h["packages_delivered"], "total": h["packages_total"], "steps": h["steps"],
                      "difficulty": h["difficulty"], "agent": h["agent"]} for h in history],

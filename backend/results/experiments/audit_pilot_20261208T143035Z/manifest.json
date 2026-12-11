@@ -1,0 +1,330 @@
+{
+  "run_id": "audit_pilot_20261208T143035Z",
+  "created_at_utc": "2026-12-08T14:31:19.538541+00:00",
+  "learned_algorithm": "q_learning",
+  "architecture": "independent per-robot sparse tabular Q tables with shared team reward",
+  "training_episodes": 500,
+  "training_seed": 3417,
+  "training_seconds": 23.915,
+  "training_difficulty": "easy",
+  "curriculum": false,
+  "evaluation_seeds": [
+    930000,
+    930001,
+    930002,
+    930003,
+    930004,
+    930005,
+    930006,
+    930007,
+    930008,
+    930009,
+    930010,
+    930011,
+    930012,
+    930013,
+    930014,
+    930015,
+    930016,
+    930017,
+    930018,
+    930019,
+    930020,
+    930021,
+    930022,
+    930023,
+    930024,
+    930025,
+    930026,
+    930027,
+    930028,
+    930029,
+    930030,
+    930031,
+    930032,
+    930033,
+    930034,
+    930035,
+    930036,
+    930037,
+    930038,
+    930039,
+    930040,
+    930041,
+    930042,
+    930043,
+    930044,
+    930045,
+    930046,
+    930047,
+    930048,
+    930049,
+    930050,
+    930051,
+    930052,
+    930053,
+    930054,
+    930055,
+    930056,
+    930057,
+    930058,
+    930059,
+    930060,
+    930061,
+    930062,
+    930063,
+    930064,
+    930065,
+    930066,
+    930067,
+    930068,
+    930069,
+    930070,
+    930071,
+    930072,
+    930073,
+    930074,
+    930075,
+    930076,
+    930077,
+    930078,
+    930079,
+    930080,
+    930081,
+    930082,
+    930083,
+    930084,
+    930085,
+    930086,
+    930087,
+    930088,
+    930089,
+    930090,
+    930091,
+    930092,
+    930093,
+    930094,
+    930095,
+    930096,
+    930097,
+    930098,
+    930099
+  ],
+  "training_seed_unique_count": 500,
+  "training_evaluation_overlap": 0,
+  "encoder": "se-1.3",
+  "layout_id": "default_16x16_v1",
+  "q_rows_by_robot": {
+    "robot_1": 39402,
+    "robot_2": 46740
+  },
+  "learned_results": {
+    "easy": {
+      "episodes": 100,
+      "team_success_count": 0,
+      "team_success_rate": 0.0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_1_success_count": 0,
+      "robot_1_success_rate": 0.0,
+      "robot_1_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_2_success_count": 0,
+      "robot_2_success_rate": 0.0,
+      "robot_2_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "avg_deliveries": 0.28,
+      "avg_steps": 215.07,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_timeout": 73,
+          "failure_battery_depleted": 27
+        },
+        "robot_2": {
+          "failure_timeout": 80,
+          "failure_battery_depleted": 20
+        }
+      }
+    },
+    "medium": {
+      "episodes": 100,
+      "team_success_count": 0,
+      "team_success_rate": 0.0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_1_success_count": 0,
+      "robot_1_success_rate": 0.0,
+      "robot_1_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_2_success_count": 0,
+      "robot_2_success_rate": 0.0,
+      "robot_2_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "avg_deliveries": 0.19,
+      "avg_steps": 278.39,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_battery_depleted": 54,
+          "failure_timeout": 46
+        },
+        "robot_2": {
+          "failure_battery_depleted": 48,
+          "failure_timeout": 52
+        }
+      }
+    },
+    "hard": {
+      "episodes": 100,
+      "team_success_count": 0,
+      "team_success_rate": 0.0,
+      "team_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_1_success_count": 0,
+      "robot_1_success_rate": 0.0,
+      "robot_1_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "robot_2_success_count": 0,
+      "robot_2_success_rate": 0.0,
+      "robot_2_wilson_95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ],
+      "avg_deliveries": 0.2,
+      "avg_steps": 258.45,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "failure_battery_depleted": 84,
+          "failure_timeout": 16
+        },
+        "robot_2": {
+          "failure_battery_depleted": 82,
+          "failure_timeout": 18
+        }
+      }
+    }
+  },
+  "reference_planner_results": {
+    "easy": {
+      "episodes": 100,
+      "team_success_count": 81,
+      "team_success_rate": 0.81,
+      "team_wilson_95": [
+        0.7222115462093562,
+        0.8748524849023126
+      ],
+      "robot_1_success_count": 98,
+      "robot_1_success_rate": 0.98,
+      "robot_1_wilson_95": [
+        0.929988209271456,
+        0.9944980324498376
+      ],
+      "robot_2_success_count": 83,
+      "robot_2_success_rate": 0.83,
+      "robot_2_wilson_95": [
+        0.7445199523239887,
+        0.8910643388594006
+      ],
+      "avg_deliveries": 3.78,
+      "avg_steps": 151.43,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "success": 98,
+          "battery_depleted_away_from_online_charger": 2
+        },
+        "robot_2": {
+          "success": 83,
+          "episode_step_limit_reached": 10,
+          "battery_depleted_away_from_online_charger": 7
+        }
+      }
+    },
+    "medium": {
+      "episodes": 100,
+      "team_success_count": 51,
+      "team_success_rate": 0.51,
+      "team_wilson_95": [
+        0.4134801193402717,
+        0.6057800106955886
+      ],
+      "robot_1_success_count": 74,
+      "robot_1_success_rate": 0.74,
+      "robot_1_wilson_95": [
+        0.6462901055081282,
+        0.8159530153525186
+      ],
+      "robot_2_success_count": 62,
+      "robot_2_success_rate": 0.62,
+      "robot_2_wilson_95": [
+        0.5220975529551107,
+        0.7090240074752127
+      ],
+      "avg_deliveries": 4.99,
+      "avg_steps": 228.45,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "success": 74,
+          "battery_depleted_away_from_online_charger": 23,
+          "episode_step_limit_reached": 3
+        },
+        "robot_2": {
+          "success": 62,
+          "battery_depleted_away_from_online_charger": 25,
+          "episode_step_limit_reached": 13
+        }
+      }
+    },
+    "hard": {
+      "episodes": 100,
+      "team_success_count": 13,
+      "team_success_rate": 0.13,
+      "team_wilson_95": [
+        0.07757167427240512,
+        0.20980351440076428
+      ],
+      "robot_1_success_count": 32,
+      "robot_1_success_rate": 0.32,
+      "robot_1_wilson_95": [
+        0.23669147324999093,
+        0.41662618610452384
+      ],
+      "robot_2_success_count": 29,
+      "robot_2_success_rate": 0.29,
+      "robot_2_wilson_95": [
+        0.2101483574912227,
+        0.3853889117557111
+      ],
+      "avg_deliveries": 4.4,
+      "avg_steps": 274.44,
+      "outcomes_by_robot": {
+        "robot_1": {
+          "success": 32,
+          "battery_depleted_away_from_online_charger": 62,
+          "episode_step_limit_reached": 6
+        },
+        "robot_2": {
+          "battery_depleted_away_from_online_charger": 64,
+          "episode_step_limit_reached": 7,
+          "success": 29
+        }
+      }
+    }
+  },
+  "reference_controller": "static shortest-path navigation with energy routing, environment action mask, and deterministic local collision arbitration; not RL",
+  "training_seed_derivation": "SeedSequence([training_seed, episode]) from experiments.train_agent"
+}

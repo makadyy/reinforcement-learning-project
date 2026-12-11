@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.environment.env import BATTERY, REWARD, DIFFICULTY, ACTIONS, STATE_FEATURE_ORDER, STATE_RADICES, THEORETICAL_STATE_SPACE
 from app.environment.layout import layout_view
@@ -26,7 +26,7 @@ class SimConfig(BaseModel):
     agent: Optional[Literal["q_learning", "sarsa", "expected_sarsa", "ensemble", "ensemble_vote"]] = None
     difficulty: Optional[Literal["easy", "medium", "hard"]] = None
     num_robots: Optional[Literal[1, 2]] = None
-    speed: Optional[float] = None
+    speed: Optional[float] = Field(default=None, ge=0.25, le=20.0)
     online_learning: Optional[bool] = None
     adaptive_difficulty: Optional[bool] = None
 
@@ -43,11 +43,13 @@ def health():
 @app.get(f"{API}/config")
 def config():
     return {"layout": layout_view(), "battery": BATTERY, "reward": REWARD, "difficulty": DIFFICULTY, "actions": ACTIONS,
-            "encoder": {"name": "omnistock_tabular", "version": "se-1.1", "feature_order": STATE_FEATURE_ORDER,
+            "encoder": {"name": "omnistock_tabular", "version": "se-1.3", "feature_order": STATE_FEATURE_ORDER,
                         "radices": STATE_RADICES, "theoretical_size": THEORETICAL_STATE_SPACE},
-            "extensions": {"multi_agent": {"status": "partial", "note": "2 robots, shared policy, independent learners"},
-                           "online_learning": {"status": "implemented"}, "adaptive_environment": {"status": "implemented"},
-                           "hierarchical_rl": {"status": "not_implemented"}, "voice_gmm_hmm": {"status": "not_implemented", "note": "Recognition (MFCC + GMM-HMM) not built"},
+            "extensions": {"multi_agent": {"status": "partial", "note": "Independent per-robot Q-tables, active target reservation, teammate/energy state and shared team reward are integrated; promotion still requires the held-out multi-seed evaluation gate."},
+                           "online_learning": {"status": "partial", "note": "Online updates are supported for paired single-policy Q-Learning, SARSA and Expected SARSA checkpoints; ensemble online updates remain unsupported."},
+                           "adaptive_environment": {"status": "partial", "note": "Live episode-boundary difficulty adjustment exists; controlled paired experiment and hysteresis validation are not complete."},
+                           "hierarchical_rl": {"status": "not_implemented", "note": "Learned Options/SMDP manager-worker policies are not integrated in this repair."},
+                           "voice_gmm_hmm": {"status": "not_implemented", "note": "MFCC + GMM-HMM recognition is not trained or integrated; browser SpeechRecognition remains the active input."},
                            "offline_tts": {"status": "implemented", "note": "pyttsx3 server-side WAV"}}}
 
 
@@ -72,7 +74,23 @@ def simulation_state():
 
 @app.post(f"{API}/simulation/configure")
 async def configure(cfg: SimConfig):
-    c = sim.configure(**cfg.model_dump())
+    try:
+        c = await sim.configure(**cfg.model_dump())
+    except ValueError as e:
+        code = str(e)
+        message = ("Pause the simulation before changing the policy, difficulty, online-learning mode or fleet size."
+                   if code == "PAUSE_BEFORE_POLICY_CHANGE" else
+                   "Online learning requires one single-policy agent. Select Q-Learning, SARSA or Expected SARSA first."
+                   if code == "ONLINE_REQUIRES_SINGLE_POLICY" else
+                   "Choose one of the available trained algorithms or ensemble policies."
+                   if code == "INVALID_AGENT" else
+                   "Difficulty must be easy, medium or hard."
+                   if code == "INVALID_DIFFICULTY" else
+                   "The warehouse supports one or two robots only."
+                   if code == "INVALID_ROBOT_COUNT" else
+                   "Simulation speed must be a finite number from 0.25 to 20."
+                   if code == "INVALID_SPEED" else code)
+        raise HTTPException(409, {"code": code, "message": message})
     await sim.broadcast({"type": "state", **sim.state_view()})
     return c
 
@@ -83,7 +101,11 @@ async def _guard(coro):
     except LookupError:
         raise HTTPException(409, {"code": "AGENT_NOT_TRAINED", "message": "This agent has no checkpoint yet. Train it first."})
     except ValueError as e:
-        raise HTTPException(409, {"code": str(e), "message": "Online learning needs a single trained policy (not the Ensemble)."})
+        code = str(e)
+        message = ("Online learning requires one trained single-policy agent, not an Ensemble." if code == "ONLINE_REQUIRES_SINGLE_POLICY" else
+                   "Pause the simulation before changing the policy, difficulty, online-learning mode or fleet size." if code == "PAUSE_BEFORE_POLICY_CHANGE" else
+                   "The selected checkpoint is incompatible or corrupted. Train a new paired policy for the 16x16 se-1.3 environment.")
+        raise HTTPException(409, {"code": code, "message": message})
     return sim.state_view()
 
 
@@ -121,10 +143,23 @@ async def assistant_command(cmd: Command):
 
 
 @app.get(f"{API}/report")
-def report():
-    """Performance report of the last finished live episode + session, training and evaluation context."""
+def report(report_id: Optional[str] = None):
+    """Return the latest completed report or one historical, persisted episode."""
     from app.services.reporting import build_report
+    if report_id:
+        episode = sim.report_store.get(report_id)
+        if episode is None:
+            raise HTTPException(404, {"code": "REPORT_NOT_FOUND", "message": "The requested saved report does not exist."})
+        return build_report(sim, RESULTS, episode_override=episode)
     return build_report(sim, RESULTS)
+
+
+@app.get(f"{API}/reports")
+def reports(limit: int = 30):
+    """Persisted episode history, newest first. Limit is bounded to protect the API."""
+    limit = max(1, min(int(limit), 100))
+    rows = sim.report_store.list_recent(limit)
+    return {"reports": rows, "count": len(rows)}
 
 
 @app.get(f"{API}/assistant/commands")

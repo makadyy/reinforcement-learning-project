@@ -211,7 +211,7 @@ Use Three.js frame updates/refs or a proper animation system. Do not remount the
 
 Map backend grid coordinates using the exact coordinate convention in `DATA_MODELS.md`. On each confirmed snapshot, interpolate smoothly from the previous confirmed pose to the new pose. Handle multiple snapshots, stale sequences, state-version changes, pause, reset and WebSocket reconnection. Stop interpolation at the confirmed destination.
 
-Show actual backend-provided routes if available; otherwise show only confirmed movement history. Never draw a speculative route and label it as the RL policy's route.
+Show only confirmed movement history. Do not render auxiliary planned routes or compare the reinforcement-learning policy with a navigation planner.
 
 ## Camera and interaction
 

@@ -84,7 +84,7 @@ export function GridMap({ layout, snapshot, trails = {}, variant = 'full', tickM
   layout: Layout; snapshot: Snapshot | null; trails?: Record<string, number[][]>; variant?: 'full' | 'mini'; tickMs?: number; selected?: string
 }) {
   const full = variant === 'full'
-  const c = 50, size = 600
+  const size = 640, c = size / 16
   const chargers = snapshot?.chargers ?? layout.chargers.map(ch => ({ ...ch, online: true }))
   const waiting: Record<string, number> = {}
   snapshot?.packages.forEach(p => { if (p.state === 'waiting' || p.state === 'queued' || p.state === 'pending') waiting[p.pickup] = (waiting[p.pickup] ?? 0) + 1 })
@@ -102,7 +102,7 @@ export function GridMap({ layout, snapshot, trails = {}, variant = 'full', tickM
         <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#3a0d1c" /><line x1="0" y1="0" x2="0" y2="8" stroke="#ff4d70" strokeWidth="3" /></pattern>
       </defs>
       <rect x={-4} y={-4} width={size + 8} height={size + 8} rx={10} fill="#060d22" stroke="#2a4a90" strokeWidth={1.5} />
-      {Array.from({ length: 13 }).map((_, i) => (
+      {Array.from({ length: 17 }).map((_, i) => (
         <g key={i} stroke="#1a2c58" strokeWidth={1}><line x1={i * c} y1={0} x2={i * c} y2={size} /><line x1={0} y1={i * c} x2={size} y2={i * c} /></g>
       ))}
       {layout.shelves.map(([x, y], i) => (
@@ -116,13 +116,12 @@ export function GridMap({ layout, snapshot, trails = {}, variant = 'full', tickM
         </g>
       ))}
       {snapshot?.blocked.map(([x, y]) => <rect key={`b${x}-${y}`} x={x * c + 2} y={y * c + 2} width={c - 4} height={c - 4} rx={3} fill="url(#hatch)" opacity={0.85} />)}
-      {/* confirmed movement history + environment BFS guide (dashed) */}
+      {/* confirmed movement history from backend snapshots */}
       {snapshot?.robots.map(r => {
         const col = (ROBOT_COLORS[r.id] ?? ROBOT_COLORS.robot_1).main
         const t = trails[r.id] ?? []
         return (
           <g key={`t${r.id}`}>
-            {full && r.status === 'active' && r.path.length > 1 && <polyline points={r.path.map(([x, y]) => `${x * c + c / 2},${y * c + c / 2}`).join(' ')} fill="none" stroke={col} strokeOpacity={0.35} strokeWidth={2} strokeDasharray="5 5" />}
             {t.length > 1 && <polyline points={t.map(([x, y]) => `${x * c + c / 2},${y * c + c / 2}`).join(' ')} fill="none" stroke={col} strokeWidth={full ? 4 : 5} strokeLinejoin="round" strokeLinecap="round" opacity={0.85} filter="url(#glow)" />}
             {r.target && r.status === 'active' && <circle cx={r.target.x * c + c / 2} cy={r.target.y * c + c / 2} r={c * 0.47} fill="none" stroke={col} strokeWidth={2} strokeDasharray="4 3" />}
           </g>
@@ -183,13 +182,27 @@ export function EventList({ events, limit = 30, compact = false }: { events: Sim
 
 /* ================================================================ bonus / extension tiles (04_omni_voice_assistant) */
 export function BonusTiles() {
-  const { extensions, config, configure } = useSim()
+  const { extensions, config, configure, agents } = useSim()
+  const singles = ['q_learning', 'sarsa', 'expected_sarsa']
+  const hasSinglePolicy = agents.some(agent => singles.includes(agent.id) && agent.trained)
+  const enableOnline = () => {
+    if (config?.online_learning) {
+      configure({ online_learning: false })
+      return
+    }
+    if (config?.agent && singles.includes(config.agent)) {
+      configure({ online_learning: true })
+      return
+    }
+    const firstTrained = agents.find(agent => singles.includes(agent.id) && agent.trained)
+    if (firstTrained) configure({ agent: firstTrained.id, online_learning: true })
+  }
   const tiles: { k: string; t: string; icon: ReactNode; c: string; state: string; stateColor: string; onClick?: () => void; title: string }[] = [
     { k: 'multi_agent', t: 'Multi-Agent', icon: <Network size={30} />, c: '#28e8a1', state: 'PARTIAL', stateColor: '#ffb648', title: extensions.multi_agent?.note ?? '2 robots, shared policy' },
-    { k: 'online_learning', t: 'Online RL', icon: <Box size={30} />, c: '#18e7ff', state: config?.online_learning ? 'ON' : 'OFF', stateColor: config?.online_learning ? '#18e7ff' : '#7b8bb5',
-      onClick: () => configure({ online_learning: !config?.online_learning }), title: 'Click to toggle: fork the Q-table and keep learning live' },
-    { k: 'adaptive_environment', t: 'Adaptive Env', icon: <Layers size={30} />, c: '#ffb648', state: config?.adaptive_difficulty ? 'ON' : 'OFF', stateColor: config?.adaptive_difficulty ? '#28e8a1' : '#7b8bb5',
-      onClick: () => configure({ adaptive_difficulty: !config?.adaptive_difficulty }), title: 'Click to toggle: difficulty follows the last 5 episodes' },
+    { k: 'online_learning', t: 'Online RL', icon: <Box size={30} />, c: '#18e7ff', state: config?.online_learning ? 'PARTIAL · ON' : hasSinglePolicy ? 'PARTIAL · OFF' : 'TRAIN FIRST', stateColor: config?.online_learning ? '#18e7ff' : hasSinglePolicy ? '#7b8bb5' : '#ffb648',
+      onClick: config?.online_learning || hasSinglePolicy ? enableOnline : undefined, title: 'Online updates require a valid paired Q-Learning, SARSA or Expected SARSA checkpoint. Train and pass the 200-seed promotion gate first; pause before changing modes.' },
+    { k: 'adaptive_environment', t: 'Adaptive Env', icon: <Layers size={30} />, c: '#ffb648', state: config?.adaptive_difficulty ? 'PARTIAL · ON' : 'PARTIAL · OFF', stateColor: config?.adaptive_difficulty ? '#28e8a1' : '#7b8bb5',
+      onClick: () => configure({ adaptive_difficulty: !config?.adaptive_difficulty }), title: 'Live episode-boundary adaptation is available; controlled paired experiments and validated hysteresis evidence are not complete.' },
     { k: 'hierarchical_rl', t: 'Hierarchical RL', icon: <Workflow size={30} />, c: '#c45cff', state: 'NOT BUILT', stateColor: '#7b8bb5', title: 'Not implemented in this build' },
   ]
   return (

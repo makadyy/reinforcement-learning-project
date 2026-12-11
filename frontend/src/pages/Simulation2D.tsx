@@ -22,7 +22,7 @@ export default function Simulation2D() {
     <Stagger className="frame h-full min-h-[760px] min-w-[1100px] p-4 flex flex-col gap-3">
       <Item className="flex items-center gap-3">
         <h1 className="font-display font-bold text-[24px]">2D Simulation</h1>
-        <span className="text-[12px] text-slate-400">12 × 12 grid · same backend snapshots as 3D · no WebGL required</span>
+        <span className="text-[12px] text-slate-400">16 × 16 warehouse · same backend snapshots as 3D · no WebGL required</span>
         <span className="ml-auto chip capitalize">{snapshot?.difficulty ?? config?.difficulty ?? '—'} · seed {snapshot?.seed ?? '—'}</span>
       </Item>
       <div className="flex-1 min-h-0 grid gap-4" style={{ gridTemplateColumns: '210px minmax(0,1fr) 250px' }}>
@@ -64,7 +64,7 @@ export default function Simulation2D() {
             {[['#18e7ff', 'P pickup'], ['#ffd23f', 'D delivery'], ['#28e8a1', 'C charger'], ['#f2a900', 'forklift'], ['#ff4d70', 'blocked'], ['#e8752a', 'rack']].map(([c, l]) => (
               <span key={l} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: c }} />{l}</span>
             ))}
-            <span className="col-span-2 flex items-center gap-1.5"><span className="w-4 h-[3px] bg-cyan rounded" /> confirmed path · <span className="w-4 border-t-2 border-dashed border-cyan/60" /> BFS guide</span>
+            <span className="col-span-2 flex items-center gap-1.5"><span className="w-4 h-[3px] bg-cyan rounded" /> confirmed robot movement trail</span>
           </div>
         </Item>
       </div>

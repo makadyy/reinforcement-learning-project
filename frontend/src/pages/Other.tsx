@@ -13,11 +13,12 @@ export function AlgorithmsPage() {
   return (
     <Stagger className="grid grid-cols-2 gap-4 max-w-6xl">
       {ALGOS.map(([t, d]) => <Item key={t}><Panel title={t} className="h-full"><p className="text-[14px] text-slate-300 leading-relaxed">{d}</p></Panel></Item>)}
-      <Item><Panel title="Shared setup" className="h-full">
+      <Item><Panel title="Cooperative setup" className="h-full">
         <ul className="text-[13.5px] text-slate-300 list-disc pl-5 space-y-1.5">
-          <li>Encoder se-1.1: position, carrying, target direction, battery band, 7 local hazard cells → 7,558,272 states (sparse Q dict).</li>
-          <li>8 actions with invalid-action masking.</li>
-          <li>Potential-based shaping in training only; evaluation uses raw rewards.</li>
+          <li>Encoder se-1.3 includes task and charging targets, 10 battery bands, recent movement/progress, teammate position/state and target conflicts.</li>
+          <li>Independent sparse Q-table per robot, with local reward plus a shared team reward signal.</li>
+          <li>8 actions with action masking; charge-station safety gate and active task-target reservation.</li>
+          <li>Candidate checkpoints are promoted only after fixed held-out multi-seed evaluation shows at least 5% team success and 10% success from each robot over 200 held-out seeds.</li>
         </ul>
       </Panel></Item>
     </Stagger>
@@ -26,6 +27,16 @@ export function AlgorithmsPage() {
 
 export function SettingsPage() {
   const { config, configure, agents } = useSim()
+  const singlePolicies = ['q_learning', 'sarsa', 'expected_sarsa']
+  const hasSinglePolicy = agents.some(a => singlePolicies.includes(a.id) && a.trained)
+  const enableOnline = (enabled: boolean) => {
+    if (!enabled || (config?.agent && singlePolicies.includes(config.agent))) {
+      configure({ online_learning: enabled })
+      return
+    }
+    const fallback = agents.find(a => singlePolicies.includes(a.id) && a.trained)
+    if (fallback) configure({ agent: fallback.id, online_learning: true })
+  }
   return (
     <Stagger className="grid grid-cols-2 gap-4 max-w-5xl">
       <Item><Panel title="Simulation">
@@ -45,10 +56,11 @@ export function SettingsPage() {
       <Item><Panel title="Extensions">
         {[['Online learning', 'online_learning'], ['Adaptive difficulty', 'adaptive_difficulty']].map(([l, k]) => (
           <label key={k} className="flex items-center gap-3 py-2 text-[14px]">
-            <input type="checkbox" checked={!!(config as any)?.[k]} onChange={e => configure({ [k]: e.target.checked } as any)} className="w-4 h-4 accent-cyan-400" />{l}
+            <input type="checkbox" checked={!!(config as any)?.[k]} disabled={k === 'online_learning' && !config?.online_learning && !hasSinglePolicy}
+              onChange={e => k === 'online_learning' ? enableOnline(e.target.checked) : configure({ [k]: e.target.checked } as any)} className="w-4 h-4 accent-cyan-400" />{l}
           </label>
         ))}
-        <p className="text-[12px] text-slate-500 mt-2">Difficulty is set from the sidebar. Changes apply from the next episode; speed applies immediately.</p>
+        <p className="text-[12px] text-slate-500 mt-2">Online learning requires a valid trained paired Q-Learning, SARSA or Expected SARSA checkpoint. It is disabled until one passes the multi-seed promotion gate; while Ensemble is selected, enabling it auto-selects the first eligible single policy. Pause before changing policy or online mode. Difficulty changes apply from the next episode.</p>
       </Panel></Item>
     </Stagger>
   )

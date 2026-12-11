@@ -1,0 +1,55 @@
+{
+  "easy": {
+    "team": {
+      "success": 34,
+      "failure": 16
+    },
+    "per_robot": {
+      "robot_1": {
+        "success": 40,
+        "battery_depleted_away_from_online_charger": 8,
+        "episode_step_limit_reached": 2
+      },
+      "robot_2": {
+        "success": 37,
+        "episode_step_limit_reached": 5,
+        "battery_depleted_away_from_online_charger": 8
+      }
+    }
+  },
+  "medium": {
+    "team": {
+      "failure": 34,
+      "success": 16
+    },
+    "per_robot": {
+      "robot_1": {
+        "episode_step_limit_reached": 6,
+        "success": 21,
+        "battery_depleted_away_from_online_charger": 23
+      },
+      "robot_2": {
+        "success": 24,
+        "battery_depleted_away_from_online_charger": 21,
+        "episode_step_limit_reached": 5
+      }
+    }
+  },
+  "hard": {
+    "team": {
+      "failure": 50
+    },
+    "per_robot": {
+      "robot_1": {
+        "episode_step_limit_reached": 24,
+        "success": 2,
+        "battery_depleted_away_from_online_charger": 24
+      },
+      "robot_2": {
+        "battery_depleted_away_from_online_charger": 30,
+        "episode_step_limit_reached": 16,
+        "success": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "episode": 250,
+    "difficulty": "easy",
+    "success_rate": 0.0,
+    "robot_1_success_rate": 0.0,
+    "robot_2_success_rate": 0.0,
+    "avg_reward": -190.23379999999952,
+    "avg_deliveries": 0.024,
+    "epsilon": 0.20626770754424859,
+    "q_table_size": 45259,
+    "q_table_size_by_robot": {
+      "robot_1": 20461,
+      "robot_2": 24798
+    }
+  },
+  {
+    "episode": 500,
+    "difficulty": "easy",
+    "success_rate": 0.0,
+    "robot_1_success_rate": 0.0,
+    "robot_2_success_rate": 0.0,
+    "avg_reward": -153.34899999999988,
+    "avg_deliveries": 0.12,
+    "epsilon": 0.08,
+    "q_table_size": 86142,
+    "q_table_size_by_robot": {
+      "robot_1": 39402,
+      "robot_2": 46740
+    }
+  }
+]

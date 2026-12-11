@@ -1,0 +1,13 @@
+{
+  "algorithm": "expected_sarsa",
+  "alpha": 0.1,
+  "gamma": 0.99,
+  "epsilon_start": 1.0,
+  "epsilon_floor": 0.08,
+  "epsilon_decay_to_floor_by_fraction": 0.8,
+  "team_reward_weight": 0.2,
+  "seed_derivation": "SeedSequence([training_seed, episode_index])",
+  "shaping_during_training": true,
+  "shaping_during_evaluation": false,
+  "online_learning_during_evaluation": false
+}
