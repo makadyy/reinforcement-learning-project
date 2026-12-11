@@ -28,12 +28,19 @@ from app.environment.env import (WarehouseEnv, ACTIONS, ENCODER_VERSION, STATE_F
 from app.environment.layout import LAYOUT_ID
 from app.environment.task_allocation import TASK_ALLOCATION_ID
 from app.services.reporting import EpisodeRecorder, ReportStore
+from app.services.guided_registry import GUIDED_AGENT_ID, GuidedRegistry
+from app.environment import guided_encoder as ge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CKPT = os.path.join(ROOT, "data", "checkpoints")
 LEVELS = ["easy", "medium", "hard"]
+GUIDED_ENCODER_LABEL = ge.GUIDED_ENCODER_VERSION
 AGENT_LABELS = {"q_learning": "Q-Learning", "sarsa": "SARSA", "expected_sarsa": "Expected SARSA",
-                "ensemble": "Ensemble (Q-Averaging)", "ensemble_vote": "Ensemble (Majority Vote)"}
+                "ensemble": "Ensemble (Q-Averaging)", "ensemble_vote": "Ensemble (Majority Vote)",
+                GUIDED_AGENT_ID: "Guided Expected SARSA (se-2.1)"}
+# Policies that may fork an online-learning child. Ensembles never mix encoders:
+# they combine only the three legacy se-1.3 algorithms.
+ONLINE_ELIGIBLE = tuple(ALGORITHMS) + (GUIDED_AGENT_ID,)
 
 
 def adaptive_difficulty_transition(current: str, recent_successes, window: int = 5):
@@ -54,14 +61,31 @@ def adaptive_difficulty_transition(current: str, recent_successes, window: int =
 
 
 class PolicyRegistry:
-    """Load only complete, integrity-checked se-1.3/task-allocation checkpoints.
+    """Load only complete, integrity-checked checkpoints.
+
+    Legacy agents (q_learning / sarsa / expected_sarsa and their ensembles) use the
+    environment's native se-1.3 encoder and live in backend/data/checkpoints.
+    ``expected_sarsa_guided`` is a separate se-2.1-guided policy pair named by
+    experiments/omnistock_rl/active_checkpoint.json (see guided_registry.py).
 
     New training writes independent `${algorithm}_robot_1/2` tables. Shared legacy
     tables are rejected so cooperative two-robot simulation cannot silently reuse
     one policy for both robots.
     """
-    def __init__(self):
+    def __init__(self, guided=None):
         self._cache = {}
+        self.guided = guided or GuidedRegistry()
+
+    def guided_artifacts(self):
+        return self.guided.artifacts()
+
+    def unavailable_reason(self, name):
+        if name == GUIDED_AGENT_ID:
+            return self.guided.status()["reason"]
+        if self.trained(name):
+            return None
+        return ("No valid se-1.3 checkpoint pair (encoder/layout/integrity check failed or not trained yet)"
+                if not name.startswith("ensemble") else "Requires all three legacy se-1.3 checkpoint pairs")
 
     def path(self, name, robot_id=None):
         suffix = f"_{robot_id}" if robot_id else ""
@@ -121,17 +145,26 @@ class PolicyRegistry:
         }
 
     def trained(self, name):
+        if name == GUIDED_AGENT_ID:
+            return self.guided.status()["available"]
         if name.startswith("ensemble"):
             return all(self.trained(n) for n in ALGORITHMS)
         # Cooperative 2-robot mode must never silently reuse one shared Q-table.
         return self._paired_meta(name) is not None
 
     def meta(self, name):
+        if name == GUIDED_AGENT_ID:
+            return self.guided.status()["meta"]
         if name.startswith("ensemble"):
             return None
         return self._paired_meta(name)
 
     def get(self, name):
+        if name == GUIDED_AGENT_ID:
+            status = self.guided.status()
+            if not status["available"]:
+                raise LookupError(f"AGENT_NOT_TRAINED: {status['reason']}")
+            return self.guided.load()[0]
         if not self.trained(name):
             raise LookupError("AGENT_NOT_TRAINED")
         if name.startswith("ensemble"):
@@ -159,7 +192,11 @@ class PolicyRegistry:
 class SimulationService:
     def __init__(self):
         self.registry = PolicyRegistry()
-        self.config = {"agent": "ensemble", "difficulty": "easy", "num_robots": 2, "speed": 4.0,
+        # The validated guided pair is the default; if it fails validation the
+        # previous default stays and agents_view() reports the exact reason.
+        default_agent = GUIDED_AGENT_ID if self.registry.trained(GUIDED_AGENT_ID) else "ensemble"
+        self.advisor = None                # RouteAdvisor for guided observations
+        self.config = {"agent": default_agent, "difficulty": "easy", "num_robots": 2, "speed": 4.0,
                        "online_learning": False, "adaptive_difficulty": False}
         self.status = "idle"              # idle | running | paused
         self.clients = set()
@@ -188,9 +225,18 @@ class SimulationService:
         out = []
         for k, label in AGENT_LABELS.items():
             m = self.registry.meta(k) if not k.startswith("ensemble") else None
-            out.append({"id": k, "label": label, "trained": self.registry.trained(k),
-                        "q_table_size": m and m.get("q_table_size"), "episodes": m and m.get("episodes"),
-                        "reason": None if self.registry.trained(k) else "No checkpoint yet: run training first"})
+            trained = self.registry.trained(k)
+            row = {"id": k, "label": label, "trained": trained,
+                   "q_table_size": m and m.get("q_table_size"), "episodes": m and m.get("episodes"),
+                   "encoder": GUIDED_ENCODER_LABEL if k == GUIDED_AGENT_ID else ENCODER_VERSION,
+                   "online_learning_supported": k in ONLINE_ELIGIBLE,
+                   "reason": None if trained else self.registry.unavailable_reason(k)}
+            if k == GUIDED_AGENT_ID and m:
+                row["checkpoint"] = {key: m.get(key) for key in (
+                    "checkpoint_id", "policy_pair_id", "algorithm", "encoder", "layout_id", "task_allocation",
+                    "training_seed", "training_episodes", "alpha", "gamma", "q_table_size_by_robot",
+                    "sha256_by_robot", "legacy_unpaired_metadata")}
+            out.append(row)
         return out
 
     def session_view(self):
@@ -244,7 +290,7 @@ class SimulationService:
             if not np.isfinite(speed) or not 0.25 <= speed <= 20.0:
                 raise ValueError("INVALID_SPEED")
             candidate["speed"] = speed
-            if candidate["online_learning"] and candidate["agent"] not in ALGORITHMS:
+            if candidate["online_learning"] and candidate["agent"] not in ONLINE_ELIGIBLE:
                 raise ValueError("ONLINE_REQUIRES_SINGLE_POLICY")
             policy_fields = ("agent", "online_learning", "difficulty", "num_robots")
             changed_policy = any(k in updates and updates[k] != self.config[k] for k in policy_fields)
@@ -263,7 +309,7 @@ class SimulationService:
     def _policy(self):
         base = self.registry.get(self.config["agent"])
         if self.config["online_learning"]:
-            if self.config["agent"] not in ALGORITHMS:
+            if self.config["agent"] not in ONLINE_ELIGIBLE:
                 raise ValueError("ONLINE_REQUIRES_SINGLE_POLICY")
             if self.online_agent is None:
                 # Fork the selected algorithm, not a hard-coded Q-Learning agent.
@@ -297,7 +343,16 @@ class SimulationService:
         if self.env is None or len(self.env.robot_ids) != self.config["num_robots"]:
             self.env = WarehouseEnv(self.config["num_robots"], self.config["difficulty"], shaping=True,
                                     task_allocation="cost_balanced")
-        self._obs = self.env.reset(difficulty=self.config["difficulty"])
+            self.advisor = None
+        native_obs = self.env.reset(difficulty=self.config["difficulty"])
+        if self._guided():
+            # se-2.1-guided policies must see se-2.1 state IDs, never the env's se-1.3 IDs.
+            if self.advisor is None:
+                self.advisor = ge.RouteAdvisor()
+            self.advisor.reset()
+            self._obs = {rid: ge.observe(self.env, rid, self.advisor)[0] for rid in self.env.active_ids()}
+        else:
+            self._obs = native_obs
         startup_events = list(self.env.tick_events)
         self._pending_actions = {}
         self._needs_new_episode = False
@@ -309,6 +364,23 @@ class SimulationService:
                 self.log(event["type"], event["message"], event.get("robot_id"))
         self.log("episode_start", f"Episode {self.episode} started: {AGENT_LABELS[self.config['agent']]}, "
                                   f"{self.config['difficulty']}, {self.config['num_robots']} robot(s)")
+
+    def _guided(self):
+        return self.config["agent"] == GUIDED_AGENT_ID
+
+    def _next_observations(self, res):
+        """Next state IDs in the selected policy's own encoding (None when terminal)."""
+        if not self._guided():
+            # Legacy se-1.3 agents keep using the environment's native observation.
+            return {rid: r["obs"] for rid, r in res.items()}
+        nxt = {}
+        for rid, r in res.items():
+            terminal = task_terminal(r["terminated"], r["truncated"])
+            if terminal or self.env.robots[rid].status != "active":
+                nxt[rid] = None
+            else:
+                nxt[rid] = ge.observe(self.env, rid, self.advisor)[0]
+        return nxt
 
     async def start(self):
         async with self._state_lock:
@@ -348,6 +420,7 @@ class SimulationService:
             if old_task is not None and old_task is not asyncio.current_task() and not old_task.done():
                 old_task.cancel()
             self.env = None
+            self.advisor = None
             self._flush_online_child_safely()
             self.session = {"episodes": 0, "successes": 0, "rewards": [], "deliveries": 0, "robot_successes": 0, "robot_episodes": 0}
             self.recent.clear()
@@ -430,6 +503,7 @@ class SimulationService:
             acts[rid] = pending if pending is not None else policy.act(self._obs[rid], env.valid_actions(rid), epsilon)
 
         res = env.step(acts)
+        next_obs = self._next_observations(res)
         shared_team_signal = (sum(float(row["reward"]) for row in res.values()) / max(1, len(res)))
         next_actions = {}
         next_masks = {}
@@ -439,15 +513,16 @@ class SimulationService:
             mask2 = env.valid_actions(rid) if not terminal else None
             next_masks[rid] = mask2
             policy = agent.policy_for(rid) if hasattr(agent, "policy_for") else agent
-            if uses_sarsa and mask2 is not None:
-                next_actions[rid] = policy.act(r["obs"], mask2, epsilon)
+            if uses_sarsa and mask2 is not None and next_obs[rid] is not None:
+                next_actions[rid] = policy.act(next_obs[rid], mask2, epsilon)
         if online:
             for rid, r in res.items():
-                if terminal:
+                # Terminal is computed per robot (a stale loop variable used to leak here).
+                if task_terminal(r["terminated"], r["truncated"]) or next_obs[rid] is None:
                     bootstrap_values[rid] = 0.0
                 else:
                     policy = agent.policy_for(rid) if hasattr(agent, "policy_for") else agent
-                    bootstrap_values[rid] = policy.bootstrap(r["obs"], next_masks[rid], next_actions.get(rid))
+                    bootstrap_values[rid] = policy.bootstrap(next_obs[rid], next_masks[rid], next_actions.get(rid))
 
         # All next actions and target values are captured against the same
         # pre-update Q table before applying either robot's online update.
@@ -458,14 +533,15 @@ class SimulationService:
                 policy = agent.policy_for(rid) if hasattr(agent, "policy_for") else agent
                 online_reward = float(r["reward"]) + float(r["shaping"]) + 0.20 * shared_team_signal
                 policy.update(self._obs[rid], acts[rid], online_reward,
-                              r["obs"], task_terminal(r["terminated"], r["truncated"]),
+                              next_obs[rid], task_terminal(r["terminated"], r["truncated"]) or next_obs[rid] is None,
                               mask2, a2, bootstrap_values[rid])
                 self.online_updates += 1
                 if self.online_lineage is not None:
                     self.online_lineage["updates"] = self.online_updates
                     if self.online_updates % 250 == 0:
                         self._flush_online_child_safely()
-            self._obs[rid] = r["obs"]
+            if next_obs[rid] is not None:
+                self._obs[rid] = next_obs[rid]
         if uses_sarsa:
             self._pending_actions = {rid: action for rid, action in next_actions.items()
                                      if not res[rid]["truncated"]}

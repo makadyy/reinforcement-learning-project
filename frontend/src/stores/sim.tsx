@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { api, type AgentInfo, type Layout, type Session, type SimConfig, type SimEvent, type Snapshot } from '../api/client'
+import { api, type AgentInfo, type Layout, type Results, type Session, type SimConfig, type SimEvent, type Snapshot } from '../api/client'
 
 type SimState = {
   connected: boolean
@@ -11,7 +11,7 @@ type SimState = {
   events: SimEvent[]
   layout: Layout | null
   agents: AgentInfo[]
-  results: { training_curves: any; evaluation: any } | null
+  results: Results | null
   extensions: Record<string, { status: string; note?: string }>
   error: string | null
   selectedRobot: string

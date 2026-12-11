@@ -166,6 +166,9 @@ def test_policy_reconfiguration_is_serialized_and_applied_on_new_episode():
 
     service = SimulationService()
     service.registry = Registry()
+    # The validated guided pair is now the default agent; this test exercises the
+    # legacy ensemble -> single-policy reconfiguration path, so pin the legacy default.
+    service.config["agent"] = "ensemble"
     service.status = "running"
     with pytest.raises(ValueError, match="PAUSE_BEFORE_POLICY_CHANGE"):
         asyncio.run(service.configure(agent="sarsa"))
@@ -373,6 +376,7 @@ def test_online_update_samples_behavior_actions_with_algorithm_correct_timing():
     for algorithm in ("q_learning", "expected_sarsa", "sarsa"):
         service = SimulationService()
         policy = FakePolicy(algorithm)
+        service.config["agent"] = algorithm  # legacy se-1.3 observation path
         service.env = FakeEnv()
         service.agent = service.online_agent = policy
         service._obs = {"robot_1": 1, "robot_2": 2}

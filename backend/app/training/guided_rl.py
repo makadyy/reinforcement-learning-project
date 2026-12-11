@@ -19,6 +19,7 @@ import math
 import os
 import sys
 import time
+import uuid
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -153,9 +154,12 @@ def train(episodes, seed, out, guided=True, eps_end=0.02, log_every=100, eps_sta
             "epsilon_schedule": f"linear {eps_start} -> {eps_end} over first 60%, then constant",
             "parent_checkpoint": init, "alpha": alpha, "gamma": gamma, "reward": "environment reward + potential shaping (env.shaping=True)",
             "task_allocation_mode": "cost_balanced"}
+    # One pair id shared by both robot tables; the live registry requires it.
+    pair_id = uuid.uuid4().hex
     for rid, policy in policies.policies.items():
         policy.epsilon = 0.0
-        policy.save(os.path.join(out, f"expected_sarsa_{rid}.npz"), meta=dict(meta, robot_id=rid))
+        policy.save(os.path.join(out, f"expected_sarsa_{rid}.npz"),
+                    meta=dict(meta, robot_id=rid, policy_pair_id=pair_id, independent_policy=True))
     with open(os.path.join(out, "training_history.json"), "w", encoding="utf-8") as f:
         json.dump(history, f)
     return policies

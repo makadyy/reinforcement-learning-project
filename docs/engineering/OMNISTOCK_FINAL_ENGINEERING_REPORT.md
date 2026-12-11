@@ -103,7 +103,7 @@ leads to depletion. The compact state cannot tell a short wait from a long one. 
 
 ## 7. Not done / limits
 
-- The live web simulation (`app/services/simulation.py`) still loads only se-1.3 checkpoints. The se-2.1 policy is
+- ~~The live web simulation loads only se-1.3 checkpoints~~: integrated, see `OMNISTOCK_GUIDED_RUNTIME_INTEGRATION.md`. The se-2.1 policy was
   trained and evaluated offline but **not yet wired into the UI**.
 - No safety shield is used beyond the environment's own pre-existing valid-action mask. Pure-RL and shielded numbers
   are therefore the same.

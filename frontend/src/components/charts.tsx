@@ -2,9 +2,11 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, Line
 
 export const ALGO_COLORS: Record<string, string> = {
   q_learning: '#18e7ff', sarsa: '#ee4ddb', expected_sarsa: '#28e8a1', ensemble: '#ffb648', ensemble_vote: '#9560ff',
+  expected_sarsa_guided: '#b6ff3b',
 }
 export const ALGO_LABELS: Record<string, string> = {
   q_learning: 'Q-Learning', sarsa: 'SARSA', expected_sarsa: 'Expected SARSA', ensemble: 'Ensemble (Q-avg)', ensemble_vote: 'Ensemble (vote)',
+  expected_sarsa_guided: 'Guided Expected SARSA (se-2.1)',
 }
 const tip = { background: '#0a1430', border: '1px solid rgba(64,130,255,.5)', borderRadius: 10, fontSize: 12, color: '#e8eeff' }
 const axis = { stroke: '#8a9bc4', fontSize: 12, tickLine: false, axisLine: { stroke: '#2a4a90' } }
@@ -35,16 +37,19 @@ export function TrendChart({ data, x, y, unit = '', height = 260, color = '#18e7
   )
 }
 
-export function MultiLine({ data, keys, height = 240, unit = '' }: { data: any[]; keys: string[]; height?: number; unit?: string }) {
+export function MultiLine({ data, keys, height = 240, unit = '', colors, labels, xFmt = v => `${v / 1000}k`, domain }: {
+  data: any[]; keys: string[]; height?: number; unit?: string
+  colors?: Record<string, string>; labels?: Record<string, string>; xFmt?: (v: any) => string; domain?: [number, number]
+}) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
         <CartesianGrid stroke="#2a4a90" strokeOpacity={0.35} vertical={false} />
-        <XAxis dataKey="episode" {...axis} tickFormatter={v => `${v / 1000}k`} />
-        <YAxis {...axis} unit={unit} width={50} />
+        <XAxis dataKey="episode" {...axis} tickFormatter={xFmt} />
+        <YAxis {...axis} unit={unit} width={50} domain={domain} />
         <Tooltip contentStyle={tip} labelFormatter={v => `Episode ${v}`} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        {keys.map(k => <Line key={k} dataKey={k} name={ALGO_LABELS[k] ?? k} stroke={ALGO_COLORS[k]} dot={false} strokeWidth={2.2} isAnimationActive={false} />)}
+        {keys.map(k => <Line key={k} dataKey={k} name={labels?.[k] ?? ALGO_LABELS[k] ?? k} stroke={colors?.[k] ?? ALGO_COLORS[k]} dot={false} strokeWidth={2.2} isAnimationActive={false} />)}
       </LineChart>
     </ResponsiveContainer>
   )

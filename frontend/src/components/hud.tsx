@@ -183,7 +183,8 @@ export function EventList({ events, limit = 30, compact = false }: { events: Sim
 /* ================================================================ bonus / extension tiles (04_omni_voice_assistant) */
 export function BonusTiles() {
   const { extensions, config, configure, agents } = useSim()
-  const singles = ['q_learning', 'sarsa', 'expected_sarsa']
+  // Online-learning eligibility comes from the backend (legacy single policies + guided pair).
+  const singles = agents.filter(agent => agent.online_learning_supported).map(agent => agent.id)
   const hasSinglePolicy = agents.some(agent => singles.includes(agent.id) && agent.trained)
   const enableOnline = () => {
     if (config?.online_learning) {
@@ -200,7 +201,7 @@ export function BonusTiles() {
   const tiles: { k: string; t: string; icon: ReactNode; c: string; state: string; stateColor: string; onClick?: () => void; title: string }[] = [
     { k: 'multi_agent', t: 'Multi-Agent', icon: <Network size={30} />, c: '#28e8a1', state: 'PARTIAL', stateColor: '#ffb648', title: extensions.multi_agent?.note ?? '2 robots, shared policy' },
     { k: 'online_learning', t: 'Online RL', icon: <Box size={30} />, c: '#18e7ff', state: config?.online_learning ? 'PARTIAL · ON' : hasSinglePolicy ? 'PARTIAL · OFF' : 'TRAIN FIRST', stateColor: config?.online_learning ? '#18e7ff' : hasSinglePolicy ? '#7b8bb5' : '#ffb648',
-      onClick: config?.online_learning || hasSinglePolicy ? enableOnline : undefined, title: 'Online updates require a valid paired Q-Learning, SARSA or Expected SARSA checkpoint. Train and pass the 200-seed promotion gate first; pause before changing modes.' },
+      onClick: config?.online_learning || hasSinglePolicy ? enableOnline : undefined, title: 'Online updates require a valid paired single policy: Guided Expected SARSA (se-2.1) or a legacy Q-Learning, SARSA or Expected SARSA checkpoint. Updates go to an isolated child; the frozen checkpoint is never modified. Pause before changing modes.' },
     { k: 'adaptive_environment', t: 'Adaptive Env', icon: <Layers size={30} />, c: '#ffb648', state: config?.adaptive_difficulty ? 'PARTIAL · ON' : 'PARTIAL · OFF', stateColor: config?.adaptive_difficulty ? '#28e8a1' : '#7b8bb5',
       onClick: () => configure({ adaptive_difficulty: !config?.adaptive_difficulty }), title: 'Live episode-boundary adaptation is available; controlled paired experiments and validated hysteresis evidence are not complete.' },
     { k: 'hierarchical_rl', t: 'Hierarchical RL', icon: <Workflow size={30} />, c: '#c45cff', state: 'NOT BUILT', stateColor: '#7b8bb5', title: 'Not implemented in this build' },

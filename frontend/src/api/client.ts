@@ -29,7 +29,31 @@ export type Layout = {
   pickups: { id: string; x: number; y: number }[]; deliveries: { id: string; x: number; y: number }[];
   chargers: { id: string; x: number; y: number }[]; robot_starts: Record<string, number[]>; patrols: Record<string, number[][]>;
 }
-export type AgentInfo = { id: string; label: string; trained: boolean; q_table_size: number | null; episodes: number | null; reason: string | null }
+export type GuidedCheckpointMeta = {
+  checkpoint_id: string; policy_pair_id: string | null; algorithm: string; encoder: string; layout_id: string; task_allocation: string
+  training_seed: number; training_episodes: number; alpha: number; gamma: number
+  q_table_size_by_robot: Record<string, number>; sha256_by_robot: Record<string, string>; legacy_unpaired_metadata: boolean
+}
+export type AgentInfo = {
+  id: string; label: string; trained: boolean; q_table_size: number | null; episodes: number | null; reason: string | null
+  encoder?: string; online_learning_supported?: boolean; checkpoint?: GuidedCheckpointMeta
+}
+/** One level of guided_rl.evaluate(): exact counts, rates and Wilson 95% intervals. */
+export type GuidedEvalLevel = {
+  n: number; team_count: number; robot_1_count: number; robot_2_count: number
+  team: number; robot_1: number; robot_2: number
+  team_ci95?: [number, number]; robot_1_ci95?: [number, number]; robot_2_ci95?: [number, number]
+  advice_agreement?: number; fairness_gap_pp?: number; delivery_completion?: number
+  quality_totals?: Record<string, number>; failures?: Record<string, number>
+}
+export type GuidedArtifacts = {
+  status: 'ok' | 'partial' | 'unavailable'; errors: string[]
+  checkpoint: { available: boolean; reason: string | null; meta: GuidedCheckpointMeta | null }
+  manifest: { checkpoint_id: string; evaluation_kind?: string; evaluation_report_path?: string; training_history_path?: string } | null
+  training_history: { episode: number; difficulty: string; epsilon: number; success: boolean; agreement: number }[] | null
+  evaluation: { checkpoint: string; seed_start: number; episodes_per_level: number; levels: Record<string, GuidedEvalLevel> } | null
+}
+export type Results = { training_curves: any; evaluation: any; legacy_encoder?: string; guided_rl?: GuidedArtifacts }
 
 const API = '/api/v1'
 
@@ -45,7 +69,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   config: () => req<{ layout: Layout; extensions: Record<string, { status: string; note?: string }> }>('/config'),
   agents: () => req<{ agents: AgentInfo[] }>('/agents'),
-  results: () => req<{ training_curves: any; evaluation: any }>('/results'),
+  results: () => req<Results>('/results'),
   configure: (c: Partial<SimConfig>) => req<SimConfig>('/simulation/configure', { method: 'POST', body: JSON.stringify(c) }),
   control: (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => req<any>(`/simulation/${a}`, { method: 'POST' }),
   command: (text: string) => req<{ reply: string; action: string | null; intent?: string | null; ui?: UiCommand | null }>('/assistant/command', { method: 'POST', body: JSON.stringify({ text }) }),

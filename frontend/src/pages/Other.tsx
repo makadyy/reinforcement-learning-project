@@ -27,7 +27,8 @@ export function AlgorithmsPage() {
 
 export function SettingsPage() {
   const { config, configure, agents } = useSim()
-  const singlePolicies = ['q_learning', 'sarsa', 'expected_sarsa']
+  // Online-learning eligibility comes from the backend (legacy single policies + guided pair).
+  const singlePolicies = agents.filter(a => a.online_learning_supported).map(a => a.id)
   const hasSinglePolicy = agents.some(a => singlePolicies.includes(a.id) && a.trained)
   const enableOnline = (enabled: boolean) => {
     if (!enabled || (config?.agent && singlePolicies.includes(config.agent))) {
@@ -60,7 +61,7 @@ export function SettingsPage() {
               onChange={e => k === 'online_learning' ? enableOnline(e.target.checked) : configure({ [k]: e.target.checked } as any)} className="w-4 h-4 accent-cyan-400" />{l}
           </label>
         ))}
-        <p className="text-[12px] text-slate-500 mt-2">Online learning requires a valid trained paired Q-Learning, SARSA or Expected SARSA checkpoint. It is disabled until one passes the multi-seed promotion gate; while Ensemble is selected, enabling it auto-selects the first eligible single policy. Pause before changing policy or online mode. Difficulty changes apply from the next episode.</p>
+        <p className="text-[12px] text-slate-500 mt-2">Online learning requires a valid paired single policy: Guided Expected SARSA (se-2.1) or a legacy Q-Learning, SARSA or Expected SARSA checkpoint. Updates go to an isolated child checkpoint and never modify the frozen parent; while Ensemble is selected, enabling it auto-selects the first eligible single policy. Pause before changing policy or online mode. Difficulty changes apply from the next episode.</p>
       </Panel></Item>
     </Stagger>
   )

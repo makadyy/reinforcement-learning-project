@@ -11,7 +11,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.environment.env import BATTERY, REWARD, DIFFICULTY, ACTIONS, STATE_FEATURE_ORDER, STATE_RADICES, THEORETICAL_STATE_SPACE
+from app.environment.env import (BATTERY, REWARD, DIFFICULTY, ACTIONS, ENCODER_VERSION, STATE_FEATURE_ORDER,
+                                 STATE_RADICES, THEORETICAL_STATE_SPACE)
+from app.environment import guided_encoder as ge
 from app.environment.layout import layout_view
 from app.services.simulation import SimulationService, ROOT
 
@@ -23,7 +25,8 @@ API = "/api/v1"
 
 
 class SimConfig(BaseModel):
-    agent: Optional[Literal["q_learning", "sarsa", "expected_sarsa", "ensemble", "ensemble_vote"]] = None
+    agent: Optional[Literal["q_learning", "sarsa", "expected_sarsa", "ensemble", "ensemble_vote",
+                            "expected_sarsa_guided"]] = None
     difficulty: Optional[Literal["easy", "medium", "hard"]] = None
     num_robots: Optional[Literal[1, 2]] = None
     speed: Optional[float] = Field(default=None, ge=0.25, le=20.0)
@@ -43,10 +46,19 @@ def health():
 @app.get(f"{API}/config")
 def config():
     return {"layout": layout_view(), "battery": BATTERY, "reward": REWARD, "difficulty": DIFFICULTY, "actions": ACTIONS,
-            "encoder": {"name": "omnistock_tabular", "version": "se-1.3", "feature_order": STATE_FEATURE_ORDER,
+            # The environment's native observation encoder (used by the legacy agents)
+            # is distinct from the guided policy's own encoder.
+            "encoder": {"name": "omnistock_tabular", "version": ENCODER_VERSION, "role": "environment_native",
+                        "used_by": ["q_learning", "sarsa", "expected_sarsa", "ensemble", "ensemble_vote"],
+                        "feature_order": STATE_FEATURE_ORDER,
                         "radices": STATE_RADICES, "theoretical_size": THEORETICAL_STATE_SPACE},
+            "guided_encoder": {"name": "omnistock_guided", "version": ge.GUIDED_ENCODER_VERSION,
+                               "role": "policy_observation", "used_by": ["expected_sarsa_guided"],
+                               "feature_order": ge.GUIDED_FEATURE_ORDER, "radices": ge.GUIDED_RADICES,
+                               "theoretical_size": ge.GUIDED_STATE_SPACE,
+                               "note": "The route-advisor action is an input feature only; the learned Q-table selects every action."},
             "extensions": {"multi_agent": {"status": "partial", "note": "Independent per-robot Q-tables, active target reservation, teammate/energy state and shared team reward are integrated; promotion still requires the held-out multi-seed evaluation gate."},
-                           "online_learning": {"status": "partial", "note": "Online updates are supported for paired single-policy Q-Learning, SARSA and Expected SARSA checkpoints; ensemble online updates remain unsupported."},
+                           "online_learning": {"status": "partial", "note": "Online updates are supported for paired single-policy Q-Learning, SARSA, Expected SARSA and Guided Expected SARSA (se-2.1 observations, isolated child; frozen parent untouched); ensemble online updates remain unsupported."},
                            "adaptive_environment": {"status": "partial", "note": "Live episode-boundary difficulty adjustment exists; controlled paired experiment and hysteresis validation are not complete."},
                            "hierarchical_rl": {"status": "not_implemented", "note": "Learned Options/SMDP manager-worker policies are not integrated in this repair."},
                            "voice_gmm_hmm": {"status": "not_implemented", "note": "MFCC + GMM-HMM recognition is not trained or integrated; browser SpeechRecognition remains the active input."},
@@ -60,10 +72,12 @@ def agents():
 
 @app.get(f"{API}/results")
 def results():
-    out = {}
+    # Legacy se-1.3 training artifacts keep their keys; they do not describe the guided policy.
+    out = {"legacy_encoder": ENCODER_VERSION}
     for name in ("training_curves", "evaluation"):
         p = os.path.join(RESULTS, f"{name}.json")
-        out[name] = json.load(open(p)) if os.path.exists(p) else None
+        out[name] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
+    out["guided_rl"] = sim.registry.guided_artifacts()
     return out
 
 
@@ -80,7 +94,7 @@ async def configure(cfg: SimConfig):
         code = str(e)
         message = ("Pause the simulation before changing the policy, difficulty, online-learning mode or fleet size."
                    if code == "PAUSE_BEFORE_POLICY_CHANGE" else
-                   "Online learning requires one single-policy agent. Select Q-Learning, SARSA or Expected SARSA first."
+                   "Online learning requires one single-policy agent. Select Q-Learning, SARSA, Expected SARSA or Guided Expected SARSA first."
                    if code == "ONLINE_REQUIRES_SINGLE_POLICY" else
                    "Choose one of the available trained algorithms or ensemble policies."
                    if code == "INVALID_AGENT" else
@@ -98,13 +112,15 @@ async def configure(cfg: SimConfig):
 async def _guard(coro):
     try:
         await coro
-    except LookupError:
-        raise HTTPException(409, {"code": "AGENT_NOT_TRAINED", "message": "This agent has no checkpoint yet. Train it first."})
+    except LookupError as e:
+        detail = str(e).partition(": ")[2]
+        raise HTTPException(409, {"code": "AGENT_NOT_TRAINED",
+                                  "message": detail or "No valid checkpoint pair for this agent (missing, or failed the encoder/layout/integrity check)."})
     except ValueError as e:
         code = str(e)
         message = ("Online learning requires one trained single-policy agent, not an Ensemble." if code == "ONLINE_REQUIRES_SINGLE_POLICY" else
                    "Pause the simulation before changing the policy, difficulty, online-learning mode or fleet size." if code == "PAUSE_BEFORE_POLICY_CHANGE" else
-                   "The selected checkpoint is incompatible or corrupted. Train a new paired policy for the 16x16 se-1.3 environment.")
+                   "The selected checkpoint failed validation (encoder, layout, task allocation or SHA-256 integrity). Retrain or restore a valid paired checkpoint.")
         raise HTTPException(409, {"code": code, "message": message})
     return sim.state_view()
 

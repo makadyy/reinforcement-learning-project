@@ -7,7 +7,7 @@ import { useOmni } from '../stores/omni'
 import { Warehouse3D } from '../scenes/warehouse/Warehouse3D'
 import { OmniCanvas } from '../three/OmniModel'
 import { BatteryBar, KpiCard, SpeechBubble, statusPhrase, evKey, EVENT_COLOR } from '../components/hud'
-import { AlgoBars, ALGO_LABELS } from '../components/charts'
+import { AlgoBars, ALGO_COLORS, ALGO_LABELS } from '../components/charts'
 import { Chip, Dot, Item, Num, Panel, Stagger, ago } from '../components/ui'
 
 function useNow(ms = 1000) {
@@ -60,21 +60,27 @@ function Hero() {
 }
 
 function TrainingProgress() {
-  const { results, agents } = useSim()
-  const target = results?.training_curves?.episodes as number | undefined
-  const trained = agents.filter(a => a.trained && a.episodes != null && !a.id.startsWith('ensemble'))
-  const progress = target && trained.length ? trained.reduce((s, a) => s + Math.min(a.episodes!, target), 0) / (3 * target) : null
-  const ev = results?.evaluation?.evaluation as Record<string, any> | undefined
-  const best = ev ? Object.entries(ev).sort((a, b) => b[1].easy.success_rate - a[1].easy.success_rate)[0] : null
+  const { results, config } = useSim()
+  const g = results?.guided_rl
+  const meta = g?.checkpoint.meta
+  const levels = g?.evaluation?.levels
+  const n = g?.evaluation?.episodes_per_level
+  const active = config?.agent ? (ALGO_LABELS[config.agent] ?? config.agent) : null
   return (
-    <Panel title="Training Progress" className="h-full">
-      <div className="font-display font-extrabold text-[30px] leading-none"><Num value={progress != null ? progress * 100 : null} format={v => `${v.toFixed(0)}%`} /></div>
-      <div className="h-2.5 rounded-full bg-white/10 mt-2.5 overflow-hidden">
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-blue to-cyan shadow-[0_0_10px_#18e7ff]" initial={{ width: 0 }} animate={{ width: `${(progress ?? 0) * 100}%` }} transition={{ duration: 1, ease: 'easeOut' }} />
+    <Panel title="Active Policy" className="h-full">
+      <div className="flex items-baseline gap-2">
+        <span className="font-display font-extrabold text-[18px] leading-none truncate" style={{ color: ALGO_COLORS.expected_sarsa_guided }}>
+          {meta ? `Guided Expected SARSA · ${meta.checkpoint_id}` : 'No validated guided checkpoint'}
+        </span>
       </div>
-      <div className="text-[12px] text-slate-400 mt-2">
-        {target ? `${trained.length}/3 agents · ${target.toLocaleString()} episodes each` : 'No training results'}
-        {best && <> · best eval: <b className="text-emerald">{ALGO_LABELS[best[0]]}</b> {pct(best[1].easy.success_rate)}</>}
+      <div className="flex gap-3 mt-2 text-[13px]">
+        {(['easy', 'medium', 'hard'] as const).map(l => (
+          <span key={l}><span className="text-slate-400 capitalize">{l} </span><b className="font-display">{levels?.[l] ? pct(levels[l].team) : '—'}</b></span>))}
+        <span className="text-slate-500 text-[11.5px] self-center">team success</span>
+      </div>
+      <div className="text-[11.5px] text-slate-400 mt-1.5 truncate">
+        {meta ? `${meta.encoder} · ${meta.training_episodes.toLocaleString()} ep · ${n ?? '—'} held-out seeds/level` : (g?.checkpoint.reason ?? 'No guided results')}
+        {active && <> · live: <b className="text-slate-200">{active}</b></>}
       </div>
     </Panel>
   )
@@ -138,9 +144,9 @@ export default function Dashboard() {
         <div className="grid gap-3.5" style={{ gridTemplateColumns: '1fr 1fr 1.3fr' }}>
           <FleetCard id="robot_1" />
           <FleetCard id="robot_2" />
-          <Panel title="Algorithm Comparison" right={<span className="text-[11px] text-slate-400">eval · 200 seeds · easy</span>}>
+          <Panel title="Legacy se-1.3 Algorithm Comparison" right={<span className="text-[11px] text-slate-400">legacy eval · 200 seeds · easy</span>}>
             {ev ? <AlgoBars height={150} data={Object.entries(ev).map(([k, v]) => ({ key: k, name: (ALGO_LABELS[k] ?? k).replace('Ensemble ', 'Ens. '), value: +(100 * v.easy.success_rate).toFixed(1) }))} />
-              : <div className="text-sm text-slate-400 py-6 text-center">No evaluation results.</div>}
+              : <div className="text-sm text-slate-400 py-6 text-center">No legacy evaluation results.</div>}
           </Panel>
         </div>
       </Item>
