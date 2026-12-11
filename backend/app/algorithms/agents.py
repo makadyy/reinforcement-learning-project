@@ -37,6 +37,12 @@ def task_terminal(terminated, truncated=False):
 class TabularAgent:
     algorithm = "base"
 
+    def encoder_signature(self):
+        """Encoder contract written to and required from checkpoint metadata."""
+        return {"encoder": ENCODER_VERSION, "state_radices": list(STATE_RADICES),
+                "state_feature_order": list(STATE_FEATURE_ORDER),
+                "theoretical_state_space": THEORETICAL_STATE_SPACE}
+
     def __init__(self, alpha=0.1, gamma=0.99, epsilon=1.0, q_init=0.0, seed=0):
         self.Q = {}
         self.alpha, self.gamma, self.epsilon, self.q_init = alpha, gamma, epsilon, q_init
@@ -99,15 +105,15 @@ class TabularAgent:
                 **(meta or {}),
                 "schema_version": 4,
                 "algorithm": self.algorithm,
-                "encoder": ENCODER_VERSION,
-                "encoder_version": ENCODER_VERSION,
-                "state_radices": list(STATE_RADICES),
-                "state_feature_order": list(STATE_FEATURE_ORDER),
+                "encoder": self.encoder_signature()["encoder"],
+                "encoder_version": self.encoder_signature()["encoder"],
+                "state_radices": self.encoder_signature()["state_radices"],
+                "state_feature_order": self.encoder_signature()["state_feature_order"],
                 "action_space_version": ACTION_SPACE_VERSION,
                 "actions": list(ACTIONS),
                 "layout_id": LAYOUT_ID,
                 "task_allocation": (meta or {}).get("task_allocation", TASK_ALLOCATION_ID),
-                "theoretical_state_space": THEORETICAL_STATE_SPACE,
+                "theoretical_state_space": self.encoder_signature()["theoretical_state_space"],
                 "q_table_size": len(self.Q),
                 "alpha": self.alpha,
                 "gamma": self.gamma,
@@ -148,16 +154,17 @@ class TabularAgent:
                 meta = json.load(f)
         except (OSError, ValueError) as exc:
             raise ValueError(f"Checkpoint metadata is invalid: {exc}") from exc
-        if (meta.get("encoder") != ENCODER_VERSION or meta.get("encoder_version") != ENCODER_VERSION
+        sig = self.encoder_signature()
+        if (meta.get("encoder") != sig["encoder"] or meta.get("encoder_version") != sig["encoder"]
                 or meta.get("schema_version") != 4
-                or meta.get("state_radices") != list(STATE_RADICES)
-                or meta.get("state_feature_order") != list(STATE_FEATURE_ORDER)
+                or meta.get("state_radices") != sig["state_radices"]
+                or meta.get("state_feature_order") != sig["state_feature_order"]
                 or meta.get("action_space_version") != ACTION_SPACE_VERSION
                 or meta.get("actions") != list(ACTIONS)
                 or meta.get("layout_id") != LAYOUT_ID
                 or meta.get("task_allocation") != TASK_ALLOCATION_ID
-                or meta.get("theoretical_state_space") != THEORETICAL_STATE_SPACE):
-            raise ValueError(f"Checkpoint schema/layout/encoder mismatch; retrain for {LAYOUT_ID} / {ENCODER_VERSION}.")
+                or meta.get("theoretical_state_space") != sig["theoretical_state_space"]):
+            raise ValueError(f"Checkpoint schema/layout/encoder mismatch; retrain for {LAYOUT_ID} / {sig['encoder']}.")
         if meta.get("algorithm") != self.algorithm:
             raise ValueError(f"Checkpoint algorithm mismatch: expected {self.algorithm}, got {meta.get('algorithm')!r}.")
         digest = hashlib.sha256()
@@ -174,8 +181,8 @@ class TabularAgent:
                 raise ValueError("Checkpoint Q-table has an invalid shape.")
             if len(set(int(k) for k in keys)) != len(keys):
                 raise ValueError("Checkpoint contains duplicate state IDs.")
-            if len(keys) and (int(keys.min()) < 0 or int(keys.max()) >= THEORETICAL_STATE_SPACE):
-                raise ValueError(f"Checkpoint contains state IDs outside the {ENCODER_VERSION} state space.")
+            if len(keys) and (int(keys.min()) < 0 or int(keys.max()) >= sig["theoretical_state_space"]):
+                raise ValueError(f"Checkpoint contains state IDs outside the {sig['encoder']} state space.")
             if not np.isfinite(values).all():
                 raise ValueError("Checkpoint contains NaN or infinite Q-values.")
             if int(meta.get("q_table_size", -1)) != len(keys):
