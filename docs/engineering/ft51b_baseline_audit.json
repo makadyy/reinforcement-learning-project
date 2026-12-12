@@ -1,0 +1,27 @@
+{
+  "recorded_utc": "2026-12-11T23:15:21.464985+00:00",
+  "git_branch": "omnistock-guided-runtime-integration",
+  "git_head": "7c8998b5978b6dd04e2dde042c52eb2bb0f7167e",
+  "checkpoint_id": "ft51b",
+  "robots": {
+    "robot_1": {
+      "npz_sha256_actual": "7ea550f29ba9bb3e4d965efa52bea4a0897593ba456b9d9852ba2b74e8ee0665",
+      "metadata_sha256": "7ea550f29ba9bb3e4d965efa52bea4a0897593ba456b9d9852ba2b74e8ee0665",
+      "metadata_checkpoint_sha256": "7ea550f29ba9bb3e4d965efa52bea4a0897593ba456b9d9852ba2b74e8ee0665",
+      "manifest_sha256": "7ea550f29ba9bb3e4d965efa52bea4a0897593ba456b9d9852ba2b74e8ee0665",
+      "metadata_file_sha256": "6d0e7431f46799137fda4b4d494c56d26ac104948cbdcc9a4f6cdfa871d7520f",
+      "all_agree": true
+    },
+    "robot_2": {
+      "npz_sha256_actual": "73b344b398ff9a17d3769d1279ea7ae8a5dda641808c7f02962d75efc1eaee25",
+      "metadata_sha256": "73b344b398ff9a17d3769d1279ea7ae8a5dda641808c7f02962d75efc1eaee25",
+      "metadata_checkpoint_sha256": "73b344b398ff9a17d3769d1279ea7ae8a5dda641808c7f02962d75efc1eaee25",
+      "manifest_sha256": "73b344b398ff9a17d3769d1279ea7ae8a5dda641808c7f02962d75efc1eaee25",
+      "metadata_file_sha256": "50f3dcff02d04cf9d601b766d9636cbea19a0df7c4c18147299e2d310b258195",
+      "all_agree": true
+    }
+  },
+  "ft51b/training_history.json_sha256": "79dc633da77ba3b9d927a8eb4286a72bfdbb82dd6602f7a39b33a7978881984b",
+  "eval/final_ft51b.json_sha256": "c4e5b65f1183bf420993d061948c2b01ef70c72b4ae916e99fdc540d9b63a252",
+  "directive_note": "Directive text lists robot_2 SHA '...02962efc1eaee25' (missing 'd75'); the actual, metadata and manifest value is '...02962d75efc1eaee25'."
+}

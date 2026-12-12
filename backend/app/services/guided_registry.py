@@ -88,6 +88,26 @@ IDENTITY_FIELDS = ("algorithm", "encoder", "layout_id", "task_allocation", "trai
                    "alpha", "gamma", "policy_pair_id", "theoretical_state_space")
 
 
+TABULAR_ALGORITHMS = ("q_learning", "sarsa", "expected_sarsa")
+
+
+def _robot_tables(ckpt_dir):
+    """{robot_id: npz} for ``<algorithm>_<robot>.npz`` tables: robot_1 required, robot_2 optional (solo)."""
+    if not os.path.isdir(ckpt_dir):
+        raise GuidedCheckpointError(f"Checkpoint directory missing: {ckpt_dir}")
+    names = os.listdir(ckpt_dir)
+    tables = {}
+    for rid in ROBOT_IDS:
+        hits = [n for n in names if n.endswith(f"_{rid}.npz") and n[:-len(f"_{rid}.npz")] in TABULAR_ALGORITHMS]
+        if len(hits) > 1:
+            raise GuidedCheckpointError(f"More than one {rid} Q-table in {ckpt_dir}")
+        if hits:
+            tables[rid] = os.path.join(ckpt_dir, hits[0])
+    if "robot_1" not in tables:
+        raise GuidedCheckpointError(f"robot_1 Q-table missing in {ckpt_dir}")
+    return tables
+
+
 def checkpoint_identity(ckpt_dir):
     """Identity of a guided checkpoint pair: SHA-256 of both model files + key metadata.
 
@@ -95,10 +115,7 @@ def checkpoint_identity(ckpt_dir):
     report can only ever vouch for the exact two Q-table files it evaluated.
     """
     identity = {"sha256_by_robot": {}, "metadata_by_robot": {}}
-    for rid in ROBOT_IDS:
-        npz = os.path.join(ckpt_dir, f"expected_sarsa_{rid}.npz")
-        if not os.path.isfile(npz):
-            raise GuidedCheckpointError(f"{rid} Q-table missing: {npz}")
+    for rid, npz in _robot_tables(ckpt_dir).items():
         meta = _read_json(os.path.splitext(npz)[0] + ".json", f"{rid} checkpoint metadata")
         identity["sha256_by_robot"][rid] = _sha256(npz)
         identity["metadata_by_robot"][rid] = {k: meta.get(k) for k in IDENTITY_FIELDS}
@@ -111,7 +128,9 @@ def verify_report_binding(report, ckpt_dir):
     if not isinstance(bound, dict) or not isinstance(bound.get("sha256_by_robot"), dict):
         raise GuidedCheckpointError("Evaluation report has no checkpoint_identity / SHA-256 binding")
     actual = checkpoint_identity(ckpt_dir)
-    for rid in ROBOT_IDS:
+    if set(bound["sha256_by_robot"]) - set(actual["sha256_by_robot"]):
+        raise GuidedCheckpointError("Evaluation report covers robots the candidate checkpoint does not have")
+    for rid in actual["sha256_by_robot"]:
         reported = bound["sha256_by_robot"].get(rid)
         if not reported:
             raise GuidedCheckpointError(f"Evaluation report is missing the {rid} SHA-256")

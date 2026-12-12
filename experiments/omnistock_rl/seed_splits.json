@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "description": "Seed split manifest. Training seeds are seed*1_000_000 + 100_000 + episode (>= 1,100,000) and never overlap these ranges. Tune only on 'development'; 'promotion_gate' is used once per candidate by activate/promote; 'final_holdout_v2' is evaluated once per final candidate after all tuning; 'final_holdout_ft51b' is consumed by the ft51b baseline and is only used to reproduce it.",
+  "splits": {
+    "development": {"start": 960000, "per_level": 200, "use": "candidate comparison / hyperparameter selection"},
+    "promotion_gate": {"start": 970000, "per_level": 300, "use": "promotion decision (hash-bound report)"},
+    "final_holdout_ft51b": {"start": 990000, "per_level": 500, "use": "ft51b baseline final report only; never used for tuning"},
+    "final_holdout_v2": {"start": 991000, "per_level": 500, "use": "final report for new candidates; evaluated once after tuning"}
+  }
+}

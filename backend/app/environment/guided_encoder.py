@@ -117,3 +117,53 @@ def features(env, robot_id, advice_action, guided=True):
 def observe(env, robot_id, advisor, guided=True):
     advice = advisor.advice(env).get(robot_id, 4) if guided else 4
     return encode(features(env, robot_id, advice, guided)), advice
+
+
+# ---------------------------------------------------------------------------
+# Solo variant (one robot). A separate, versioned encoder rather than a paired
+# table fed a constant teammate value: the teammate feature is removed, so a
+# solo Q-table can never be confused with (or loaded as) a paired one.
+# ---------------------------------------------------------------------------
+SOLO_ENCODER_VERSION = "se-2.1-guided-solo"
+SOLO_FEATURE_ORDER = [f for f in GUIDED_FEATURE_ORDER if f != "teammate_near"]
+SOLO_RADICES = [r for f, r in zip(GUIDED_FEATURE_ORDER, GUIDED_RADICES) if f != "teammate_near"]
+SOLO_STATE_SPACE = math.prod(SOLO_RADICES)
+
+ENCODER_SPECS = {
+    GUIDED_ENCODER_VERSION: {"feature_order": list(GUIDED_FEATURE_ORDER), "radices": list(GUIDED_RADICES),
+                             "state_space": GUIDED_STATE_SPACE, "guided": True, "num_robots": 2},
+    UNGUIDED_ENCODER_VERSION: {"feature_order": list(GUIDED_FEATURE_ORDER), "radices": list(GUIDED_RADICES),
+                               "state_space": GUIDED_STATE_SPACE, "guided": False, "num_robots": 2},
+    SOLO_ENCODER_VERSION: {"feature_order": list(SOLO_FEATURE_ORDER), "radices": list(SOLO_RADICES),
+                           "state_space": SOLO_STATE_SPACE, "guided": True, "num_robots": 1},
+}
+
+
+def encoder_for(num_robots):
+    """The compact advisor-guided encoder version for a robot count."""
+    return SOLO_ENCODER_VERSION if int(num_robots) == 1 else GUIDED_ENCODER_VERSION
+
+
+def encode_with(version, feats):
+    spec = ENCODER_SPECS[version]
+    if len(feats) != len(spec["radices"]):
+        raise ValueError(f"Expected {len(spec['radices'])} features for {version}, got {len(feats)}")
+    sid = 0
+    for value, radix in zip(feats, spec["radices"]):
+        value = int(value)
+        if not 0 <= value < radix:
+            raise ValueError(f"Feature {value} outside radix {radix}")
+        sid = sid * radix + value
+    return sid
+
+
+def observe_with(version, env, robot_id, advisor):
+    """Observation (state id, advice) for any registered compact encoder version."""
+    spec = ENCODER_SPECS[version]
+    if version == SOLO_ENCODER_VERSION and len(env.robot_ids) != 1:
+        raise ValueError("se-2.1-guided-solo is only defined for one-robot environments")
+    advice = advisor.advice(env).get(robot_id, 4) if spec["guided"] else 4
+    feats = features(env, robot_id, advice, spec["guided"])
+    if version == SOLO_ENCODER_VERSION:
+        feats = [v for f, v in zip(GUIDED_FEATURE_ORDER, feats) if f != "teammate_near"]
+    return encode_with(version, feats), advice

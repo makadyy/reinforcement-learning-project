@@ -298,29 +298,61 @@ class RobotEnsemblePolicySet(RobotPolicySet):
 
 
 class EnsembleAgent:
-    """Not trained. Combines three read-only learned policies at decision time (ARCHITECTURE §5.3)."""
+    """Decision-time ensemble over compatible tabular members (same encoder + action semantics).
+
+    q_average     : argmax of the mean Q over members that have seen the state.
+    majority_vote : each member votes its own greedy action; ties between vote counts
+                    are broken by the mean Q, then by the lowest action index.
+    Every tie-break is deterministic (no RNG), so a fixed state always yields the
+    same action. ``last_decision`` keeps member actions for debugging telemetry.
+
+    Online learning updates every member with its own rule on the executed
+    transition (callers pass deep-copied children so frozen parents never change).
+    """
     algorithm = "ensemble"
 
     def __init__(self, members, strategy="q_average", seed=0):
+        if strategy not in ("q_average", "majority_vote"):
+            raise ValueError(f"Unknown ensemble strategy {strategy!r}")
         self.members, self.strategy = members, strategy
-        self.rng = np.random.default_rng(seed)
         self.unseen = 0
+        self.updates = 0
+        self.epsilon = 0.0
+        self.last_decision = None
+
+    @staticmethod
+    def _argmax(values, actions):
+        best = values.max()
+        return int(actions[np.flatnonzero(np.abs(values - best) < 1e-9)[0]])
 
     def act(self, s, mask, eps=0.0):
         valid = np.flatnonzero(mask)
         rows = [m.Q[s] for m in self.members if s in m.Q]
         if not rows:
             self.unseen += 1
-            return int(self.rng.choice(valid))
+            action = 4 if mask[4] else int(valid[0])          # deterministic fallback: WAIT
+            self.last_decision = {"member_actions": [None] * len(self.members), "action": action, "unseen": True}
+            return action
         avg = np.mean(rows, axis=0)[valid]
+        member_actions = [self._argmax(m.Q[s][valid], valid) if s in m.Q else None for m in self.members]
         if self.strategy == "q_average":
-            best = valid[np.abs(avg - avg.max()) < 1e-9]
-            return int(self.rng.choice(best))
-        votes = np.zeros(N_ACTIONS)
-        for r in rows:
-            qv = r[valid]
-            votes[valid[int(np.argmax(qv))]] += 1
-        top = np.flatnonzero(votes == votes.max())
-        top_avg = np.array([avg[list(valid).index(a)] for a in top])
-        best = top[np.abs(top_avg - top_avg.max()) < 1e-9]
-        return int(self.rng.choice(best))
+            action = self._argmax(avg, valid)
+        else:
+            votes = np.zeros(N_ACTIONS)
+            for a in member_actions:
+                if a is not None:
+                    votes[a] += 1
+            top = np.flatnonzero(votes == votes[valid].max())
+            top = np.array([a for a in top if mask[a]])
+            top_avg = np.array([avg[list(valid).index(a)] for a in top])
+            action = self._argmax(top_avg, top)
+        self.last_decision = {"member_actions": member_actions, "action": action, "unseen": False}
+        return action
+
+    def bootstrap(self, s2, mask2, a2):
+        return float(np.mean([m.bootstrap(s2, mask2, a2) for m in self.members]))
+
+    def update(self, s, a, r, s2, terminated, mask2=None, a2=None, bootstrap_value=None):
+        for m in self.members:
+            m.update(s, a, r, s2, terminated, mask2=mask2, a2=a2)
+        self.updates += 1
