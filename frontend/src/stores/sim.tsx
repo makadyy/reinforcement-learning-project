@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { api, type AgentInfo, type Layout, type Results, type Session, type SimConfig, type SimEvent, type Snapshot } from '../api/client'
+import { api, type AgentInfo, type Layout, type PolicyRow, type Results, type SeedSplits, type Session, type SimConfig, type SimEvent, type Snapshot, type Telemetry } from '../api/client'
 
 type SimState = {
   connected: boolean
@@ -11,7 +11,14 @@ type SimState = {
   events: SimEvent[]
   layout: Layout | null
   agents: AgentInfo[]
+  /** GET /policies: every policy x {solo, paired} with evaluation evidence. */
+  policies: PolicyRow[]
+  seedSplits: SeedSplits | null
+  policiesError: string | null
   results: Results | null
+  /** Latest per-tick policy telemetry (HRL options / ensemble votes) and the episode it belongs to. */
+  telemetry: Telemetry | null
+  telemetryEpisode: number
   extensions: Record<string, { status: string; note?: string }>
   error: string | null
   selectedRobot: string
@@ -35,9 +42,13 @@ function applySnap(p: SimState, snap: Snapshot | null | undefined, episode: numb
   return { snapshot: snap, trails, trailKey: key, lastUpdate: Date.now() }
 }
 
+/** Result of a configure call: the backend's 409 message is returned, never swallowed. */
+export type ConfigureResult = { ok: true } | { ok: false; code: string | null; message: string }
+
 type Ctx = SimState & {
   control: (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => Promise<void>
-  configure: (c: Partial<SimConfig>) => Promise<void>
+  configure: (c: Partial<SimConfig>) => Promise<ConfigureResult>
+  refreshPolicies: () => Promise<void>
   selectRobot: (id: string) => void
   refreshAgents: () => Promise<void>
   clearError: () => void
@@ -48,7 +59,7 @@ const SimContext = createContext<Ctx | null>(null)
 export function SimProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<SimState>({
     connected: false, status: 'idle', config: null, episode: 0, snapshot: null, session: null, events: [],
-    layout: null, agents: [], results: null, extensions: {}, error: null, selectedRobot: 'robot_1', lastActions: {}, trails: {}, trailKey: '', lastUpdate: 0,
+    layout: null, agents: [], policies: [], seedSplits: null, policiesError: null, results: null, telemetry: null, telemetryEpisode: 0, extensions: {}, error: null, selectedRobot: 'robot_1', lastActions: {}, trails: {}, trailKey: '', lastUpdate: 0,
   })
   const wsRef = useRef<WebSocket | null>(null)
 
@@ -58,10 +69,17 @@ export function SimProvider({ children }: { children: ReactNode }) {
       setS(p => ({ ...p, agents: a.agents, results: r }))
     } catch { /* surfaced by the connection state */ }
   }, [])
+  const refreshPolicies = useCallback(async () => {
+    try {
+      const p = await api.policies()
+      setS(prev => ({ ...prev, policies: p.policies, seedSplits: p.seed_splits, policiesError: null }))
+    } catch (e: any) { setS(prev => ({ ...prev, policiesError: e.message ?? String(e) })) }
+  }, [])
 
   useEffect(() => {
     api.config().then(c => setS(p => ({ ...p, layout: c.layout, extensions: c.extensions }))).catch(() => {})
     refreshAgents()
+    refreshPolicies()
     let stop = false
     let retry: number | undefined
     let wsOpen = false
@@ -104,6 +122,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
           }
           if (m.type === 'tick') {
             return { ...p, ...applySnap(p, m.snapshot, m.episode), episode: m.episode, session: m.session, lastActions: m.actions,
+                     telemetry: m.telemetry && Object.keys(m.telemetry).length ? m.telemetry : null, telemetryEpisode: m.episode,
                      events: [...m.events, ...p.events].slice(0, 60) }
           }
           if (m.type === 'episode_end') {
@@ -115,18 +134,27 @@ export function SimProvider({ children }: { children: ReactNode }) {
     }
     connect()
     return () => { stop = true; window.clearTimeout(retry); window.clearInterval(poll); wsRef.current?.close() }
-  }, [refreshAgents])
+  }, [refreshAgents, refreshPolicies])
 
   const control = useCallback(async (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => {
     try { await api.control(a) } catch (e: any) { setS(p => ({ ...p, error: e.message })) }
   }, [])
-  const configure = useCallback(async (c: Partial<SimConfig>) => {
-    try { await api.configure(c) } catch (e: any) { setS(p => ({ ...p, error: e.message })) }
-  }, [])
+  const configure = useCallback(async (c: Partial<SimConfig>): Promise<ConfigureResult> => {
+    try {
+      const cfg = await api.configure(c)
+      setS(p => ({ ...p, config: cfg }))
+      // /agents reports availability for the configured robot count
+      if (c.num_robots != null || c.agent != null) refreshAgents()
+      return { ok: true }
+    } catch (e: any) {
+      setS(p => ({ ...p, error: e.message }))
+      return { ok: false, code: e.code ?? null, message: e.message ?? String(e) }
+    }
+  }, [refreshAgents])
 
   return (
     <SimContext.Provider value={{
-      ...s, control, configure, refreshAgents,
+      ...s, control, configure, refreshAgents, refreshPolicies,
       selectRobot: id => setS(p => ({ ...p, selectedRobot: id })),
       clearError: () => setS(p => ({ ...p, error: null })),
     }}>

@@ -2,11 +2,11 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, Line
 
 export const ALGO_COLORS: Record<string, string> = {
   q_learning: '#18e7ff', sarsa: '#ee4ddb', expected_sarsa: '#28e8a1', ensemble: '#ffb648', ensemble_vote: '#9560ff',
-  expected_sarsa_guided: '#b6ff3b',
+  expected_sarsa_guided: '#b6ff3b', hierarchical_smdp: '#ff7ab8',
 }
 export const ALGO_LABELS: Record<string, string> = {
   q_learning: 'Q-Learning', sarsa: 'SARSA', expected_sarsa: 'Expected SARSA', ensemble: 'Ensemble (Q-avg)', ensemble_vote: 'Ensemble (vote)',
-  expected_sarsa_guided: 'Guided Expected SARSA (se-2.1)',
+  expected_sarsa_guided: 'Guided Expected SARSA (se-2.1)', hierarchical_smdp: 'Hierarchical RL (Options/SMDP)',
 }
 const tip = { background: '#0a1430', border: '1px solid rgba(64,130,255,.5)', borderRadius: 10, fontSize: 12, color: '#e8eeff' }
 const axis = { stroke: '#8a9bc4', fontSize: 12, tickLine: false, axisLine: { stroke: '#2a4a90' } }

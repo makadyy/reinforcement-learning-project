@@ -1,5 +1,6 @@
 import { useSim } from '../stores/sim'
 import { Item, Panel, Stagger } from '../components/ui'
+import { AdaptiveStatus, PolicyHud, SimConfigPanel } from '../components/policy'
 
 const ALGOS = [
   ['Q-Learning', 'Off-policy TD control. Target r + γ·max Q(s′,a′). Learns the greedy policy while exploring ε-greedily.'],
@@ -7,6 +8,7 @@ const ALGOS = [
   ['Expected SARSA', 'Target r + γ·Σ π(a′|s′)Q(s′,a′): the expectation over the ε-greedy policy. Lower variance than SARSA.'],
   ['Ensemble (Q-average)', 'Averages the Q-rows of the three agents that visited the state and acts greedily on the mean.'],
   ['Ensemble (majority vote)', 'Each agent votes for its greedy action; ties broken by the averaged Q-value.'],
+  ['Hierarchical RL (Options/SMDP)', 'A manager picks temporally extended options (SMDP Q-learning over option durations); per-option workers pick primitive actions until the option terminates.'],
 ]
 
 export function AlgorithmsPage() {
@@ -26,45 +28,24 @@ export function AlgorithmsPage() {
 }
 
 export function SettingsPage() {
-  const { config, configure, agents } = useSim()
-  // Online-learning eligibility comes from the backend (legacy single policies + guided pair).
-  const singlePolicies = agents.filter(a => a.online_learning_supported).map(a => a.id)
-  const hasSinglePolicy = agents.some(a => singlePolicies.includes(a.id) && a.trained)
-  const requiredRobots = agents.find(a => a.id === config?.agent)?.required_num_robots ?? null
-  const enableOnline = (enabled: boolean) => {
-    if (!enabled || (config?.agent && singlePolicies.includes(config.agent))) {
-      configure({ online_learning: enabled })
-      return
-    }
-    const fallback = agents.find(a => singlePolicies.includes(a.id) && a.trained)
-    if (fallback) configure({ agent: fallback.id, online_learning: true })
-  }
+  const { config, configure, session } = useSim()
   return (
-    <Stagger className="grid grid-cols-2 gap-4 max-w-5xl">
-      <Item><Panel title="Simulation">
-        <label className="text-[13px] text-slate-300 flex justify-between">Speed <b>{config?.speed ?? 4} ticks/s</b></label>
-        <input type="range" className="neon w-full" min={1} max={20} value={config?.speed ?? 4} onChange={e => configure({ speed: +e.target.value })} />
-        <label className="text-[13px] text-slate-300 block mt-3">Policy
-          <select className="neon w-full mt-1" value={config?.agent ?? 'ensemble'} onChange={e => configure({ agent: e.target.value })}>
-            {agents.map(a => <option key={a.id} value={a.id} disabled={!a.trained}>{a.label}</option>)}
-          </select>
-        </label>
-        <label className="text-[13px] text-slate-300 block mt-3">Robots
-          <select className="neon w-full mt-1" value={config?.num_robots ?? 2} onChange={e => configure({ num_robots: +e.target.value })}>
-            <option value={1} disabled={requiredRobots != null && requiredRobots !== 1}>1 robot{requiredRobots === 2 ? ' (not for this policy)' : ''}</option><option value={2}>2 robots</option>
-          </select>
-          {requiredRobots === 2 && <span className="block text-[11.5px] text-slate-500 mt-1">The guided checkpoint was trained and evaluated only as a 2-robot team; 1-robot runs are blocked rather than reported as equivalent.</span>}
-        </label>
+    <Stagger className="grid gap-4 max-w-6xl" style={{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)' }}>
+      <Item><Panel title="Simulation policy" right={<span className="text-[11px] text-slate-400">backend model registry</span>}>
+        <SimConfigPanel />
       </Panel></Item>
-      <Item><Panel title="Extensions">
-        {[['Online learning', 'online_learning'], ['Adaptive difficulty', 'adaptive_difficulty']].map(([l, k]) => (
-          <label key={k} className="flex items-center gap-3 py-2 text-[14px]">
-            <input type="checkbox" checked={!!(config as any)?.[k]} disabled={k === 'online_learning' && !config?.online_learning && !hasSinglePolicy}
-              onChange={e => k === 'online_learning' ? enableOnline(e.target.checked) : configure({ [k]: e.target.checked } as any)} className="w-4 h-4 accent-cyan-400" />{l}
-          </label>
-        ))}
-        <p className="text-[12px] text-slate-500 mt-2">Online learning requires a valid paired single policy: Guided Expected SARSA (se-2.1) or a legacy Q-Learning, SARSA or Expected SARSA checkpoint. Updates go to an isolated child checkpoint and never modify the frozen parent; while Ensemble is selected, enabling it auto-selects the first eligible single policy. Pause before changing policy or online mode. Difficulty changes apply from the next episode.</p>
-      </Panel></Item>
+      <Item className="flex flex-col gap-4">
+        <Panel title="Speed">
+          <label className="text-[13px] text-slate-300 flex justify-between">Speed <b>{config?.speed ?? '—'} ticks/s</b></label>
+          <input type="range" className="neon w-full" min={1} max={20} value={config?.speed ?? 4} disabled={!config} onChange={e => configure({ speed: +e.target.value })} />
+        </Panel>
+        <Panel title="Running now">
+          <PolicyHud />
+        </Panel>
+        <Panel title="Adaptive difficulty">
+          <AdaptiveStatus a={session?.adaptive} />
+        </Panel>
+      </Item>
     </Stagger>
   )
 }

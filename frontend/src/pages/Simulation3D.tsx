@@ -6,6 +6,7 @@ import { fmt, ROBOT_COLORS, useSim } from '../stores/sim'
 import { Warehouse3D, RobotThumb, type CamView } from '../scenes/warehouse/Warehouse3D'
 import { BatteryBar, EventList, GridMap, statusPhrase } from '../components/hud'
 import { Chip, Dot, Num } from '../components/ui'
+import { PolicyHud } from '../components/policy'
 
 const SPEEDS = [1, 2, 4, 8, 12, 20]
 
@@ -173,6 +174,9 @@ export default function Simulation3D() {
               <button className="btn-primary pointer-events-auto px-8 py-4 text-[20px]" onClick={() => omni.startWithVoice(() => control('start'))}><Play size={22} /> Start Simulation</button>
             </div>
           )}
+          <div className="absolute top-3 right-3 z-10 w-[290px] max-h-[55%] overflow-auto scroll-thin rounded-2xl p-3 bg-[rgba(6,12,30,.78)] border border-blue/35 backdrop-blur">
+            <PolicyHud compact />
+          </div>
           <div className="absolute top-3 left-3 z-10 flex gap-2 text-[11.5px] text-slate-300">
             <span className="chip !py-1 !px-2.5 !text-[11.5px]"><span className="w-4 h-[3px] rounded bg-cyan" /> confirmed movement trail</span>
           </div>

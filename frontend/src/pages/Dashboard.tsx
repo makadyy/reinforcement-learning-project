@@ -66,7 +66,7 @@ function TrainingProgress() {
   const meta = g?.checkpoint.meta
   const levels = g?.evaluation?.levels
   const n = g?.evaluation?.episodes_per_level
-  const active = config?.agent ? (ALGO_LABELS[config.agent] ?? config.agent) : null
+  const active = config?.agent ? `${ALGO_LABELS[config.agent] ?? config.agent} · ${config.num_robots === 1 ? 'solo' : 'paired'}` : null
   const match = liveMatch(meta ?? null, session?.loaded_policy)
   return (
     <Panel title="Active Policy" className="h-full">
@@ -85,6 +85,7 @@ function TrainingProgress() {
         {active && <> · live: <b className="text-slate-200">{active}</b></>}
         {match === true && <span className="text-emerald"> · loaded files ✓</span>}
         {match === false && <span className="text-danger"> · loaded files differ</span>}
+        {match === 'online_child' && <span className="text-amber"> · online child ({session?.loaded_policy?.child_updates ?? 0} updates), not the frozen files</span>}
       </div>
     </Panel>
   )

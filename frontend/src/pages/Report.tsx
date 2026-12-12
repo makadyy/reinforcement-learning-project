@@ -4,7 +4,10 @@ import { motion } from 'motion/react'
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertTriangle, BatteryCharging, Bot, CheckCircle2, Clock, FileBarChart2, Gauge, Info, Lightbulb, ListChecks, Navigation, Play, RefreshCw, ShieldAlert, Sparkles, Target, TrendingUp, Volume2, XCircle } from 'lucide-react'
 import { api, type PerformanceReport, type ReportInsight, type ReportRobot, type SavedReportSummary } from '../api/client'
-import { ROBOT_COLORS } from '../stores/sim'
+import { ROBOT_COLORS, useSim } from '../stores/sim'
+import { onlineChildText, type LoadedPolicy, type PolicyRow } from '../api/client'
+import { boundReport, ciText, GROUP_TITLE, groupOf, REPORT_LABEL, type EvidenceGroup } from '../components/evidence'
+import { TelemetryView } from '../components/policy'
 import { useOmni } from '../stores/omni'
 import { ALGO_COLORS } from '../components/charts'
 import { EVENT_COLOR } from '../components/hud'
@@ -127,6 +130,56 @@ function RobotCard({ r }: { r: ReportRobot }) {
   )
 }
 
+/** The episode's policy identity as recorded by the backend at episode start (report.episode.policy). */
+function PolicyIdentity({ p, fallback }: { p: LoadedPolicy | null | undefined; fallback: string }) {
+  if (!p) return <div className="text-[12.5px] text-slate-400">This report has no recorded policy identity (older report format). Policy label: {fallback}.</div>
+  const child = p.runtime_weights === 'online_child' || p.online_child
+  const rows: [string, ReactNode][] = [
+    ['Policy', <b style={{ color: ALGO_COLORS[p.agent] ?? '#fff' }}>{p.label}</b>],
+    ['Family', p.family ?? '—'],
+    ['Robots', p.num_robots === 1 ? '1 · solo' : p.num_robots === 2 ? '2 · paired' : '—'],
+    ['Encoder', p.encoder],
+    [child ? 'Parent checkpoint' : 'Checkpoint', <span>{p.checkpoint_id ?? '—'}{p.certified_baseline && <span className="ml-1.5 text-[10px] text-emerald border border-emerald/50 rounded px-1">CERTIFIED BASELINE</span>}</span>],
+    ['Runtime weights', child ? <span className="text-amber">{onlineChildText(p)}</span> : p.runtime_weights === 'frozen_checkpoint' ? 'frozen checkpoint files' : (p.runtime_weights ?? 'not recorded')],
+  ]
+  if (p.training_episodes != null) rows.push(['Training', `${p.training_episodes.toLocaleString()} episodes · seed ${p.training_seed ?? '—'}`])
+  if (p.sha256_by_robot) rows.push([child ? 'Parent SHA-256' : 'SHA-256', <span className="font-mono text-[10.5px]">{Object.entries(p.sha256_by_robot).map(([r, h]) => `${r.replace('robot_', 'R')} ${h.slice(0, 12)}…`).join(' · ')}</span>])
+  return (
+    <table className="w-full text-[12.5px]"><tbody>
+      {rows.map(([l, v]) => <tr key={l} className="border-t border-blue/10"><td className="py-1 text-slate-400 pr-3 whitespace-nowrap">{l}</td><td className="text-slate-100">{v}</td></tr>)}
+    </tbody></table>
+  )
+}
+
+/** Registry evidence at this episode's difficulty, grouped by family, solo and paired in separate columns. */
+function RegistryEvidence({ policies, difficulty, agent, robots }: { policies: PolicyRow[]; difficulty: string; agent: string; robots: number | undefined }) {
+  if (!policies.length) return <Empty>GET /policies returned nothing.</Empty>
+  const cell = (p: PolicyRow, n: number) => {
+    const v = p.variants[String(n)]
+    if (!v?.available) return <span className="text-slate-600" title={v?.reason ?? undefined}>unavailable</span>
+    const b = boundReport(v)
+    const l = b?.report.levels[difficulty as 'easy' | 'medium' | 'hard']
+    if (!b || !l) return <span className="text-slate-500">{v.certified_baseline ? 'manifest-pinned (see guided block)' : 'no SHA-bound report'}</span>
+    return <span><b>{l.team_count}/{l.n}</b> <span className="text-slate-500 text-[10.5px]">CI {ciText(l.team_ci95)} · {REPORT_LABEL[b.key]}</span></span>
+  }
+  return (
+    <table className="w-full text-[12px]">
+      <thead><tr className="text-slate-400 text-left"><th className="font-normal pb-1">Group / policy</th><th className="font-normal">Solo · team successes ({difficulty})</th><th className="font-normal">Paired · team successes ({difficulty})</th></tr></thead>
+      <tbody>{(['certified', 'compact', 'ensemble', 'hrl'] as EvidenceGroup[]).flatMap(g => {
+        const rows = policies.filter(p => [1, 2].some(n => groupOf(p, p.variants[String(n)]) === g))
+        if (!rows.length) return []
+        return [<tr key={g}><td colSpan={3} className="pt-2 text-[10.5px] font-display font-bold uppercase tracking-wider text-cyan/80">{GROUP_TITLE[g]}</td></tr>,
+          ...rows.map(p => (
+            <tr key={`${g}-${p.id}`} className="border-t border-blue/10">
+              <td className="py-1 font-display font-bold" style={{ color: ALGO_COLORS[p.id] }}>{p.label}</td>
+              {[1, 2].map(n => <td key={n} className={p.id === agent && robots === n ? 'bg-cyan/[.08]' : ''}>{groupOf(p, p.variants[String(n)]) === g ? cell(p, n) : <span className="text-slate-700">·</span>}
+                {p.id === agent && robots === n && <span className="ml-1 text-[10px] text-cyan border border-cyan/50 rounded px-1">THIS EPISODE</span>}</td>)}
+            </tr>))]
+      })}</tbody>
+    </table>
+  )
+}
+
 export default function ReportPage() {
   const nav = useNavigate()
   const o = useOmni()
@@ -135,6 +188,8 @@ export default function ReportPage() {
   const [loading, setLoading] = useState(false)
   const [savedReports, setSavedReports] = useState<SavedReportSummary[]>([])
   const [selectedReportId, setSelectedReportId] = useState('')
+  const { policies, policiesError, refreshPolicies } = useSim()
+  useEffect(() => { refreshPolicies() }, [refreshPolicies])
   const load = useCallback((reportId?: string) => {
     setLoading(true)
     Promise.all([api.report(reportId), api.reports(50)])
@@ -200,6 +255,8 @@ export default function ReportPage() {
   const evalRows = rep.evaluation?.rows ?? []
   const tr = rep.training
   const g = rep.guided
+  const episodeChild = !!ep.policy && (ep.policy.runtime_weights === 'online_child' || ep.policy.online_child)
+  const episodeRobots = ep.policy?.num_robots ?? ep.num_robots ?? rep.overview.robots
 
   return (
     <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
@@ -229,6 +286,18 @@ export default function ReportPage() {
               <div key={l} className="flex justify-between border-b border-blue/10 py-0.5"><span className="text-slate-400">{l}</span><span className="text-slate-100 capitalize text-right truncate ml-2">{v}</span></div>
             ))}
           </div>
+        </Panel>
+      </Item>
+
+      {/* 1b · policy identity, telemetry and registry evidence */}
+      <Item className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)' }}>
+        <Panel title="Policy identity" icon={<Bot size={18} />} right={<span className="text-[11px] text-slate-400">recorded at episode start</span>}>
+          <PolicyIdentity p={ep.policy} fallback={ep.agent_label} />
+          {ep.telemetry && (ep.telemetry.hrl || ep.telemetry.ensemble) && <div className="mt-3"><div className="text-[11px] text-slate-400 mb-1">Recorded policy telemetry</div><TelemetryView t={ep.telemetry} /></div>}
+          {!ep.telemetry && ep.policy && (ep.policy.family === 'hrl' || ep.policy.family === 'ensemble') && <div className="text-[11px] text-slate-500 mt-2">HRL option / ensemble vote telemetry is streamed live per tick and is not stored in the episode report.</div>}
+        </Panel>
+        <Panel title="Registry evaluations" icon={<ListChecks size={18} />} right={<span className="text-[11px] text-slate-400">GET /policies · SHA-256-bound reports only · solo and paired kept separate</span>}>
+          {policiesError ? <Empty>Could not load policies: {policiesError}</Empty> : <RegistryEvidence policies={policies} difficulty={ep.difficulty} agent={ep.agent} robots={episodeRobots} />}
         </Panel>
       </Item>
 
@@ -318,7 +387,7 @@ export default function ReportPage() {
           {g && (
             <div className="rounded-lg border p-2.5 mb-3" style={{ borderColor: `${ALGO_COLORS.expected_sarsa_guided}66`, background: `${ALGO_COLORS.expected_sarsa_guided}0d` }}>
               <div className="text-[11px] font-display font-bold uppercase tracking-wider mb-1" style={{ color: ALGO_COLORS.expected_sarsa_guided }}>
-                Active policy · guided Expected SARSA · {g.encoder ?? '—'} · {g.checkpoint_id ?? 'unavailable'}
+                Certified guided baseline (paired) · {g.encoder ?? '—'} · {g.checkpoint_id ?? 'unavailable'}
                 {g.episode_used_guided && <span className="ml-1.5 text-[10px] text-cyan border border-cyan/50 rounded px-1 normal-case">LIVE</span>}
               </div>
               {g.available && g.level ? (
@@ -328,9 +397,10 @@ export default function ReportPage() {
                   {g.level.team_ci95 && <span className="text-slate-400"> · team 95% CI {(100 * g.level.team_ci95[0]).toFixed(1)}–{(100 * g.level.team_ci95[1]).toFixed(1)}%</span>}
                 </div>
               ) : <div className="text-[12px] text-slate-400">{g.reason ?? 'No guided evaluation for this level.'}</div>}
-              {g.episode_used_guided && g.episode_matches_active_checkpoint === true && <div className="text-[11px] text-emerald mt-1">This episode used the active checkpoint's exact Q-table files (SHA-256 match).</div>}
+              {g.episode_used_guided && g.episode_matches_active_checkpoint === true && !episodeChild && ep.policy?.runtime_weights === 'frozen_checkpoint' && <div className="text-[11px] text-emerald mt-1">This episode used the active checkpoint's exact Q-table files (SHA-256 match).</div>}
+              {g.episode_used_guided && g.episode_matches_active_checkpoint === true && episodeChild && ep.policy && <div className="text-[11px] text-amber mt-1">This episode ran an {onlineChildText(ep.policy)}; the parent files match the active checkpoint, the runtime weights are the child's.</div>}
               {g.episode_matches_active_checkpoint === false && <div className="text-[11px] text-danger mt-1">This episode used different Q-table files than the active checkpoint.</div>}
-              {!g.episode_used_guided && <div className="text-[11px] text-slate-500 mt-1">This episode ran a legacy policy; the guided numbers are shown for reference only.</div>}
+              {!g.episode_used_guided && <div className="text-[11px] text-slate-500 mt-1">This episode ran a different policy ({ep.agent_label}); the guided numbers are shown for reference only.</div>}
             </div>
           )}
           <div className="text-[11px] font-display font-bold uppercase tracking-wider text-cyan/80 mb-1">Legacy se-1.3 fixed-seed evaluation · {rep.evaluation?.suite ?? '—'} · {rep.evaluation?.difficulty} · greedy</div>

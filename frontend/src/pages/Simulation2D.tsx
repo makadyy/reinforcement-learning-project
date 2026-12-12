@@ -3,6 +3,7 @@ import { pct, useSim } from '../stores/sim'
 import { useOmni } from '../stores/omni'
 import { EventList, GridMap } from '../components/hud'
 import { Item, Num, Stagger } from '../components/ui'
+import { PolicyHud, SimConfigCompact } from '../components/policy'
 
 /** Standalone 2D simulator (03_simulation_2d.png) — pure SVG/DOM, works without WebGL. */
 function Metric({ label, value, color }: { label: string; value: React.ReactNode; color: string }) {
@@ -15,7 +16,7 @@ function Metric({ label, value, color }: { label: string; value: React.ReactNode
 }
 
 export default function Simulation2D() {
-  const { layout, snapshot, trails, session, status, control, config, configure, events, selectedRobot, agents } = useSim()
+  const { layout, snapshot, trails, session, status, control, config, configure, events, selectedRobot } = useSim()
   const omni = useOmni()
   const running = status === 'running'
   return (
@@ -25,7 +26,7 @@ export default function Simulation2D() {
         <span className="text-[12px] text-slate-400">16 × 16 warehouse · same backend snapshots as 3D · no WebGL required</span>
         <span className="ml-auto chip capitalize">{snapshot?.difficulty ?? config?.difficulty ?? '—'} · seed {snapshot?.seed ?? '—'}</span>
       </Item>
-      <div className="flex-1 min-h-0 grid gap-4" style={{ gridTemplateColumns: '210px minmax(0,1fr) 250px' }}>
+      <div className="flex-1 min-h-0 grid gap-4" style={{ gridTemplateColumns: '230px minmax(0,1fr) 270px' }}>
         {/* left: metrics + controls */}
         <Item className="flex flex-col gap-3">
           <Metric label="Total Reward" color="#18e7ff" value={<Num value={snapshot?.team_reward} format={v => v.toFixed(1)} />} />
@@ -42,11 +43,7 @@ export default function Simulation2D() {
             </div>
             <label className="text-[12px] text-slate-400 mt-3 flex justify-between">Speed <b className="text-white">{config?.speed ?? 4} ticks/s</b></label>
             <input type="range" className="neon w-full" min={1} max={20} value={config?.speed ?? 4} onChange={e => configure({ speed: +e.target.value })} />
-            <label className="text-[12px] text-slate-400 block mt-2">Policy
-              <select className="neon w-full mt-1" value={config?.agent ?? 'ensemble'} onChange={e => configure({ agent: e.target.value })}>
-                {agents.map(a => <option key={a.id} value={a.id} disabled={!a.trained}>{a.label}{a.trained ? '' : ' (untrained)'}</option>)}
-              </select>
-            </label>
+            <div className="mt-2"><SimConfigCompact /></div>
           </div>
         </Item>
         {/* center: the grid */}
@@ -57,7 +54,12 @@ export default function Simulation2D() {
           </div>
         </Item>
         {/* right: event log */}
-        <Item className="panel p-3.5 flex flex-col min-h-0">
+        <Item className="flex flex-col gap-3 min-h-0">
+        <div className="panel p-3.5 max-h-[45%] overflow-auto scroll-thin">
+          <h3 className="panel-title mb-2">Policy</h3>
+          <PolicyHud compact />
+        </div>
+        <div className="panel p-3.5 flex flex-col min-h-0 flex-1">
           <h3 className="panel-title mb-2.5">Event Log</h3>
           <div className="flex-1 overflow-auto scroll-thin pr-1"><EventList events={events} limit={40} /></div>
           <div className="border-t border-blue/20 mt-2 pt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-300">
@@ -66,6 +68,7 @@ export default function Simulation2D() {
             ))}
             <span className="col-span-2 flex items-center gap-1.5"><span className="w-4 h-[3px] bg-cyan rounded" /> confirmed robot movement trail</span>
           </div>
+        </div>
         </Item>
       </div>
     </Stagger>

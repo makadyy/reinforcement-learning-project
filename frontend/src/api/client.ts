@@ -22,12 +22,46 @@ export type Session = {
   avg_reward: number | null; deliveries: number; online_updates: number;
   /** Identity of the policy the running/last episode actually loaded (backend source of truth). */
   loaded_policy?: LoadedPolicy | null
+  /** Adaptive-difficulty controller state; null when adaptive difficulty is off. */
+  adaptive?: AdaptiveState | null
+  /** e.g. "Difficulty set to hard; it takes effect from the next episode." */
+  config_notice?: string | null
+  online_lineage?: OnlineLineage | null
 }
 export type LoadedPolicy = {
   agent: string; label: string; encoder: string; online_child: boolean
-  checkpoint_id?: string; policy_pair_id?: string | null; sha256_by_robot?: Record<string, string>
-  training_seed?: number; training_episodes?: number; online_child_id?: string | null
+  family?: string | null; num_robots?: number
+  checkpoint_id?: string | null; policy_pair_id?: string | null
+  /** SHA-256 of the FROZEN PARENT checkpoint files (runtime weights may differ for an online child). */
+  sha256_by_robot?: Record<string, string> | null
+  certified_baseline?: boolean
+  training_seed?: number | null; training_episodes?: number | null; online_child_id?: string | null
+  runtime_weights?: 'frozen_checkpoint' | 'online_child'
+  child_updates?: number; child_fingerprint?: string | null; parent_fingerprint?: string | null
+  /** Measured: true only when the child's live Q fingerprint equals the frozen parent's. */
+  weights_identical_to_parent?: boolean
 }
+export type OnlineLineage = {
+  child_id: string; parent_checkpoint: string; parent_checkpoint_id: string | null; parent_sha256?: string | null
+  parent_sha256_by_robot?: Record<string, string> | null; algorithm?: string | null; num_robots: number
+  created_at_utc: string; episodes: number; updates: number; last_saved_at_utc?: string; last_saved_paths?: string[]
+}
+export type AdaptiveRolling = { episodes: number; success_rate: number | null; avg_reward: number | null; completion: number | null }
+export type AdaptiveState = {
+  current: string; pending_next: string | null; rolling: AdaptiveRolling; cooldown_remaining: number
+  min_observations: number; window: number
+  last_decision: { current: string; next: string | null; reason: string; rolling: AdaptiveRolling } | null
+  transitions: { from: string; to: string; reason: string; rolling: AdaptiveRolling }[]
+  thresholds: { up_success: number; up_completion: number; down_success: number; down_completion: number }
+  applies: string
+}
+/** Per-tick policy telemetry from the WebSocket "tick" message. */
+export type EnsembleTelemetry = { strategy: string | null; member_actions: (string | null)[]; action: string; unseen_state: boolean }
+export type HrlTelemetry = {
+  option: string; option_step: number; manager_state: number; last_termination: string | null
+  options_started: number; manager_updates: number; worker_updates: number
+}
+export type Telemetry = { ensemble?: Record<string, EnsembleTelemetry>; hrl?: Record<string, HrlTelemetry> }
 export type SimConfig = {
   agent: string; difficulty: string; num_robots: number; speed: number; online_learning: boolean; adaptive_difficulty: boolean;
 }
@@ -41,12 +75,75 @@ export type GuidedCheckpointMeta = {
   training_seed: number; training_episodes: number; alpha: number; gamma: number
   q_table_size_by_robot: Record<string, number>; sha256_by_robot: Record<string, string>; legacy_unpaired_metadata: boolean
 }
-export type AgentInfo = {
-  id: string; label: string; trained: boolean; q_table_size: number | null; episodes: number | null; reason: string | null
-  encoder?: string; online_learning_supported?: boolean; checkpoint?: GuidedCheckpointMeta
-  /** Set when the policy only runs with this many robots (the guided pair needs 2). */
-  required_num_robots?: number | null
+export type EvaluationStatus = 'final_holdout' | 'promotion_gate' | 'development' | 'not_evaluated' | 'none'
+/** One (policy, robot count) variant from the backend model registry. */
+export type Variant = {
+  available: boolean; reason: string | null; checkpoint_id: string | null; encoder: string | null; family: string
+  sha256_by_robot: Record<string, string> | null; certified_baseline: boolean
+  online_learning_supported: boolean; adaptive_difficulty_supported: boolean; evaluation_status: EvaluationStatus | string
 }
+export type AgentInfo = {
+  id: string; label: string; family?: string
+  /** Available for the CURRENT config.num_robots. Use variants[n] for other robot counts. */
+  trained: boolean; reason: string | null
+  encoder?: string | null; online_learning_supported?: boolean; adaptive_difficulty_supported?: boolean
+  checkpoint?: Partial<GuidedCheckpointMeta> & { members?: Record<string, { checkpoint_id: string; sha256_by_robot: Record<string, string>; encoder: string }>; strategy?: string; options_version?: string }
+  supported_robot_counts?: number[]
+  /** Set when the policy only runs with this many robots. */
+  required_num_robots?: number | null
+  variants?: Record<string, Variant>
+  evaluation_status?: EvaluationStatus | string
+  /** legacy fields (no longer sent by the registry-driven API) */
+  q_table_size?: number | null; episodes?: number | null
+}
+/** Variant of a policy for a robot count, or null when the backend did not report it. */
+export const variantOf = (a: AgentInfo | PolicyRow | undefined, n: number): Variant | null => a?.variants?.[String(n)] ?? null
+
+/** GET /policies evaluation level (compact_rl.summarize / guided_rl.evaluate). Fields are optional per family. */
+export type PolicyEvalLevel = {
+  n: number; team_count: number; team: number; team_ci95?: [number, number]
+  robot_1_count?: number; robot_1?: number; robot_1_ci95?: [number, number]
+  robot_2_count?: number; robot_2?: number; robot_2_ci95?: [number, number]
+  avg_return?: number; throughput_deliveries_per_100_steps?: number; collisions?: number; deadlock_episodes?: number
+  energy_failures?: number; idle_ticks_per_episode?: number; reservation_conflicts_resolved?: number; mean_steps?: number
+  fairness_gap_pp?: number | null; advice_agreement?: number; delivery_completion?: number
+}
+export type PolicyEvalReport = { seed_start: number; episodes_per_level: number; levels: Partial<Record<'easy' | 'medium' | 'hard', PolicyEvalLevel>> }
+export type PolicyEvaluation = {
+  evaluation_kind: string | null; checkpoint_id: string | null
+  development?: PolicyEvalReport | null; promotion_gate?: PolicyEvalReport | null; final?: PolicyEvalReport | null
+  development_binding?: ReportBinding | null; promotion_gate_binding?: ReportBinding | null; final_binding?: ReportBinding | null
+}
+export type PolicyVariant = Variant & { evaluation?: PolicyEvaluation }
+export type PolicyRow = { id: string; label: string; family: string; supported_robot_counts: number[]; variants: Record<string, PolicyVariant> }
+export type SeedSplits = { schema_version: number; description: string; splits: Record<string, { start: number; per_level: number; use: string }> }
+
+/* ---------------------------------------------------------------- training jobs (backend processes) */
+export type TrainRequest = {
+  kind: 'train'; family: 'compact' | 'hrl'; algorithm?: 'q_learning' | 'sarsa' | 'expected_sarsa'
+  num_robots: 1 | 2; episodes: number; seed: number; alpha: number; gamma: number; schedule: string
+}
+export type EvalSplit = 'development' | 'promotion_gate' | 'final_holdout_v2'
+export type EvalRequest =
+  | { kind: 'evaluate'; family?: 'compact' | 'hrl'; checkpoint: string; split: EvalSplit }
+  | { kind: 'evaluate'; ensemble: 'q_average' | 'majority_vote'; members: string[]; split: EvalSplit }
+export type JobStatus = 'queued' | 'running' | 'paused' | 'succeeded' | 'failed' | 'cancelled'
+export type JobEpisode = { episode?: number; done: number; total: number; success: boolean | number; return: number; difficulty?: string; q_rows?: number; elapsed_s?: number; [k: string]: any }
+export type TrainingJob = {
+  id: string; request: Record<string, any> & { kind: 'train' | 'evaluate' }; status: JobStatus
+  created_at: string; started_at?: string | null; finished_at?: string | null; error?: string | null
+  result?: { checkpoint_dir: string; meta: Record<string, any> } | { report: string; summary: Record<string, { team_count: number; n: number; team_ci95: [number, number] }> } | null
+  progress: { done: number; total: number | null; last: JobEpisode | null; curve: { episode: number; success_rate: number; avg_return: number }[]; recent: JobEpisode[] }
+  events: { event: string; path?: string; elapsed_s?: number }[]
+  log_tail: string
+}
+export type Candidate = { name: string; path: string; algorithm: string | null; encoder: string | null; num_robots: number; training_episodes: number | null; training_seed: number | null; reports: string[] }
+export type PromoteRequest = {
+  policy_id: string; num_robots: 1 | 2; checkpoint: string; development_report: string; promotion_gate_report: string
+  final_report?: string; confirm: boolean
+}
+export type PromoteResult = { eligible: boolean; promoted: boolean; reasons: string[]; manifest?: Record<string, any> }
+
 /** One level of guided_rl.evaluate(): exact counts, rates and Wilson 95% intervals. */
 export type GuidedEvalLevel = {
   n: number; team_count: number; robot_1_count: number; robot_2_count: number
@@ -78,25 +175,42 @@ export type Results = { training_curves: any; evaluation: any; legacy_encoder?: 
 
 const API = '/api/v1'
 
+/** Error carrying the backend's {detail:{code,message}} (e.g. 409 VARIANT_UNAVAILABLE). */
+export class ApiError extends Error {
+  status: number
+  code: string | null
+  constructor(message: string, status: number, code: string | null) { super(message); this.status = status; this.code = code }
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...init })
   if (!r.ok) {
     const body = await r.json().catch(() => ({}))
-    throw new Error(body?.detail?.message ?? `Request failed (${r.status})`)
+    const d = body?.detail
+    const msg = typeof d === 'string' ? d : d?.message ?? (Array.isArray(d) ? d.map((x: any) => x?.msg).filter(Boolean).join('; ') : null)
+    throw new ApiError(msg || `Request failed (${r.status})`, r.status, d?.code ?? null)
   }
   return r.json()
 }
+const post = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) })
 
 export const api = {
   config: () => req<{ layout: Layout; extensions: Record<string, { status: string; note?: string }> }>('/config'),
   agents: () => req<{ agents: AgentInfo[] }>('/agents'),
+  policies: () => req<{ policies: PolicyRow[]; seed_splits: SeedSplits }>('/policies'),
   results: () => req<Results>('/results'),
-  configure: (c: Partial<SimConfig>) => req<SimConfig>('/simulation/configure', { method: 'POST', body: JSON.stringify(c) }),
+  configure: (c: Partial<SimConfig>) => req<SimConfig>('/simulation/configure', post(c)),
   control: (a: 'start' | 'pause' | 'resume' | 'reset' | 'step') => req<any>(`/simulation/${a}`, { method: 'POST' }),
-  command: (text: string) => req<{ reply: string; action: string | null; intent?: string | null; ui?: UiCommand | null }>('/assistant/command', { method: 'POST', body: JSON.stringify({ text }) }),
+  command: (text: string) => req<{ reply: string; action: string | null; intent?: string | null; ui?: UiCommand | null }>('/assistant/command', post({ text })),
   report: (reportId?: string) => req<PerformanceReport>(`/report${reportId ? `?report_id=${encodeURIComponent(reportId)}` : ''}`),
   reports: (limit = 30) => req<{ reports: SavedReportSummary[]; count: number }>(`/reports?limit=${limit}`),
   commands: () => req<{ commands: { name: string; group: string; examples: string[] }[] }>('/assistant/commands'),
+  jobs: () => req<{ jobs: TrainingJob[]; max_running: number; note?: string }>('/training/jobs'),
+  job: (id: string) => req<TrainingJob>(`/training/jobs/${encodeURIComponent(id)}`),
+  submitJob: (r: TrainRequest | EvalRequest) => req<TrainingJob>('/training/jobs', post(r)),
+  controlJob: (id: string, action: 'pause' | 'resume' | 'cancel') => req<TrainingJob>(`/training/jobs/${encodeURIComponent(id)}/${action}`, { method: 'POST' }),
+  candidates: () => req<{ candidates: Candidate[] }>('/training/candidates'),
+  promote: (r: PromoteRequest) => req<PromoteResult>('/training/promote', post(r)),
 }
 
 /** What a voice/text command asks the UI to show (from POST /assistant/command). */
@@ -137,6 +251,11 @@ export type PerformanceReport = {
     packages_total: number; packages_delivered: number; packages_overdue: number
     packages: Snapshot['packages']; robots: ReportRobot[]; events: Record<string, number>
     timeline: { step: number; type: string; message: string; robot_id: string | null }[]
+    /** loaded_policy identity captured when the episode started (parent/child lineage). */
+    policy?: LoadedPolicy | null
+    /** Present only if the backend recorded per-tick telemetry for this episode. */
+    telemetry?: Telemetry | null
+    num_robots?: number
   }
   summary: { text: string; speech: string; success: boolean }
   overview: { agent: string; difficulty: string; seed: number; robots: number; online_learning: boolean; adaptive_difficulty: boolean; max_steps: number; wall_seconds: number }
@@ -161,8 +280,41 @@ export type GuidedReportBlock = {
   episode_matches_active_checkpoint?: boolean | null
 }
 
-/** true/false when the live sim's loaded guided Q-tables do/don't match the displayed checkpoint; null if not comparable. */
-export function liveMatch(meta: GuidedCheckpointMeta | null | undefined, loaded: LoadedPolicy | null | undefined): boolean | null {
-  if (!meta || !loaded || loaded.agent !== 'expected_sarsa_guided' || !loaded.sha256_by_robot) return null
-  return ['robot_1', 'robot_2'].every(r => loaded.sha256_by_robot?.[r] === meta.sha256_by_robot[r])
+export type LiveMatch = true | false | 'online_child' | null
+
+/**
+ * Compare the live sim's loaded policy with a checkpoint's files.
+ *  true           runtime weights ARE the frozen checkpoint and every robot's SHA-256 matches
+ *  false          a different checkpoint (parent SHA differs)
+ *  'online_child' the parent files match but the sim runs an online-learning child: never an exact match
+ *  null           not comparable (other policy, nothing loaded yet)
+ */
+export function liveMatch(meta: { sha256_by_robot?: Record<string, string> | null } | null | undefined, loaded: LoadedPolicy | null | undefined,
+  agentId = 'expected_sarsa_guided'): LiveMatch {
+  const want = meta?.sha256_by_robot
+  if (!want || !loaded || loaded.agent !== agentId || !loaded.sha256_by_robot) return null
+  const keys = Object.keys(want)
+  const parentMatches = keys.length > 0 && keys.every(r => loaded.sha256_by_robot?.[r] === want[r])
+    && Object.keys(loaded.sha256_by_robot).length === keys.length
+  if (!parentMatches) return false
+  const child = loaded.runtime_weights === 'online_child' || loaded.online_child
+  if (child) return 'online_child'
+  // An exact match is claimed only when the backend says the runtime weights are the frozen files.
+  return loaded.runtime_weights === 'frozen_checkpoint' ? true : null
+}
+
+/** "online child of ft51b · 42 updates · weights differ (measured)" — only measured claims. */
+export function onlineChildText(p: LoadedPolicy): string {
+  const ups = p.child_updates
+  const u = ups == null ? 'update count not recorded' : `${ups.toLocaleString()} update${ups === 1 ? '' : 's'}`
+  const w = p.child_fingerprint == null ? 'weight identity not measured'
+    : p.weights_identical_to_parent ? 'weights identical to parent (measured)' : 'weights differ from parent (measured)'
+  return `online child${p.online_child_id ? ` ${p.online_child_id}` : ''} of ${p.checkpoint_id ?? 'unknown checkpoint'} · ${u} · ${w}`
+}
+
+/** One-line identity of the loaded policy: checkpoint (frozen) or online-child lineage. */
+export function policyIdentityText(p: LoadedPolicy | null | undefined): string {
+  if (!p) return 'no policy loaded yet'
+  const head = `${p.label} · ${p.num_robots === 1 ? 'solo' : p.num_robots === 2 ? 'paired' : '?'} · ${p.encoder}`
+  return p.runtime_weights === 'online_child' || p.online_child ? `${head} · ${onlineChildText(p)}` : `${head} · frozen checkpoint ${p.checkpoint_id ?? '—'}`
 }

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Box, Layers, Network, Workflow } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Layout, RobotView, SimEvent, Snapshot } from '../api/client'
+import { variantOf, type Layout, type RobotView, type SimEvent, type Snapshot } from '../api/client'
 import { ROBOT_COLORS, useSim } from '../stores/sim'
 import { Dot, Num } from './ui'
 
@@ -183,28 +183,25 @@ export function EventList({ events, limit = 30, compact = false }: { events: Sim
 /* ================================================================ bonus / extension tiles (04_omni_voice_assistant) */
 export function BonusTiles() {
   const { extensions, config, configure, agents } = useSim()
-  // Online-learning eligibility comes from the backend (legacy single policies + guided pair).
-  const singles = agents.filter(agent => agent.online_learning_supported).map(agent => agent.id)
-  const hasSinglePolicy = agents.some(agent => singles.includes(agent.id) && agent.trained)
-  const enableOnline = () => {
-    if (config?.online_learning) {
-      configure({ online_learning: false })
-      return
-    }
-    if (config?.agent && singles.includes(config.agent)) {
-      configure({ online_learning: true })
-      return
-    }
-    const firstTrained = agents.find(agent => singles.includes(agent.id) && agent.trained)
-    if (firstTrained) configure({ agent: firstTrained.id, online_learning: true })
-  }
+  // Availability comes from the backend registry for the CURRENT policy and robot count.
+  // The policy is never switched automatically: if the selected variant cannot learn online, the tile is disabled.
+  const n = config?.num_robots ?? 2
+  const cv = variantOf(agents.find(agent => agent.id === config?.agent), n)
+  const onlineOk = !!cv?.available && !!cv?.online_learning_supported
+  const hrl = variantOf(agents.find(agent => agent.id === 'hierarchical_smdp'), n)
+  const hrlAny = agents.find(agent => agent.id === 'hierarchical_smdp')?.supported_robot_counts ?? []
+  const enableOnline = () => { configure({ online_learning: !config?.online_learning }) }
   const tiles: { k: string; t: string; icon: ReactNode; c: string; state: string; stateColor: string; onClick?: () => void; title: string }[] = [
     { k: 'multi_agent', t: 'Multi-Agent', icon: <Network size={30} />, c: '#28e8a1', state: 'PARTIAL', stateColor: '#ffb648', title: extensions.multi_agent?.note ?? '2 robots, shared policy' },
-    { k: 'online_learning', t: 'Online RL', icon: <Box size={30} />, c: '#18e7ff', state: config?.online_learning ? 'PARTIAL · ON' : hasSinglePolicy ? 'PARTIAL · OFF' : 'TRAIN FIRST', stateColor: config?.online_learning ? '#18e7ff' : hasSinglePolicy ? '#7b8bb5' : '#ffb648',
-      onClick: config?.online_learning || hasSinglePolicy ? enableOnline : undefined, title: 'Online updates require a valid paired single policy: Guided Expected SARSA (se-2.1) or a legacy Q-Learning, SARSA or Expected SARSA checkpoint. Updates go to an isolated child; the frozen checkpoint is never modified. Pause before changing modes.' },
+    { k: 'online_learning', t: 'Online RL', icon: <Box size={30} />, c: '#18e7ff', state: config?.online_learning ? 'ON' : onlineOk ? 'OFF' : 'UNAVAILABLE', stateColor: config?.online_learning ? '#18e7ff' : onlineOk ? '#7b8bb5' : '#ffb648',
+      onClick: config?.online_learning || onlineOk ? enableOnline : undefined,
+      title: onlineOk || config?.online_learning ? 'Updates go to an isolated online child; the frozen checkpoint is never modified. Pause before changing modes.' : `Selected variant cannot learn online: ${cv?.reason ?? 'not supported'}` },
     { k: 'adaptive_environment', t: 'Adaptive Env', icon: <Layers size={30} />, c: '#ffb648', state: config?.adaptive_difficulty ? 'PARTIAL · ON' : 'PARTIAL · OFF', stateColor: config?.adaptive_difficulty ? '#28e8a1' : '#7b8bb5',
       onClick: () => configure({ adaptive_difficulty: !config?.adaptive_difficulty }), title: 'Live episode-boundary adaptation is available; controlled paired experiments and validated hysteresis evidence are not complete.' },
-    { k: 'hierarchical_rl', t: 'Hierarchical RL', icon: <Workflow size={30} />, c: '#c45cff', state: 'NOT BUILT', stateColor: '#7b8bb5', title: 'Not implemented in this build' },
+    { k: 'hierarchical_rl', t: 'Hierarchical RL', icon: <Workflow size={30} />, c: '#c45cff',
+      state: config?.agent === 'hierarchical_smdp' ? 'ACTIVE' : hrl?.available ? 'AVAILABLE' : hrlAny.length ? (hrlAny[0] === 1 ? 'SOLO ONLY' : 'PAIRED ONLY') : 'NO CHECKPOINT',
+      stateColor: config?.agent === 'hierarchical_smdp' ? '#28e8a1' : hrl?.available ? '#c45cff' : '#7b8bb5',
+      title: hrl?.available ? `Options/SMDP checkpoint ${hrl.checkpoint_id ?? ''} available for ${n} robot(s); select it in Settings.` : hrl?.reason ?? 'Not reported by the API' },
   ]
   return (
     <div className="grid grid-cols-4 gap-3">

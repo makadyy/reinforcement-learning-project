@@ -1,9 +1,11 @@
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { BrainCircuit } from 'lucide-react'
 import { pct, useSim } from '../stores/sim'
-import { liveMatch, type GuidedArtifacts, type GuidedEvalLevel, type LoadedPolicy, type ReportBinding } from '../api/client'
+import { liveMatch, onlineChildText, type GuidedArtifacts, type GuidedEvalLevel, type LoadedPolicy, type ReportBinding } from '../api/client'
 import { ALGO_COLORS, ALGO_LABELS, MultiLine } from '../components/charts'
 import { Chip, Empty, Item, Panel, Stagger } from '../components/ui'
+import { ModelInventory } from '../components/evidence'
+import { TrainingManagement } from '../components/trainingJobs'
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const LEVEL_COLORS: Record<string, string> = { easy: '#28e8a1', medium: '#ffb648', hard: '#ff4d70' }
@@ -81,6 +83,7 @@ function GuidedSection({ g, loaded }: { g: GuidedArtifacts | undefined; loaded: 
           <div className="mt-2 text-[12px]">
             {match === true && <span className="text-emerald">Live simulation is running these exact Q-table files (SHA-256 match).</span>}
             {match === false && <span className="text-danger">Live simulation loaded different Q-table files than shown here.</span>}
+            {match === 'online_child' && loaded && <span className="text-amber">Live simulation runs an {onlineChildText(loaded)}. Not an exact checkpoint match.</span>}
             {match === null && <span className="text-slate-500">Live check: start a simulation with this policy to confirm the loaded files.</span>}
           </div>
           <p className="text-[11.5px] text-slate-500 mt-2">The route-advisor action is one input feature. The learned Q-tables choose every action; the advisor never overrides them.
@@ -128,7 +131,8 @@ function GuidedSection({ g, loaded }: { g: GuidedArtifacts | undefined; loaded: 
 }
 
 export default function TrainingPage() {
-  const { results, agents, session } = useSim()
+  const { results, agents, session, config, policies, policiesError, refreshPolicies, refreshAgents } = useSim()
+  useEffect(() => { refreshPolicies(); refreshAgents() }, [refreshPolicies, refreshAgents])
   const curves = results?.training_curves?.curves as Record<string, any[]> | undefined
   const tc = results?.training_curves
   const ev = results?.evaluation?.evaluation as Record<string, Record<string, any>> | undefined
@@ -154,13 +158,22 @@ export default function TrainingPage() {
       </Item>
       <Item>
         <div className="rounded-xl border border-amber/40 bg-amber/[.06] px-4 py-2.5 text-[12.5px] text-slate-300">
-          <b className="text-amber">Training runs from the command line only.</b> This page never starts or simulates training; it shows saved files linked from
-          <code className="mx-1">experiments/omnistock_rl/active_checkpoint.json</code>.
-          Train: <code>python -m app.training.guided_rl train …</code> · evaluate on development seeds 960000–989999 ·
-          promote: <code>python -m app.services.guided_registry RUN_DIR DEV_REPORT</code>. Online learning in the Simulation page only changes an isolated in-memory child copy.
+          <b className="text-amber">Training runs as backend jobs, not in the browser.</b> The forms below submit jobs to the API
+          (<code>POST /api/v1/training/jobs</code>); each job is a separate backend process and this page only renders the progress files it reports.
+          New checkpoints are candidates until they pass the hash-bound promotion gate. Seed splits: development (tuning), promotion gate (once per candidate), final holdout v2 (once, after tuning).
+          Online learning in the Simulation page only changes an isolated child copy.
         </div>
       </Item>
+      <Item className="flex items-center gap-3 mt-1">
+        <h2 className="font-display font-bold text-[18px] text-slate-200">Certified guided baseline · ft51b (paired)</h2>
+      </Item>
       <GuidedSection g={results?.guided_rl} loaded={session?.loaded_policy} />
+      <Item className="flex items-center gap-3 mt-2"><h2 className="font-display font-bold text-[18px] text-slate-200">Model inventory</h2>
+        <span className="text-[12.5px] text-slate-500">every policy × solo/paired from GET /policies · counts shown only for SHA-256-bound reports</span>
+        <button className="btn-neon !py-1 !px-2.5 !text-[12px] ml-auto" onClick={() => { refreshPolicies(); refreshAgents() }}>Refresh</button></Item>
+      <Item><Panel pad><ModelInventory policies={policies} error={policiesError} /></Panel></Item>
+      <Item className="flex items-center gap-3 mt-2"><h2 className="font-display font-bold text-[18px] text-slate-200">Training management</h2></Item>
+      <Item className="flex flex-col gap-4"><TrainingManagement /></Item>
       <Item className="flex items-center gap-3 mt-2">
         <h2 className="font-display font-bold text-[18px] text-slate-300">Legacy {legacy} runs</h2>
         <span className="text-[12.5px] text-slate-500">{tc ? `${tc.episodes.toLocaleString()} episodes per algorithm · 2 independent robot Q-tables + team reward · ε floor 0.08 · not the active guided checkpoint` : 'no legacy training results'}</span>
@@ -171,7 +184,7 @@ export default function TrainingPage() {
         <Panel title={`Legacy ${legacy} · deliveries / episode`}><>{keys.length ? <MultiLine data={del} keys={keys} /> : <Empty>No legacy curves.</Empty>}</></Panel>
       </Item>
       <Item className="grid gap-4" style={{ gridTemplateColumns: '1fr 1.4fr' }}>
-        <Panel title="Checkpoints">
+        <Panel title={`Registry checkpoints · ${config?.num_robots === 1 ? 'solo' : config?.num_robots === 2 ? 'paired' : '—'} (configured robot count)`}>
           <table className="w-full text-[13.5px]">
             <thead className="text-slate-400 text-left"><tr><th className="py-1.5">Agent</th><th>Encoder</th><th>Status</th><th>Episodes</th><th>Q rows</th></tr></thead>
             <tbody>{agents.map(a => (
@@ -179,8 +192,8 @@ export default function TrainingPage() {
                 <td className="py-2 font-semibold" style={{ color: ALGO_COLORS[a.id] }}>{a.label}</td>
                 <td className="text-slate-400">{a.encoder ?? '—'}</td>
                 <td>{a.trained ? <span className="text-emerald">ready</span> : <span className="text-danger">unavailable</span>}</td>
-                <td>{a.episodes?.toLocaleString() ?? (a.id.startsWith('ensemble') ? 'members' : '—')}</td>
-                <td>{a.q_table_size?.toLocaleString() ?? '—'}</td>
+                <td>{a.checkpoint?.training_episodes?.toLocaleString() ?? (a.checkpoint?.members ? 'members' : '—')}</td>
+                <td>{a.checkpoint?.q_table_size_by_robot ? Object.values(a.checkpoint.q_table_size_by_robot).map(v => v.toLocaleString()).join(' / ') : '—'}</td>
               </tr>))}</tbody>
           </table>
         </Panel>

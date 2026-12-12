@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChartNoAxesCombined } from 'lucide-react'
 import { fmt, pct, ROBOT_COLORS, useSim } from '../stores/sim'
 import { AlgoBars, ALGO_COLORS, ALGO_LABELS, TrendChart } from '../components/charts'
 import { EVENT_COLOR, EventList } from '../components/hud'
 import { Empty, Item, Panel, Stagger, Tabs } from '../components/ui'
 import type { GuidedArtifacts } from '../api/client'
+import { EvidenceSection, GROUP_TITLE, type EvidenceGroup } from '../components/evidence'
+import { policyIdentityText } from '../api/client'
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const GUIDED = 'expected_sarsa_guided'
@@ -16,7 +18,7 @@ function GuidedMetrics({ g, robots }: { g: GuidedArtifacts | undefined; robots?:
   const kind = g?.manifest?.evaluation_kind === 'final_holdout' ? 'final held-out' : 'development'
   const cols: [string, 'team' | 'robot_1' | 'robot_2'][] = robots ? [['Robot 1', 'robot_1'], ['Robot 2', 'robot_2']] : [['Team', 'team'], ['Robot 1', 'robot_1'], ['Robot 2', 'robot_2']]
   return (
-    <Panel title={<span><span style={{ color: ALGO_COLORS[GUIDED] }}>Active policy · {ALGO_LABELS[GUIDED]}</span>{meta ? ` · ${meta.checkpoint_id}` : ''}</span>}
+    <Panel title={<span><span style={{ color: ALGO_COLORS[GUIDED] }}>Certified baseline · {ALGO_LABELS[GUIDED]} · paired</span>{meta ? ` · ${meta.checkpoint_id}` : ''}</span>}
       right={<span className="text-[11.5px] text-slate-400">{ev ? `${kind} evaluation · ${ev.episodes_per_level} seeds/level from ${ev.seed_start} · greedy · encoder ${meta?.encoder ?? '—'}` : ''}</span>}>
       {!ev ? <Empty>{g?.checkpoint.reason ?? g?.errors.join(' · ') ?? 'No guided evaluation report.'}</Empty> : (
         <table className="w-full text-[13px]">
@@ -34,12 +36,13 @@ function GuidedMetrics({ g, robots }: { g: GuidedArtifacts | undefined; robots?:
     </Panel>)
 }
 
-type Tab = 'performance' | 'robots' | 'events'
+type Tab = 'performance' | 'policies' | 'robots' | 'events'
 const ALGOS = ['q_learning', 'sarsa', 'expected_sarsa']
 
 /** Analytics (05_training_analytics.png). Training curves, fixed-seed evaluation and the live session are kept separate. */
 export default function AnalyticsPage() {
-  const { results, snapshot, session, events } = useSim()
+  const { results, snapshot, session, events, policies, policiesError, refreshPolicies } = useSim()
+  useEffect(() => { refreshPolicies() }, [refreshPolicies])
   const guided = results?.guided_rl
   const [tab, setTab] = useState<Tab>('performance')
   const [algo, setAlgo] = useState('expected_sarsa')
@@ -58,7 +61,7 @@ export default function AnalyticsPage() {
     <Stagger className="frame min-h-full min-w-[1100px] p-4 flex flex-col gap-4">
       <Item className="flex items-center gap-4">
         <h1 className="font-display font-bold text-[24px] flex items-center gap-2.5"><ChartNoAxesCombined className="text-cyan" /> Analytics</h1>
-        <Tabs id="analytics" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Performance' }, { id: 'robots', label: 'Robots' }, { id: 'events', label: 'Events' }]} />
+        <Tabs id="analytics" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Performance' }, { id: 'policies', label: 'Policy evaluations' }, { id: 'robots', label: 'Robots' }, { id: 'events', label: 'Events' }]} />
         {tab === 'performance' && (
           <div className="ml-auto flex gap-1.5">
             <span className="text-[12px] text-slate-500 self-center mr-1">legacy se-1.3:</span>
@@ -95,6 +98,19 @@ export default function AnalyticsPage() {
         </Item>
       </>)}
 
+      {tab === 'policies' && (<>
+        <Item className="text-[12.5px] text-slate-400">Source: <code>GET /api/v1/policies</code>. Solo and paired variants are separate experiments and are never mixed in one chart; counts appear only for reports whose checkpoint identity is SHA-256-bound to the variant's files.
+          {policiesError && <span className="text-danger"> Could not load policies: {policiesError}</span>}</Item>
+        {(['certified', 'compact', 'ensemble', 'hrl'] as EvidenceGroup[]).map(g => (
+          <Item key={g} className="flex flex-col gap-2">
+            <div className="text-[12px] font-display font-bold uppercase tracking-wider text-slate-300">{GROUP_TITLE[g]}</div>
+            {g === 'certified' && <GuidedMetrics g={guided} />}
+            <EvidenceSection group={g} policies={policies} />
+          </Item>
+        ))}
+        <Item className="text-[12px] text-slate-500">Legacy se-1.3 results are on the Performance tab, labelled legacy; they use a different encoder and seed suite.</Item>
+      </>)}
+
       {tab === 'robots' && (
         <Item className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><GuidedMetrics g={guided} robots /></div>
@@ -116,7 +132,7 @@ export default function AnalyticsPage() {
           <Panel title="Legacy se-1.3 · Per-robot success in evaluation" className="col-span-2" right={<span className="text-[11.5px] text-slate-400">share of robots that finished all packages · {diff}</span>}>
             {ev ? <AlgoBars data={Object.entries(ev).map(([k, v]) => ({ key: k, name: ALGO_LABELS[k], value: +(100 * v[diff].robot_success_rate).toFixed(1) }))} /> : <Empty>No evaluation results.</Empty>}
           </Panel>
-          <Panel title="Live session" className="col-span-2" right={<span className="text-[11.5px] text-slate-400">policy in use: {session?.loaded_policy ? `${session.loaded_policy.label} · ${session.loaded_policy.encoder}${session.loaded_policy.checkpoint_id ? ` · ${session.loaded_policy.checkpoint_id}` : ''}${session.loaded_policy.online_child ? ' · online child' : ''}` : '—'}</span>}>
+          <Panel title="Live session" className="col-span-2" right={<span className="text-[11.5px] text-slate-400">policy in use: {policyIdentityText(session?.loaded_policy)}</span>}>
             <div className="grid grid-cols-5 gap-2.5">
               {[['Episodes', String(session?.episodes ?? 0)], ['Team success', pct(session?.success_rate)], ['Robot success', pct(session?.robot_success_rate)], ['Avg reward', fmt(session?.avg_reward)], ['Deliveries', String(session?.deliveries ?? 0)]].map(([l, v]) => (
                 <div key={l} className="rounded-xl bg-white/[.04] border border-blue/20 p-3"><div className="text-[12px] text-slate-400">{l}</div><div className="font-display font-bold text-[20px]">{v}</div></div>
