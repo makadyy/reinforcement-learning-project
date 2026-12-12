@@ -1,0 +1,4079 @@
+{
+ "meta": {
+  "generated_at_utc": "2026-12-12T03:04:17+00:00",
+  "git_head": "d8bf223",
+  "machine": "Windows AMD64, Python 3.12.0",
+  "ticks": 60,
+  "full_episode_sample": 1
+ },
+ "results": [
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 111,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.16
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.18
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.29
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.24
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.21
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.17
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.16
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.18
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "q_learning_solo_s201",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.56
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.43
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.43
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.5
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.39
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.4
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.54
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.68
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.5
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.51
+  },
+  {
+   "policy": "q_learning",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "q_learning_paired_s202",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.62
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 103,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.42
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.23
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.21
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.24
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "sarsa_solo_s203",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.33
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.39
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.54
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.61
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.5
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.54
+  },
+  {
+   "policy": "sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "sarsa_paired_s204",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.63
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 98,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.34
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.23
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.27
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.29
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.28
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.29
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.38
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.4
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.5
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.53
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.55
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 1.43
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.55
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.53
+  },
+  {
+   "policy": "expected_sarsa",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.66
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 103,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.46
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.28
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.26
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.28
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.28
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.37
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.46
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.45
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.4
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.44
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.43
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.41
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.47
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.46
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.97
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.39
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.58
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.89
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.97
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.11
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.0
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.05
+  },
+  {
+   "policy": "ensemble",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.09
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 91,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.43
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.28
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.31
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.44
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.43
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.44
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.42
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "ensemble_vote:q_learning_solo_s201+sarsa_solo_s203+expected_sarsa_solo_s205",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.37
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.34
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.39
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.35
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.4
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.46
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.84
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.99
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.88
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.96
+  },
+  {
+   "policy": "ensemble_vote",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ensemble_vote:q_learning_paired_s202+sarsa_paired_s204+expected_sarsa_paired_s206",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "ensemble_telemetry": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [
+    "ensemble"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.1
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 103,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.37
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.26
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.23
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.25
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.38
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.35
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.35
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 60,
+   "encoder": "se-2.1-guided-solo",
+   "checkpoint_id": "expected_sarsa_guided_solo_s207",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.45
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.33
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.95
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.5
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.55
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.56
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.68
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 1.74
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.6
+  },
+  {
+   "policy": "expected_sarsa_guided",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 120,
+   "encoder": "se-2.1-guided",
+   "checkpoint_id": "ft51b",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "child_not_claimed_identical": true
+   },
+   "telemetry": [],
+   "verdict": "PASS",
+   "seconds": 0.69
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 117,
+   "episode_finished": true,
+   "episode_success": true,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.48
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.23
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.22
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.21
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.23
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.26
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 62,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.29
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 63,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 63,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 64,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 63,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.22
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 1,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 64,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_solo_s21",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.22
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.27
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.37
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 1.96
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.32
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.36
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": false,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 0,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true,
+    "frozen_no_updates": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.52
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 127,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.37
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 127,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.44
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": false,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 127,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.59
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "easy",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 127,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.42
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "medium",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 127,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.41
+  },
+  {
+   "policy": "hierarchical_smdp",
+   "num_robots": 2,
+   "online": true,
+   "adaptive": true,
+   "difficulty": "hard",
+   "result": "ran",
+   "ticks": 60,
+   "episode_finished": false,
+   "episode_success": null,
+   "online_updates": 125,
+   "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+   "checkpoint_id": "hrl_paired_s23",
+   "checks": {
+    "robots": true,
+    "difficulty": true,
+    "online_identity": true,
+    "hrl_telemetry": true
+   },
+   "telemetry": [
+    "hrl"
+   ],
+   "verdict": "PASS",
+   "seconds": 0.54
+  }
+ ]
+}

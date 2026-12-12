@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_id": "q_learning",
+  "num_robots": 2,
+  "checkpoint_id": "q_learning_paired_s202",
+  "checkpoint_path": "checkpoints/q_learning_paired_s202",
+  "reports": {
+    "development": "eval/development__q_learning_paired_s202.json",
+    "promotion_gate": "eval/promotion_gate__q_learning_paired_s202.json",
+    "final": "eval/final_holdout_v2__q_learning_paired_s202.json"
+  },
+  "training_history_path": "checkpoints/q_learning_paired_s202/training_history.json",
+  "sha256_by_robot": {
+    "robot_1": "bfa8454571354b13b798835ac5ff7104b6f15ad21f03ce6de68d98e106c41955",
+    "robot_2": "9670c964033118b4bd9fa0c95d75067002e90ef2431bb7bac42e7f4c238b1182"
+  },
+  "algorithm": "q_learning",
+  "encoder": "se-2.1-guided",
+  "training_seed": 202,
+  "training_episodes": 2400
+}

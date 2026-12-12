@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "policy_id": "ensemble",
+  "num_robots": 1,
+  "strategy": "q_average",
+  "members": {
+    "q_learning": {
+      "checkpoint_id": "q_learning_solo_s201",
+      "sha256_by_robot": {
+        "robot_1": "337cc2c5b42c7481efcc199351fc64f54198f7b343ccc1bad3ef4320859e5591"
+      }
+    },
+    "sarsa": {
+      "checkpoint_id": "sarsa_solo_s203",
+      "sha256_by_robot": {
+        "robot_1": "d74d0c17855c44bbec4806ad160101fca75ab4f9cad2199f47a0a3a63e3b4be7"
+      }
+    },
+    "expected_sarsa": {
+      "checkpoint_id": "expected_sarsa_solo_s205",
+      "sha256_by_robot": {
+        "robot_1": "07b98e8c7fefe04bdf5e5ccddeac2c5dd504bd08f763532209567a5b557a81f4"
+      }
+    }
+  },
+  "reports": {
+    "development": "eval/development__ensemble_q_average_solo.json",
+    "promotion_gate": "eval/promotion_gate__ensemble_q_average_solo.json",
+    "final": "eval/final_holdout_v2__ensemble_q_average_solo.json"
+  }
+}

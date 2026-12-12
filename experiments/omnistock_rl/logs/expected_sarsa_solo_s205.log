@@ -1,0 +1,25 @@
+ep 100 eps=0.931 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=255 23s
+ep 200 eps=0.862 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=278 56s
+ep 300 eps=0.792 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=311 89s
+ep 400 eps=0.723 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=332 134s
+ep 500 eps=0.653 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=347 169s
+ep 600 eps=0.584 recent={'easy': 0.0, 'medium': 0.0, 'hard': 0.0} rows=370 208s
+ep 700 eps=0.514 recent={'easy': 0.0, 'medium': 0.033, 'hard': 0.0} rows=388 265s
+ep 800 eps=0.445 recent={'easy': 0.167, 'medium': 0.0, 'hard': 0.033} rows=400 342s
+ep 900 eps=0.375 recent={'easy': 0.567, 'medium': 0.233, 'hard': 0.1} rows=414 462s
+ep 1000 eps=0.306 recent={'easy': 0.867, 'medium': 0.467, 'hard': 0.467} rows=428 596s
+ep 1100 eps=0.236 recent={'easy': 0.967, 'medium': 0.833, 'hard': 0.633} rows=438 726s
+ep 1200 eps=0.167 recent={'easy': 1.0, 'medium': 0.9, 'hard': 0.867} rows=441 839s
+ep 1300 eps=0.098 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.867} rows=447 931s
+ep 1400 eps=0.028 recent={'easy': 1.0, 'medium': 1.0, 'hard': 0.933} rows=450 1006s
+ep 1500 eps=0.020 recent={'easy': 1.0, 'medium': 0.967, 'hard': 1.0} rows=453 1080s
+ep 1600 eps=0.020 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.867} rows=454 1150s
+ep 1700 eps=0.020 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.933} rows=456 1233s
+ep 1800 eps=0.020 recent={'easy': 1.0, 'medium': 0.833, 'hard': 0.9} rows=458 1312s
+ep 1900 eps=0.020 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.967} rows=458 1394s
+ep 2000 eps=0.020 recent={'easy': 1.0, 'medium': 1.0, 'hard': 0.867} rows=458 1479s
+ep 2100 eps=0.020 recent={'easy': 1.0, 'medium': 1.0, 'hard': 0.9} rows=458 1568s
+ep 2200 eps=0.020 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.933} rows=461 1661s
+ep 2300 eps=0.020 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.967} rows=461 1751s
+ep 2400 eps=0.020 recent={'easy': 0.967, 'medium': 1.0, 'hard': 0.967} rows=462 1860s
+{"out": "../experiments/omnistock_rl/checkpoints/expected_sarsa_solo_s205", "training_episodes": 2400, "requested_episodes": 2400, "stopped_early": false, "training_seed": 205, "guided": true, "num_robots": 1, "policy_family": "compact", "variant": "solo", "training_seed_formula": "seed*1e6+100000+episode", "difficulty_schedule": "round-robin easy,medium,hard,hard", "epsilon_schedule": "linear 1.0 -> 0.02 over first 60%, then constant", "alpha": 0.1, "gamma": 0.99, "reward": "environment reward + potential shaping (env.shaping=True)", "task_allocation_mode": "cost_balanced", "train_time_s": 1860.2, "policy_pair_id": "b4156d7edf0e43ffadca91aaaf708756", "independent_policy": true}

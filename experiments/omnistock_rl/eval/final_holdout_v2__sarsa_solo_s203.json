@@ -1,0 +1,219 @@
+{
+  "policy_spec": {
+    "kind": "checkpoint",
+    "ckpt": "../experiments/omnistock_rl/checkpoints/sarsa_solo_s203"
+  },
+  "num_robots": 1,
+  "seed_start": 991000,
+  "seed_end": 991499,
+  "episodes_per_level": 500,
+  "seed_split": "final_holdout_v2",
+  "evaluation_mode": "greedy epsilon=0, learn=False",
+  "checkpoint_identity": {
+    "sha256_by_robot": {
+      "robot_1": "d74d0c17855c44bbec4806ad160101fca75ab4f9cad2199f47a0a3a63e3b4be7"
+    },
+    "metadata_by_robot": {
+      "robot_1": {
+        "algorithm": "sarsa",
+        "encoder": "se-2.1-guided-solo",
+        "layout_id": "default_16x16_v1",
+        "task_allocation": "cost_balanced_v1",
+        "training_seed": 203,
+        "training_episodes": 2400,
+        "alpha": 0.1,
+        "gamma": 0.99,
+        "policy_pair_id": "2da79cabed084b279711dbf1e06e90a4",
+        "theoretical_state_space": 2880
+      }
+    }
+  },
+  "levels": {
+    "easy": {
+      "n": 500,
+      "team_count": 496,
+      "team": 0.992,
+      "team_ci95": [
+        0.9796,
+        0.9969
+      ],
+      "robot_1_count": 496,
+      "robot_1": 0.992,
+      "robot_1_ci95": [
+        0.9796,
+        0.9969
+      ],
+      "fairness_gap_pp": null,
+      "advice_agreement": 0.9959075827796426,
+      "quality_totals": {
+        "charge_ticks": 7299,
+        "charging_sessions": 1043,
+        "deliveries": 994,
+        "packages": 1000,
+        "idle_ticks": 39,
+        "energy_failures": 4
+      },
+      "avg_return": 217.34240000000037,
+      "deliveries_per_episode": 1.988,
+      "delivery_completion": 0.994,
+      "throughput_deliveries_per_100_steps": 2.0154913013504197,
+      "deliveries_by_robot": {
+        "robot_1": 994
+      },
+      "collisions": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 4,
+      "idle_ticks_per_episode": 0.078,
+      "reservation_conflicts_resolved": 0,
+      "mean_steps": 98.636,
+      "inference_ms_per_episode": 258.43092740002976,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 4
+      },
+      "failing_seeds": [
+        991235,
+        991286,
+        991329,
+        991378
+      ]
+    },
+    "medium": {
+      "n": 500,
+      "team_count": 485,
+      "team": 0.97,
+      "team_ci95": [
+        0.9511,
+        0.9817
+      ],
+      "robot_1_count": 485,
+      "robot_1": 0.97,
+      "robot_1_ci95": [
+        0.9511,
+        0.9817
+      ],
+      "fairness_gap_pp": null,
+      "advice_agreement": 0.987824713503388,
+      "quality_totals": {
+        "charge_ticks": 13363,
+        "charging_sessions": 2035,
+        "deliveries": 1472,
+        "packages": 1500,
+        "idle_ticks": 257,
+        "energy_failures": 15
+      },
+      "avg_return": 316.4751000000008,
+      "deliveries_per_episode": 2.944,
+      "delivery_completion": 0.9813333333333333,
+      "throughput_deliveries_per_100_steps": 1.7644167955218335,
+      "deliveries_by_robot": {
+        "robot_1": 1472
+      },
+      "collisions": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 15,
+      "idle_ticks_per_episode": 0.514,
+      "reservation_conflicts_resolved": 0,
+      "mean_steps": 166.854,
+      "inference_ms_per_episode": 777.473014000032,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 15
+      },
+      "failing_seeds": [
+        991035,
+        991093,
+        991110,
+        991133,
+        991174,
+        991235,
+        991276,
+        991286,
+        991361,
+        991378,
+        991394,
+        991400,
+        991478,
+        991486,
+        991489
+      ]
+    },
+    "hard": {
+      "n": 500,
+      "team_count": 466,
+      "team": 0.932,
+      "team_ci95": [
+        0.9065,
+        0.9509
+      ],
+      "robot_1_count": 466,
+      "robot_1": 0.932,
+      "robot_1_ci95": [
+        0.9065,
+        0.9509
+      ],
+      "fairness_gap_pp": null,
+      "advice_agreement": 0.9741084441129072,
+      "quality_totals": {
+        "charge_ticks": 20075,
+        "charging_sessions": 3309,
+        "deliveries": 1926,
+        "packages": 2000,
+        "idle_ticks": 1018,
+        "energy_failures": 34,
+        "deadlock_episode": 5
+      },
+      "avg_return": 370.3979999999995,
+      "deliveries_per_episode": 3.852,
+      "delivery_completion": 0.963,
+      "throughput_deliveries_per_100_steps": 1.5893711833635913,
+      "deliveries_by_robot": {
+        "robot_1": 1926
+      },
+      "collisions": 0,
+      "deadlock_episodes": 5,
+      "energy_failures": 34,
+      "idle_ticks_per_episode": 2.036,
+      "reservation_conflicts_resolved": 0,
+      "mean_steps": 242.36,
+      "inference_ms_per_episode": 1238.2586840000877,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 34
+      },
+      "failing_seeds": [
+        991019,
+        991026,
+        991029,
+        991035,
+        991076,
+        991088,
+        991110,
+        991133,
+        991135,
+        991167,
+        991170,
+        991174,
+        991193,
+        991207,
+        991208,
+        991230,
+        991240,
+        991248,
+        991251,
+        991281,
+        991282,
+        991293,
+        991324,
+        991349,
+        991368,
+        991373,
+        991377,
+        991410,
+        991416,
+        991431,
+        991443,
+        991478,
+        991486,
+        991490
+      ]
+    }
+  }
+}

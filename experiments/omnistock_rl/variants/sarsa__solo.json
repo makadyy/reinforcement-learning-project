@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "policy_id": "sarsa",
+  "num_robots": 1,
+  "checkpoint_id": "sarsa_solo_s203",
+  "checkpoint_path": "checkpoints/sarsa_solo_s203",
+  "reports": {
+    "development": "eval/development__sarsa_solo_s203.json",
+    "promotion_gate": "eval/promotion_gate__sarsa_solo_s203.json",
+    "final": "eval/final_holdout_v2__sarsa_solo_s203.json"
+  },
+  "training_history_path": "checkpoints/sarsa_solo_s203/training_history.json",
+  "sha256_by_robot": {
+    "robot_1": "d74d0c17855c44bbec4806ad160101fca75ab4f9cad2199f47a0a3a63e3b4be7"
+  },
+  "algorithm": "sarsa",
+  "encoder": "se-2.1-guided-solo",
+  "training_seed": 203,
+  "training_episodes": 2400
+}

@@ -1,0 +1,123 @@
+{
+  "experiment": "online_vs_fixed",
+  "seed_split": "development",
+  "seeds": [
+    960000,
+    960149
+  ],
+  "difficulty": "hard",
+  "online_epsilon": 0.02,
+  "policy_spec": {
+    "sha256_by_robot": {
+      "robot_1": "07b98e8c7fefe04bdf5e5ccddeac2c5dd504bd08f763532209567a5b557a81f4"
+    },
+    "metadata_by_robot": {
+      "robot_1": {
+        "algorithm": "expected_sarsa",
+        "encoder": "se-2.1-guided-solo",
+        "layout_id": "default_16x16_v1",
+        "task_allocation": "cost_balanced_v1",
+        "training_seed": 205,
+        "training_episodes": 2400,
+        "alpha": 0.1,
+        "gamma": 0.99,
+        "policy_pair_id": "b4156d7edf0e43ffadca91aaaf708756",
+        "theoretical_state_space": 2880
+      }
+    }
+  },
+  "num_robots": 1,
+  "encoder": "se-2.1-guided-solo",
+  "fixed": {
+    "episodes": 150,
+    "team_success": 142,
+    "team_success_rate": 0.9466666666666667,
+    "team_ci95": [
+      0.8983,
+      0.9727
+    ],
+    "avg_return": 367.8169999999996,
+    "avg_completion": 0.975,
+    "avg_steps": 248.88,
+    "collisions": 0
+  },
+  "online_during_learning": {
+    "episodes": 150,
+    "team_success": 140,
+    "team_success_rate": 0.9333333333333333,
+    "team_ci95": [
+      0.8816,
+      0.9634
+    ],
+    "avg_return": 360.857333333333,
+    "avg_completion": 0.9716666666666667,
+    "avg_steps": 252.26,
+    "collisions": 0
+  },
+  "online_child_greedy_after_learning": {
+    "episodes": 150,
+    "team_success": 142,
+    "team_success_rate": 0.9466666666666667,
+    "team_ci95": [
+      0.8983,
+      0.9727
+    ],
+    "avg_return": 367.7949999999996,
+    "avg_completion": 0.975,
+    "avg_steps": 248.9,
+    "collisions": 0
+  },
+  "online_blocks": [
+    {
+      "episodes": 50,
+      "team_success": 46,
+      "team_success_rate": 0.92,
+      "team_ci95": [
+        0.8116,
+        0.9685
+      ],
+      "avg_return": 363.4789999999996,
+      "avg_completion": 0.975,
+      "avg_steps": 254.76,
+      "collisions": 0
+    },
+    {
+      "episodes": 50,
+      "team_success": 45,
+      "team_success_rate": 0.9,
+      "team_ci95": [
+        0.7864,
+        0.9565
+      ],
+      "avg_return": 341.65899999999965,
+      "avg_completion": 0.945,
+      "avg_steps": 248.36,
+      "collisions": 0
+    },
+    {
+      "episodes": 50,
+      "team_success": 49,
+      "team_success_rate": 0.98,
+      "team_ci95": [
+        0.895,
+        0.9965
+      ],
+      "avg_return": 377.43399999999957,
+      "avg_completion": 0.995,
+      "avg_steps": 253.66,
+      "collisions": 0
+    }
+  ],
+  "parent_fingerprint": "812052affc6c5f75962d306571b82691dec23f29f1df2614a0edab4a6b6db534",
+  "child_fingerprint": "6b3d9a35fe008a3ebed08e649d8d97ef607f78a739089f2ee40c1207e542fbd0",
+  "child_weights_differ_from_parent": true,
+  "parent_files_unchanged": true,
+  "parent_file_sha256": {
+    "checkpoints/expected_sarsa_solo_s205/expected_sarsa_robot_1.json": "bd35f7fc2990c64cac487f1ea60dc7a7abc9a37582705626ff869e878fa36420",
+    "checkpoints/expected_sarsa_solo_s205/expected_sarsa_robot_1.npz": "07b98e8c7fefe04bdf5e5ccddeac2c5dd504bd08f763532209567a5b557a81f4",
+    "checkpoints/expected_sarsa_solo_s205/training_history.json": "f8e1862449582175b7b25859e4cb7e37c4155db8a4222a71ddd5f07b47372070"
+  },
+  "elapsed_s": 383.5,
+  "created_at_utc": "2026-12-12T00:18:37.822432+00:00",
+  "note": "Sequential, order-dependent run on development seeds. The child is in memory only; parent files are hashed before and after."
+}

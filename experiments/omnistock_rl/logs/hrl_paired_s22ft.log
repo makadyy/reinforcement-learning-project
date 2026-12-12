@@ -1,0 +1,10 @@
+ep 45 eps=0.020 recent50={'easy': 1.0, 'medium': 0.909, 'hard': 0.364} opts={'GO_TO_TASK_STATION': 8, 'GO_CHARGE': 5} mgr_upd=1021 wkr_upd=17514 89s
+ep 90 eps=0.020 recent50={'easy': 1.0, 'medium': 0.957, 'hard': 0.364} opts={'GO_TO_TASK_STATION': 12, 'GO_CHARGE': 10} mgr_upd=2082 wkr_upd=35108 203s
+ep 135 eps=0.020 recent50={'easy': 1.0, 'medium': 0.912, 'hard': 0.4} opts={'GO_TO_TASK_STATION': 14, 'GO_CHARGE': 11} mgr_upd=3104 wkr_upd=52585 355s
+ep 180 eps=0.020 recent50={'easy': 1.0, 'medium': 0.911, 'hard': 0.46} opts={'GO_TO_TASK_STATION': 16, 'GO_CHARGE': 13} mgr_upd=4198 wkr_upd=70991 495s
+ep 225 eps=0.020 recent50={'easy': 1.0, 'medium': 0.94, 'hard': 0.5} opts={'GO_TO_TASK_STATION': 8, 'GO_CHARGE': 6} mgr_upd=5342 wkr_upd=89794 603s
+ep 270 eps=0.020 recent50={'easy': 1.0, 'medium': 0.94, 'hard': 0.5} opts={'GO_TO_TASK_STATION': 12, 'GO_CHARGE': 10} mgr_upd=6438 wkr_upd=108166 695s
+ep 315 eps=0.020 recent50={'easy': 1.0, 'medium': 0.96, 'hard': 0.42} opts={'GO_TO_TASK_STATION': 16, 'GO_CHARGE': 15} mgr_upd=7484 wkr_upd=126060 780s
+ep 360 eps=0.020 recent50={'easy': 1.0, 'medium': 0.96, 'hard': 0.46} opts={'GO_TO_TASK_STATION': 16, 'GO_CHARGE': 14} mgr_upd=8550 wkr_upd=143978 868s
+ep 405 eps=0.020 recent50={'easy': 1.0, 'medium': 0.94, 'hard': 0.44} opts={'GO_TO_TASK_STATION': 8, 'GO_CHARGE': 6} mgr_upd=9581 wkr_upd=161036 926s
+ep 450 eps=0.020 recent50={'easy': 0.98, 'medium': 0.9, 'hard': 0.54} opts={'GO_TO_TASK_STATION': 10, 'GO_CHARGE': 12, 'YIELD': 1} mgr_upd=10650 wkr_upd=179549 984s

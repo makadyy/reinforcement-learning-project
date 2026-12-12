@@ -1,0 +1,60 @@
+{
+  "common_termination": "episode_end:<outcome> when the robot leaves the active set",
+  "max_duration": {
+    "GO_CHARGE": 80,
+    "GO_TO_TASK_STATION": 60,
+    "YIELD": 4
+  },
+  "options": [
+    {
+      "completion_bonus": 10.0,
+      "id": 0,
+      "initiation": "robot has a current package",
+      "name": "GO_TO_TASK_STATION",
+      "subgoal": "current task station (pickup, or delivery when carrying)",
+      "termination": [
+        "subgoal_reached: valid PICKUP/DELIVER executed",
+        "energy_interrupt: env energy planner newly advises a charger",
+        "blocked: 8 ticks without improving the best subgoal distance",
+        "timeout: 60 ticks"
+      ]
+    },
+    {
+      "charge_tick_bonus": 1.0,
+      "completion_bonus": 5.0,
+      "id": 1,
+      "initiation": "battery < capacity and a charger is not permanently held by a stopped robot",
+      "name": "GO_CHARGE",
+      "subgoal": "env-committed charger, else env charger navigation target, else nearest usable charger",
+      "termination": [
+        "charged: battery full, or CHARGE invalid at subgoal after charging",
+        "not_needed: CHARGE invalid on arrival at an online subgoal charger",
+        "blocked: 10 ticks without improving the best subgoal distance (waiting on the subgoal charger is not a stall)",
+        "timeout: 80 ticks"
+      ]
+    },
+    {
+      "completion_bonus": 2.0,
+      "id": 2,
+      "initiation": "active teammate within Manhattan 4, or stalled >= 2 ticks, or forklift within Manhattan 2",
+      "name": "YIELD",
+      "subgoal": "cell off the teammate's intended route, else off a yielding forklift patrol, else hold",
+      "termination": [
+        "subgoal_reached: aside cell reached",
+        "hold_complete: 4 ticks"
+      ]
+    }
+  ],
+  "options_version": "omnistock-options-v1",
+  "worker_reward": {
+    "CHARGE_TICK_BONUS": 1.0,
+    "COLLISION_PENALTY": -20.0,
+    "ENERGY_COST": 0.05,
+    "EXTRINSIC_SHARE": 0.2,
+    "FAILED_TERMINATION_PENALTY": -5.0,
+    "INVALID_PENALTY": -1.0,
+    "PROGRESS_SCALE": 1.0,
+    "d": "dynamic BFS distance to the option subgoal (blockages, stopped robots are walls), capped at 60",
+    "formula": "r_w = PROGRESS_SCALE*(d_before - d_after) + [CHARGE_TICK_BONUS if valid CHARGE at subgoal] + [COMPLETION_BONUS[o] on success termination] + [FAILED_TERMINATION_PENALTY on blocked/timeout/not_needed] + [COLLISION_PENALTY if crashed] + [INVALID_PENALTY if action invalid] - ENERGY_COST * battery_consumed + EXTRINSIC_SHARE * r_env"
+  }
+}

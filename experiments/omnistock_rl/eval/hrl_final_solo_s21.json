@@ -1,0 +1,220 @@
+{
+  "checkpoint": "../experiments/omnistock_rl/checkpoints/hrl_solo_s21",
+  "algorithm": "hierarchical_smdp",
+  "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+  "options_version": "omnistock-options-v1",
+  "robot_ids": [
+    "robot_1"
+  ],
+  "seed_start": 991000,
+  "seed_end": 991499,
+  "episodes_per_level": 500,
+  "seed_split": "final_holdout",
+  "evaluation_mode": "greedy eps=0 (manager and worker), learn=False",
+  "checkpoint_identity": {
+    "sha256_by_artifact": {
+      "manager_robot_1.npz": "65ad95d9342ded0833f47a38d74c11755634c57c2069c7c85ed653fc6f5ab955",
+      "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a",
+      "worker_robot_1_GO_CHARGE.npz": "768d32cc565ea4e3b6a9041a531313f076be5049802c3b4a62ff278c99e7d941",
+      "worker_robot_1_GO_TO_TASK_STATION.npz": "97bda6b88b18b558c702577d1cd9c9d2337824aa8581f5a7b0a59ad3464c5b91",
+      "worker_robot_1_YIELD.npz": "daf8842d8c7625510d777bb932f1cb372099e37c3d9367e435a18d21b5b15875",
+      "metadata.json": "6601b006e768fbf44608084a5a70a9479512c330c6990f50ae9f9bebc40d4488"
+    },
+    "metadata": {
+      "schema_version": "hrl-ckpt-v1",
+      "algorithm": "hierarchical_smdp",
+      "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+      "options_version": "omnistock-options-v1",
+      "robot_ids": [
+        "robot_1"
+      ],
+      "policy_pair_id": "9fabdaf241f24c09be2212bbbed03a6e",
+      "training_seed": 21,
+      "training_episodes": 2000
+    }
+  },
+  "training_update_counts": {
+    "manager_updates": {
+      "robot_1": 19978
+    },
+    "worker_updates": {
+      "robot_1": 356933
+    }
+  },
+  "levels": {
+    "easy": {
+      "n": 500,
+      "team_count": 499,
+      "team": 0.998,
+      "team_ci95": [
+        0.9888,
+        0.9996
+      ],
+      "robot_1_count": 499,
+      "robot_1": 0.998,
+      "robot_1_ci95": [
+        0.9888,
+        0.9996
+      ],
+      "deliveries_per_episode": 1.998,
+      "delivery_completion": 0.999,
+      "deliveries_by_robot": {
+        "robot_1": 999
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 1,
+      "invalid_actions": 0,
+      "deadline_missed": 0,
+      "mean_steps": 100.958,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 2009,
+        "GO_CHARGE": 1083,
+        "YIELD": 0
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.369,
+        "GO_CHARGE": 19.955,
+        "YIELD": null
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 1,
+        "GO_CHARGE:charged": 1081,
+        "GO_CHARGE:episode_end": 1,
+        "GO_TO_TASK_STATION:energy_interrupt": 10,
+        "GO_TO_TASK_STATION:episode_end": 499,
+        "GO_TO_TASK_STATION:subgoal_reached": 1500
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 1
+      },
+      "failing_seeds": [
+        991329
+      ]
+    },
+    "medium": {
+      "n": 500,
+      "team_count": 495,
+      "team": 0.99,
+      "team_ci95": [
+        0.9768,
+        0.9957
+      ],
+      "robot_1_count": 495,
+      "robot_1": 0.99,
+      "robot_1_ci95": [
+        0.9768,
+        0.9957
+      ],
+      "deliveries_per_episode": 2.982,
+      "delivery_completion": 0.994,
+      "deliveries_by_robot": {
+        "robot_1": 1491
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 5,
+      "invalid_actions": 0,
+      "deadline_missed": 26,
+      "mean_steps": 174.78,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 3008,
+        "GO_CHARGE": 2298,
+        "YIELD": 0
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.497,
+        "GO_CHARGE": 19.053,
+        "YIELD": null
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 1,
+        "GO_CHARGE:charged": 2293,
+        "GO_CHARGE:episode_end": 4,
+        "GO_TO_TASK_STATION:blocked": 1,
+        "GO_TO_TASK_STATION:energy_interrupt": 20,
+        "GO_TO_TASK_STATION:episode_end": 496,
+        "GO_TO_TASK_STATION:subgoal_reached": 2491
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 5
+      },
+      "failing_seeds": [
+        991133,
+        991207,
+        991286,
+        991349,
+        991412
+      ]
+    },
+    "hard": {
+      "n": 500,
+      "team_count": 495,
+      "team": 0.99,
+      "team_ci95": [
+        0.9768,
+        0.9957
+      ],
+      "robot_1_count": 495,
+      "robot_1": 0.99,
+      "robot_1_ci95": [
+        0.9768,
+        0.9957
+      ],
+      "deliveries_per_episode": 3.98,
+      "delivery_completion": 0.995,
+      "deliveries_by_robot": {
+        "robot_1": 1990
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 5,
+      "invalid_actions": 0,
+      "deadline_missed": 1010,
+      "mean_steps": 249.548,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 4036,
+        "GO_CHARGE": 3420,
+        "YIELD": 1
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.204,
+        "GO_CHARGE": 19.72,
+        "YIELD": 4.0
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 1,
+        "GO_CHARGE:charged": 3412,
+        "GO_CHARGE:episode_end": 5,
+        "GO_CHARGE:not_needed": 2,
+        "GO_TO_TASK_STATION:blocked": 4,
+        "GO_TO_TASK_STATION:energy_interrupt": 47,
+        "GO_TO_TASK_STATION:episode_end": 495,
+        "GO_TO_TASK_STATION:subgoal_reached": 3490,
+        "YIELD:hold_complete": 1
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 5
+      },
+      "failing_seeds": [
+        991207,
+        991286,
+        991314,
+        991349,
+        991416
+      ]
+    }
+  }
+}

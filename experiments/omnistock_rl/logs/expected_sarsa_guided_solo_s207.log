@@ -1,0 +1,13 @@
+ep 100 eps=0.129 recent={'easy': 1.0, 'medium': 1.0, 'hard': 0.8} rows=465 115s
+ep 200 eps=0.109 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.967} rows=466 233s
+ep 300 eps=0.088 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.967} rows=466 334s
+ep 400 eps=0.067 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.933} rows=466 443s
+ep 500 eps=0.046 recent={'easy': 1.0, 'medium': 1.0, 'hard': 0.9} rows=467 559s
+ep 600 eps=0.025 recent={'easy': 1.0, 'medium': 0.967, 'hard': 0.967} rows=468 667s
+ep 700 eps=0.020 recent={'easy': 0.967, 'medium': 0.967, 'hard': 0.933} rows=469 770s
+ep 800 eps=0.020 recent={'easy': 0.967, 'medium': 0.9, 'hard': 0.933} rows=470 882s
+ep 900 eps=0.020 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.9} rows=470 958s
+ep 1000 eps=0.020 recent={'easy': 1.0, 'medium': 0.9, 'hard': 0.9} rows=470 1031s
+ep 1100 eps=0.020 recent={'easy': 1.0, 'medium': 0.933, 'hard': 0.933} rows=470 1100s
+ep 1200 eps=0.020 recent={'easy': 0.967, 'medium': 0.967, 'hard': 0.9} rows=471 1169s
+{"out": "../experiments/omnistock_rl/checkpoints/expected_sarsa_guided_solo_s207", "training_episodes": 1200, "requested_episodes": 1200, "stopped_early": false, "training_seed": 207, "guided": true, "num_robots": 1, "policy_family": "compact", "variant": "solo", "training_seed_formula": "seed*1e6+100000+episode", "difficulty_schedule": "round-robin easy,medium,hard,hard", "epsilon_schedule": "linear 0.15 -> 0.02 over first 60%, then constant", "alpha": 0.02, "gamma": 0.99, "reward": "environment reward + potential shaping (env.shaping=True)", "task_allocation_mode": "cost_balanced", "train_time_s": 1169.2, "policy_pair_id": "efa5a78c2094453ba62413f4c2d3dfa7", "independent_policy": true, "fine_tuned_from": {"checkpoint": "expected_sarsa_solo_s205", "sha256_by_robot": {"robot_1": "07b98e8c7fefe04bdf5e5ccddeac2c5dd504bd08f763532209567a5b557a81f4"}}}

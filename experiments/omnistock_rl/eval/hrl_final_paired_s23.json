@@ -1,0 +1,418 @@
+{
+  "checkpoint": "../experiments/omnistock_rl/checkpoints/hrl_paired_s23",
+  "algorithm": "hierarchical_smdp",
+  "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+  "options_version": "omnistock-options-v1",
+  "robot_ids": [
+    "robot_1",
+    "robot_2"
+  ],
+  "seed_start": 991000,
+  "seed_end": 991499,
+  "episodes_per_level": 500,
+  "seed_split": "final_holdout",
+  "evaluation_mode": "greedy eps=0 (manager and worker), learn=False",
+  "checkpoint_identity": {
+    "sha256_by_artifact": {
+      "manager_robot_1.npz": "bb757e495aacd055416ca5ae643db8f88a2f38f6646f83c9b6299a0da0e76a1a",
+      "manager_robot_2.npz": "1748ed69b7769a0e8a393666659b3393b052ce5a57e9a1b4f52e753bd1d8d549",
+      "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a",
+      "worker_robot_1_GO_CHARGE.npz": "695bb990d11b0236eeaa4c82e28645d0c58abae8c5a80385b4078393d1bf5d46",
+      "worker_robot_1_GO_TO_TASK_STATION.npz": "76d49ad469945b098bc882582830b29a8d9946de99b9f8d41a0019cf4ce9a4bc",
+      "worker_robot_1_YIELD.npz": "98f2e8da56fc3b49ee6205881ea89b2026ae76ea9d12c4881fa56fb1684dd80a",
+      "worker_robot_2_GO_CHARGE.npz": "eb7bb61527a8f19f2116c4c932da123f64ea4529c0a74fbfcdfd00ceaf9ed4c6",
+      "worker_robot_2_GO_TO_TASK_STATION.npz": "e222bbf7ce362303d179789a055c385f9bdcd356567d15f60b3168d15e32e5e4",
+      "worker_robot_2_YIELD.npz": "b685baf4002c149e299bab346d1ffbee9eca66608c84432df271c79ceef41947",
+      "metadata.json": "f5f9f26847f4172871e9738e1629fb78f8ef4c17e8c4dedc99f8e663dd86da94"
+    },
+    "metadata": {
+      "schema_version": "hrl-ckpt-v1",
+      "algorithm": "hierarchical_smdp",
+      "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+      "options_version": "omnistock-options-v1",
+      "robot_ids": [
+        "robot_1",
+        "robot_2"
+      ],
+      "policy_pair_id": "e0926389af1941e184f8f0fd0720fb7f",
+      "training_seed": 23,
+      "training_episodes": 1500
+    }
+  },
+  "training_update_counts": {
+    "manager_updates": {
+      "robot_1": 17206,
+      "robot_2": 17226
+    },
+    "worker_updates": {
+      "robot_1": 294479,
+      "robot_2": 310674
+    }
+  },
+  "levels": {
+    "easy": {
+      "n": 500,
+      "team_count": 491,
+      "team": 0.982,
+      "team_ci95": [
+        0.9661,
+        0.9905
+      ],
+      "robot_1_count": 495,
+      "robot_1": 0.99,
+      "robot_1_ci95": [
+        0.9768,
+        0.9957
+      ],
+      "robot_2_count": 496,
+      "robot_2": 0.992,
+      "robot_2_ci95": [
+        0.9796,
+        0.9969
+      ],
+      "deliveries_per_episode": 3.978,
+      "delivery_completion": 0.9945,
+      "deliveries_by_robot": {
+        "robot_1": 995,
+        "robot_2": 994
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 1,
+      "energy_failures": 8,
+      "invalid_actions": 0,
+      "deadline_missed": 0,
+      "mean_steps": 124.998,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 4098,
+        "GO_CHARGE": 2805,
+        "YIELD": 97
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 15.477,
+        "GO_CHARGE": 19.282,
+        "YIELD": 2.794
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 25,
+        "GO_CHARGE:charged": 2769,
+        "GO_CHARGE:episode_end": 6,
+        "GO_CHARGE:not_needed": 5,
+        "GO_TO_TASK_STATION:blocked": 67,
+        "GO_TO_TASK_STATION:energy_interrupt": 44,
+        "GO_TO_TASK_STATION:episode_end": 993,
+        "GO_TO_TASK_STATION:subgoal_reached": 2994,
+        "YIELD:episode_end": 1,
+        "YIELD:hold_complete": 41,
+        "YIELD:subgoal_reached": 55
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_2:battery_depleted_away_from_online_charger": 3,
+        "robot_1:battery_depleted_away_from_online_charger": 5,
+        "robot_2:episode_step_limit_reached": 1
+      },
+      "failing_seeds": [
+        991064,
+        991070,
+        991091,
+        991097,
+        991143,
+        991248,
+        991369,
+        991412,
+        991435
+      ],
+      "coordination": {
+        "robot_yield_events": 51,
+        "yield_option_uses": 97,
+        "ticks_adjacent": 639,
+        "mean_min_team_distance": 4.088,
+        "fairness_gap_pp": 0.2
+      }
+    },
+    "medium": {
+      "n": 500,
+      "team_count": 473,
+      "team": 0.946,
+      "team_ci95": [
+        0.9226,
+        0.9626
+      ],
+      "robot_1_count": 486,
+      "robot_1": 0.972,
+      "robot_1_ci95": [
+        0.9536,
+        0.9832
+      ],
+      "robot_2_count": 485,
+      "robot_2": 0.97,
+      "robot_2_ci95": [
+        0.9511,
+        0.9817
+      ],
+      "deliveries_per_episode": 5.894,
+      "delivery_completion": 0.9823333333333333,
+      "deliveries_by_robot": {
+        "robot_1": 1475,
+        "robot_2": 1472
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 1,
+      "energy_failures": 29,
+      "invalid_actions": 0,
+      "deadline_missed": 202,
+      "mean_steps": 205.52,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 6126,
+        "GO_CHARGE": 5145,
+        "YIELD": 249
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 15.314,
+        "GO_CHARGE": 19.298,
+        "YIELD": 2.863
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 95,
+        "GO_CHARGE:charged": 4998,
+        "GO_CHARGE:episode_end": 22,
+        "GO_CHARGE:not_needed": 30,
+        "GO_TO_TASK_STATION:blocked": 102,
+        "GO_TO_TASK_STATION:energy_interrupt": 106,
+        "GO_TO_TASK_STATION:episode_end": 975,
+        "GO_TO_TASK_STATION:subgoal_reached": 4943,
+        "YIELD:episode_end": 3,
+        "YIELD:hold_complete": 112,
+        "YIELD:subgoal_reached": 134
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 14,
+        "robot_2:battery_depleted_away_from_online_charger": 15
+      },
+      "failing_seeds": [
+        991008,
+        991010,
+        991050,
+        991052,
+        991064,
+        991076,
+        991107,
+        991110,
+        991111,
+        991130,
+        991159,
+        991174,
+        991181,
+        991198,
+        991207,
+        991209,
+        991251,
+        991281,
+        991287,
+        991291,
+        991315,
+        991340,
+        991350,
+        991351,
+        991394,
+        991446,
+        991488
+      ],
+      "coordination": {
+        "robot_yield_events": 201,
+        "yield_option_uses": 249,
+        "ticks_adjacent": 2102,
+        "mean_min_team_distance": 2.418,
+        "fairness_gap_pp": 0.2
+      }
+    },
+    "hard": {
+      "n": 500,
+      "team_count": 395,
+      "team": 0.79,
+      "team_ci95": [
+        0.7522,
+        0.8234
+      ],
+      "robot_1_count": 436,
+      "robot_1": 0.872,
+      "robot_1_ci95": [
+        0.8399,
+        0.8985
+      ],
+      "robot_2_count": 449,
+      "robot_2": 0.898,
+      "robot_2_ci95": [
+        0.8684,
+        0.9216
+      ],
+      "deliveries_per_episode": 7.468,
+      "delivery_completion": 0.9335,
+      "deliveries_by_robot": {
+        "robot_1": 1853,
+        "robot_2": 1881
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 13,
+      "energy_failures": 113,
+      "invalid_actions": 0,
+      "deadline_missed": 2075,
+      "mean_steps": 281.38,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 7942,
+        "GO_CHARGE": 6934,
+        "YIELD": 382
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 15.189,
+        "GO_CHARGE": 19.911,
+        "YIELD": 2.942
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 153,
+        "GO_CHARGE:charged": 6683,
+        "GO_CHARGE:episode_end": 78,
+        "GO_CHARGE:not_needed": 19,
+        "GO_CHARGE:timeout": 1,
+        "GO_TO_TASK_STATION:blocked": 199,
+        "GO_TO_TASK_STATION:energy_interrupt": 170,
+        "GO_TO_TASK_STATION:episode_end": 905,
+        "GO_TO_TASK_STATION:subgoal_reached": 6668,
+        "YIELD:episode_end": 17,
+        "YIELD:hold_complete": 214,
+        "YIELD:subgoal_reached": 151
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 63,
+        "robot_2:episode_step_limit_reached": 1,
+        "robot_2:battery_depleted_away_from_online_charger": 50,
+        "robot_1:episode_step_limit_reached": 1
+      },
+      "failing_seeds": [
+        991000,
+        991001,
+        991010,
+        991021,
+        991029,
+        991034,
+        991041,
+        991049,
+        991050,
+        991064,
+        991072,
+        991079,
+        991088,
+        991093,
+        991097,
+        991102,
+        991105,
+        991106,
+        991111,
+        991116,
+        991118,
+        991119,
+        991133,
+        991138,
+        991141,
+        991146,
+        991150,
+        991152,
+        991164,
+        991169,
+        991173,
+        991186,
+        991197,
+        991199,
+        991201,
+        991214,
+        991219,
+        991221,
+        991223,
+        991225,
+        991229,
+        991241,
+        991249,
+        991251,
+        991252,
+        991265,
+        991266,
+        991268,
+        991269,
+        991275,
+        991277,
+        991278,
+        991284,
+        991286,
+        991289,
+        991290,
+        991293,
+        991295,
+        991297,
+        991300,
+        991301,
+        991302,
+        991305,
+        991323,
+        991326,
+        991328,
+        991330,
+        991331,
+        991332,
+        991336,
+        991338,
+        991340,
+        991341,
+        991356,
+        991357,
+        991360,
+        991361,
+        991364,
+        991369,
+        991370,
+        991376,
+        991380,
+        991387,
+        991398,
+        991399,
+        991406,
+        991408,
+        991410,
+        991415,
+        991421,
+        991433,
+        991435,
+        991438,
+        991443,
+        991444,
+        991452,
+        991457,
+        991465,
+        991473,
+        991479,
+        991482,
+        991488,
+        991491,
+        991496,
+        991499
+      ],
+      "coordination": {
+        "robot_yield_events": 287,
+        "yield_option_uses": 382,
+        "ticks_adjacent": 2690,
+        "mean_min_team_distance": 1.932,
+        "fairness_gap_pp": 2.6
+      }
+    }
+  }
+}

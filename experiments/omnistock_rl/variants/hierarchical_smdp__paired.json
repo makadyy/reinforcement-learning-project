@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "policy_id": "hierarchical_smdp",
+  "num_robots": 2,
+  "checkpoint_id": "hrl_paired_s23",
+  "checkpoint_path": "checkpoints/hrl_paired_s23",
+  "reports": {
+    "development": "eval/hrl_dev_paired_s23.json",
+    "promotion_gate": "eval/promotion_gate__hrl_paired_s23.json",
+    "final": "eval/hrl_final_paired_s23.json"
+  },
+  "training_history_path": "checkpoints/hrl_paired_s23/training_history.json",
+  "sha256_by_artifact": {
+    "manager_robot_1.npz": "bb757e495aacd055416ca5ae643db8f88a2f38f6646f83c9b6299a0da0e76a1a",
+    "manager_robot_2.npz": "1748ed69b7769a0e8a393666659b3393b052ce5a57e9a1b4f52e753bd1d8d549",
+    "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a",
+    "worker_robot_1_GO_CHARGE.npz": "695bb990d11b0236eeaa4c82e28645d0c58abae8c5a80385b4078393d1bf5d46",
+    "worker_robot_1_GO_TO_TASK_STATION.npz": "76d49ad469945b098bc882582830b29a8d9946de99b9f8d41a0019cf4ce9a4bc",
+    "worker_robot_1_YIELD.npz": "98f2e8da56fc3b49ee6205881ea89b2026ae76ea9d12c4881fa56fb1684dd80a",
+    "worker_robot_2_GO_CHARGE.npz": "eb7bb61527a8f19f2116c4c932da123f64ea4529c0a74fbfcdfd00ceaf9ed4c6",
+    "worker_robot_2_GO_TO_TASK_STATION.npz": "e222bbf7ce362303d179789a055c385f9bdcd356567d15f60b3168d15e32e5e4",
+    "worker_robot_2_YIELD.npz": "b685baf4002c149e299bab346d1ffbee9eca66608c84432df271c79ceef41947",
+    "metadata.json": "f5f9f26847f4172871e9738e1629fb78f8ef4c17e8c4dedc99f8e663dd86da94"
+  }
+}

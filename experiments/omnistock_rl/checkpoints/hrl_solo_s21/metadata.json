@@ -1,0 +1,111 @@
+{
+  "training_episodes": 2000,
+  "training_seed": 21,
+  "training_seed_formula": "seed*1_000_000+100_000+episode",
+  "difficulty_schedule": "round-robin easy,medium,hard",
+  "epsilon_schedule": "linear 0.5 -> 0.02 over first 60%, then constant (manager and worker)",
+  "parent_checkpoint": null,
+  "task_allocation_mode": "cost_balanced",
+  "manager_reward": "r_env(own) + potential shaping(own) + team_share * r_env(teammates)",
+  "training_wall_seconds": 1575.4,
+  "policy_pair_id": "9fabdaf241f24c09be2212bbbed03a6e",
+  "schema_version": "hrl-ckpt-v1",
+  "algorithm": "hierarchical_smdp",
+  "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+  "manager_encoder": {
+    "version": "hrl-mgr-v1",
+    "feature_order": [
+      "stage",
+      "energy_margin",
+      "charge_advised",
+      "charger_state",
+      "teammate_near",
+      "stagnation",
+      "deadline_slack"
+    ],
+    "radices": [
+      2,
+      4,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "state_space": 1296
+  },
+  "worker_encoder": {
+    "version": "hrl-wkr-v1",
+    "feature_order": [
+      "advice",
+      "advice_valid",
+      "stage",
+      "battery_bucket",
+      "teammate_near",
+      "option_stall",
+      "energy_margin",
+      "at_subgoal"
+    ],
+    "radices": [
+      8,
+      2,
+      2,
+      5,
+      3,
+      3,
+      3,
+      2
+    ],
+    "state_space": 8640
+  },
+  "options_version": "omnistock-options-v1",
+  "option_names": [
+    "GO_TO_TASK_STATION",
+    "GO_CHARGE",
+    "YIELD"
+  ],
+  "actions": [
+    "UP",
+    "DOWN",
+    "LEFT",
+    "RIGHT",
+    "WAIT",
+    "CHARGE",
+    "PICKUP",
+    "DELIVER"
+  ],
+  "layout_id": "default_16x16_v1",
+  "robot_ids": [
+    "robot_1"
+  ],
+  "hyperparameters": {
+    "alpha_manager": 0.1,
+    "gamma_manager": 0.99,
+    "alpha_worker": 0.1,
+    "gamma_worker": 0.95,
+    "team_share": 0.25,
+    "q_init": 0.0
+  },
+  "manager_updates": {
+    "robot_1": 19978
+  },
+  "worker_updates": {
+    "robot_1": 356933
+  },
+  "q_table_sizes": {
+    "robot_1": {
+      "manager": 111,
+      "GO_TO_TASK_STATION": 326,
+      "GO_CHARGE": 286,
+      "YIELD": 132
+    }
+  },
+  "created_at": "2026-12-12T00:02:51.682381+00:00",
+  "sha256_by_artifact": {
+    "manager_robot_1.npz": "65ad95d9342ded0833f47a38d74c11755634c57c2069c7c85ed653fc6f5ab955",
+    "worker_robot_1_GO_TO_TASK_STATION.npz": "97bda6b88b18b558c702577d1cd9c9d2337824aa8581f5a7b0a59ad3464c5b91",
+    "worker_robot_1_GO_CHARGE.npz": "768d32cc565ea4e3b6a9041a531313f076be5049802c3b4a62ff278c99e7d941",
+    "worker_robot_1_YIELD.npz": "daf8842d8c7625510d777bb932f1cb372099e37c3d9367e435a18d21b5b15875",
+    "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a"
+  }
+}

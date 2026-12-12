@@ -1,0 +1,206 @@
+{
+  "checkpoint": "../experiments/omnistock_rl/checkpoints/hrl_solo_s21",
+  "algorithm": "hierarchical_smdp",
+  "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+  "options_version": "omnistock-options-v1",
+  "robot_ids": [
+    "robot_1"
+  ],
+  "seed_start": 960000,
+  "seed_end": 960199,
+  "episodes_per_level": 200,
+  "seed_split": "development",
+  "evaluation_mode": "greedy eps=0 (manager and worker), learn=False",
+  "checkpoint_identity": {
+    "sha256_by_artifact": {
+      "manager_robot_1.npz": "65ad95d9342ded0833f47a38d74c11755634c57c2069c7c85ed653fc6f5ab955",
+      "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a",
+      "worker_robot_1_GO_CHARGE.npz": "768d32cc565ea4e3b6a9041a531313f076be5049802c3b4a62ff278c99e7d941",
+      "worker_robot_1_GO_TO_TASK_STATION.npz": "97bda6b88b18b558c702577d1cd9c9d2337824aa8581f5a7b0a59ad3464c5b91",
+      "worker_robot_1_YIELD.npz": "daf8842d8c7625510d777bb932f1cb372099e37c3d9367e435a18d21b5b15875",
+      "metadata.json": "6601b006e768fbf44608084a5a70a9479512c330c6990f50ae9f9bebc40d4488"
+    },
+    "metadata": {
+      "schema_version": "hrl-ckpt-v1",
+      "algorithm": "hierarchical_smdp",
+      "encoder": "hrl-mgr-v1+hrl-wkr-v1",
+      "options_version": "omnistock-options-v1",
+      "robot_ids": [
+        "robot_1"
+      ],
+      "policy_pair_id": "9fabdaf241f24c09be2212bbbed03a6e",
+      "training_seed": 21,
+      "training_episodes": 2000
+    }
+  },
+  "training_update_counts": {
+    "manager_updates": {
+      "robot_1": 19978
+    },
+    "worker_updates": {
+      "robot_1": 356933
+    }
+  },
+  "levels": {
+    "easy": {
+      "n": 200,
+      "team_count": 198,
+      "team": 0.99,
+      "team_ci95": [
+        0.9643,
+        0.9973
+      ],
+      "robot_1_count": 198,
+      "robot_1": 0.99,
+      "robot_1_ci95": [
+        0.9643,
+        0.9973
+      ],
+      "deliveries_per_episode": 1.99,
+      "delivery_completion": 0.995,
+      "deliveries_by_robot": {
+        "robot_1": 398
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 2,
+      "invalid_actions": 0,
+      "deadline_missed": 0,
+      "mean_steps": 99.905,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 800,
+        "GO_CHARGE": 423,
+        "YIELD": 0
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.373,
+        "GO_CHARGE": 20.054,
+        "YIELD": null
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 2,
+        "GO_CHARGE:charged": 419,
+        "GO_CHARGE:episode_end": 2,
+        "GO_TO_TASK_STATION:energy_interrupt": 4,
+        "GO_TO_TASK_STATION:episode_end": 198,
+        "GO_TO_TASK_STATION:subgoal_reached": 598
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 2
+      },
+      "failing_seeds": [
+        960014,
+        960168
+      ]
+    },
+    "medium": {
+      "n": 200,
+      "team_count": 200,
+      "team": 1.0,
+      "team_ci95": [
+        0.9812,
+        1.0
+      ],
+      "robot_1_count": 200,
+      "robot_1": 1.0,
+      "robot_1_ci95": [
+        0.9812,
+        1.0
+      ],
+      "deliveries_per_episode": 3.0,
+      "delivery_completion": 1.0,
+      "deliveries_by_robot": {
+        "robot_1": 600
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 0,
+      "energy_failures": 0,
+      "invalid_actions": 0,
+      "deadline_missed": 16,
+      "mean_steps": 177.37,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 1216,
+        "GO_CHARGE": 935,
+        "YIELD": 0
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.396,
+        "GO_CHARGE": 19.217,
+        "YIELD": null
+      },
+      "option_terminations": {
+        "GO_CHARGE:charged": 935,
+        "GO_TO_TASK_STATION:energy_interrupt": 16,
+        "GO_TO_TASK_STATION:episode_end": 200,
+        "GO_TO_TASK_STATION:subgoal_reached": 1000
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {},
+      "failing_seeds": []
+    },
+    "hard": {
+      "n": 200,
+      "team_count": 197,
+      "team": 0.985,
+      "team_ci95": [
+        0.9568,
+        0.9949
+      ],
+      "robot_1_count": 197,
+      "robot_1": 0.985,
+      "robot_1_ci95": [
+        0.9568,
+        0.9949
+      ],
+      "deliveries_per_episode": 3.98,
+      "delivery_completion": 0.995,
+      "deliveries_by_robot": {
+        "robot_1": 796
+      },
+      "collisions": 0,
+      "collision_robot_forklift": 0,
+      "collision_robot_robot": 0,
+      "deadlock_episodes": 1,
+      "energy_failures": 3,
+      "invalid_actions": 0,
+      "deadline_missed": 406,
+      "mean_steps": 251.41,
+      "option_usage_counts": {
+        "GO_TO_TASK_STATION": 1625,
+        "GO_CHARGE": 1375,
+        "YIELD": 0
+      },
+      "mean_option_duration": {
+        "GO_TO_TASK_STATION": 14.178,
+        "GO_CHARGE": 19.812,
+        "YIELD": null
+      },
+      "option_terminations": {
+        "GO_CHARGE:blocked": 5,
+        "GO_CHARGE:charged": 1368,
+        "GO_CHARGE:episode_end": 2,
+        "GO_TO_TASK_STATION:blocked": 3,
+        "GO_TO_TASK_STATION:energy_interrupt": 27,
+        "GO_TO_TASK_STATION:episode_end": 198,
+        "GO_TO_TASK_STATION:subgoal_reached": 1397
+      },
+      "manager_updates": 0,
+      "worker_updates": 0,
+      "failures": {
+        "robot_1:battery_depleted_away_from_online_charger": 3
+      },
+      "failing_seeds": [
+        960022,
+        960103,
+        960116
+      ]
+    }
+  }
+}

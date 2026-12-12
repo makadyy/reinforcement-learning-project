@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "policy_id": "ensemble",
+  "num_robots": 2,
+  "strategy": "q_average",
+  "members": {
+    "q_learning": {
+      "checkpoint_id": "q_learning_paired_s202",
+      "sha256_by_robot": {
+        "robot_1": "bfa8454571354b13b798835ac5ff7104b6f15ad21f03ce6de68d98e106c41955",
+        "robot_2": "9670c964033118b4bd9fa0c95d75067002e90ef2431bb7bac42e7f4c238b1182"
+      }
+    },
+    "sarsa": {
+      "checkpoint_id": "sarsa_paired_s204",
+      "sha256_by_robot": {
+        "robot_1": "bde3a28d283096ce1df32bfe7104d9fbe9b3452b87eb9c41511bf2d363958108",
+        "robot_2": "86bc3ace3e7c42ddf6a0f7449d20182af9e2a0348e150cb3c9b8de71b2a5abc3"
+      }
+    },
+    "expected_sarsa": {
+      "checkpoint_id": "expected_sarsa_paired_s206",
+      "sha256_by_robot": {
+        "robot_1": "d0c0887ad4b9023f0640e2310cb763eb9ff5597ec7cf8354f30579efb8e26411",
+        "robot_2": "c6ce778ed4eaae9bb01d9794a89bd79b4f20607b258f8a74534bebf147b13f1d"
+      }
+    }
+  },
+  "reports": {
+    "development": "eval/development__ensemble_q_average_paired.json",
+    "promotion_gate": "eval/promotion_gate__ensemble_q_average_paired.json",
+    "final": "eval/final_holdout_v2__ensemble_q_average_paired.json"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "policy_id": "q_learning",
+  "num_robots": 1,
+  "checkpoint_id": "q_learning_solo_s201",
+  "checkpoint_path": "checkpoints/q_learning_solo_s201",
+  "reports": {
+    "development": "eval/development__q_learning_solo_s201.json",
+    "promotion_gate": "eval/promotion_gate__q_learning_solo_s201.json",
+    "final": "eval/final_holdout_v2__q_learning_solo_s201.json"
+  },
+  "training_history_path": "checkpoints/q_learning_solo_s201/training_history.json",
+  "sha256_by_robot": {
+    "robot_1": "337cc2c5b42c7481efcc199351fc64f54198f7b343ccc1bad3ef4320859e5591"
+  },
+  "algorithm": "q_learning",
+  "encoder": "se-2.1-guided-solo",
+  "training_seed": 201,
+  "training_episodes": 2400
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_id": "hierarchical_smdp",
+  "num_robots": 1,
+  "checkpoint_id": "hrl_solo_s21",
+  "checkpoint_path": "checkpoints/hrl_solo_s21",
+  "reports": {
+    "development": "eval/hrl_dev_solo_s21.json",
+    "promotion_gate": "eval/promotion_gate__hrl_solo_s21.json",
+    "final": "eval/hrl_final_solo_s21.json"
+  },
+  "training_history_path": "checkpoints/hrl_solo_s21/training_history.json",
+  "sha256_by_artifact": {
+    "manager_robot_1.npz": "65ad95d9342ded0833f47a38d74c11755634c57c2069c7c85ed653fc6f5ab955",
+    "options.json": "bb3f57458663127ada83bccfcda87c195e2eed0ee98b6177111e9c83df09732a",
+    "worker_robot_1_GO_CHARGE.npz": "768d32cc565ea4e3b6a9041a531313f076be5049802c3b4a62ff278c99e7d941",
+    "worker_robot_1_GO_TO_TASK_STATION.npz": "97bda6b88b18b558c702577d1cd9c9d2337824aa8581f5a7b0a59ad3464c5b91",
+    "worker_robot_1_YIELD.npz": "daf8842d8c7625510d777bb932f1cb372099e37c3d9367e435a18d21b5b15875",
+    "metadata.json": "6601b006e768fbf44608084a5a70a9479512c330c6990f50ae9f9bebc40d4488"
+  }
+}
