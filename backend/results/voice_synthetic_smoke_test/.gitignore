@@ -1,0 +1,2 @@
+# Regenerate with: python -m app.voice.cli synth-smoke  (deterministic SAPI5 + seeded noise)
+recordings/**/*.wav

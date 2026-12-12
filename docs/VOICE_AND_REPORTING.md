@@ -115,8 +115,83 @@ Screenshots: `docs/screenshots/01_dashboard.jpg`, `02_simulation_3d.jpg`, `04_vo
 ## Known limitations
 
 - Only the SAPI voices installed on Windows (Zira, David). Neural voices such as Aria or Jenny are used automatically if installed.
-- Speech recognition uses the browser recognizer. The MFCC + GMM-HMM recognizer is not built, and the mic could not be tested in the embedded browser.
+- The MFCC + GMM-HMM recognizer is built (see below) but has **only been trained and evaluated on synthetic TTS audio**. The browser recognizer (big mic on the Voice page) remains as a fallback. The microphone could not be tested in the embedded browser.
 - Chrome on localhost needs one click before audio can play (browser policy).
 - There is no dedicated reference image for the report page, so its style is derived from the dashboard references.
 - The 3D scene is denser than the reference renders.
 - Vite warns about the bundle size: three.js and recharts live in their own chunks.
+
+## MFCC + GMM-HMM voice commands (traditional ML)
+
+Code: `backend/app/voice/` and the API `backend/app/api/voice_routes.py` (mounted at `/api/v1/voice`).
+UI: `frontend/src/components/GmmHmmVoice.tsx`, rendered under the protected Voice page by `pages/VoiceWithHmm.tsx`.
+Tests: `backend/tests/test_voice_hmm.py`.
+
+**Pipeline:**
+1. The browser records with `MediaRecorder` and resamples to 16 kHz mono with `OfflineAudioContext`. It encodes PCM16 WAV and posts it to the local backend only.
+2. The backend trims silence with an energy endpointer and applies pre-emphasis (0.97).
+3. It frames the audio in 25 ms Hamming windows with a 10 ms hop and applies 26 mel filters, log and DCT. That gives 13 MFCCs (c0 = log energy), liftered, plus deltas and delta-deltas: 39-d, per-utterance CMVN.
+4. There is one **left-to-right diagonal-covariance GMM-HMM per command** (default 8 states × 3 mixtures). Each model is trained with Baum-Welch in log space, initialised by uniform segmentation + k-means. Scoring uses the forward algorithm (end-state constrained); Viterbi is also provided.
+5. **Rejection:** a command is accepted only if both per-frame scores clear thresholds calibrated on the validation split:
+   - the margin to the runner-up class (`margin`), and
+   - the log-likelihood ratio against a 16-mixture background GMM (`llr`).
+
+   Rejected input is never executed. OMNI replies with a clarification ("Did you mean X or Y?").
+6. Accepted labels map to canonical text that runs through `app/assistant/commands.py::handle`, the same path as typed commands. `report` is read-only: it speaks the `build_report()` summary.
+
+**Commands (17):** start, pause, resume, speed up, slow down, use Q learning / Sarsa / expected Sarsa, difficulty easy / medium / hard, online learning on / off, robot status, task progress, any alerts, episode report.
+
+**CLI** (from `backend/`):
+- `python -m app.voice.cli synth-smoke`
+- `python -m app.voice.cli train [--data real|synthetic|DIR]`
+- `python -m app.voice.cli eval`
+- `python -m app.voice.cli recognize FILE.wav`
+- `python -m app.voice.cli status`
+
+**Artifacts:** each model is written to `backend/data/voice/models/<model_id>/` as `models.npz`, `eval_report.json`, `training_log.json` and `metadata.json`. The metadata stores a SHA-256 for every artifact, and loading refuses a model whose hashes do not match. `active.json` names the model the API serves.
+
+### Current evidence: synthetic TTS smoke test only
+
+There are no real recordings in the repository. The active model `gmmhmm-20261212-013429-synthetic-4fc10c` was trained on a **synthetic** set (`dataset_kind: synthetic_tts_smoke_test`) generated with the offline SAPI5 voices David and Zira.
+
+**Data:**
+- 10 pseudo-speakers = 2 voices × 5 pitch offsets.
+- 3 rate/noise variants per speaker and command: clean, white noise at 20 dB, pink noise at 12 dB.
+- 590 clips, plus out-of-vocabulary phrases kept for validation and test only.
+
+**Splits:**
+
+| Split | Pseudo-speakers |
+|---|---|
+| Train | 6 |
+| Validation | 2: `david_p-3`, `zira_p+3` |
+| Test | 2: `david_p+3`, `zira_p-3` |
+
+**Held-out test results (102 command utterances + 40 OOV):**
+
+| Metric | Value |
+|---|---|
+| Top-1 accuracy | 99.0 % |
+| Rejection rate | 0 % |
+| Wrong-accept rate | 1.0 % |
+| OOV false-accept rate | 2.5 % |
+
+These numbers only show that the pipeline runs end to end. They are **not** recognition accuracy on human speech. The test pseudo-speakers are the same two synthetic voices as in training, with only the pitch changed.
+
+The synthetic WAVs live in `backend/results/voice_synthetic_smoke_test/recordings/` (git-ignored, regenerable) and not in `backend/data`. `tools/protection_manifest.py` treats every audio file under `backend/data` as a protected asset.
+
+### Real recordings still needed to validate the bonus
+
+**Format:** 16 kHz mono 16-bit WAV, one command per clip, at most 8 s. This is what `POST /api/v1/voice/samples` and the "Record a training sample" panel produce. Uploads are stored in `backend/data/voice/recordings/<label>/` with `manifest.json`.
+
+**Minimum:**
+- **≥ 10 distinct human speakers** (≥ 6 train / 2 validation / 2 test after the deterministic by-speaker split), with mixed gender and accents where possible.
+- **≥ 5 takes per speaker per command**: 17 commands × 5 × 10 = **850 clips**.
+- Recordings from the actual microphone and room used in the demo, with some takes under simulated warehouse or background noise.
+- **Out-of-vocabulary takes** to measure false accepts: ≥ 10 non-command phrases × 2 takes from the validation and test speakers, recorded with the panel's "other phrase" option (label `_oov`, never trained as a class).
+
+**After collecting:**
+1. Run `python -m app.voice.cli train` (the real store is the default).
+2. Report the generated `eval_report.json`: accuracy, per-class confusion matrix, rejection rate and OOV false-accept rate on held-out speakers.
+
+Once real WAVs exist under `backend/data/voice/recordings`, `tools/protection_manifest.py verify` will report them as "new protected file appeared". Re-baseline deliberately, or exclude that folder in the tool.

@@ -31,6 +31,10 @@ type Ctx = {
   setPrefs: (p: Partial<VoicePrefs>) => void
   say: (text: string, mood?: Mood, priority?: Priority, key?: string) => void
   ask: (text: string) => Promise<string>
+  /** Apply a command reply from any input path (typed, browser recognizer, GMM-HMM): UI changes + spoken reply. */
+  applyReply: (r: { reply: string; intent?: string | null; ui?: UiCommand | null }) => void
+  /** Stop current speech and drop queued speech (does not mute future speech). */
+  stopSpeech: () => void
   setListening: (on: boolean) => void
   enableAudio: (greeting?: string) => Promise<void>
   disableAudio: () => void
@@ -285,6 +289,17 @@ export function OmniProvider({ children }: { children: ReactNode }) {
   }, [events, snapshot, config, episode, commentator, scheduler])
 
   // ------------------------------------------------------------------ commands
+  const applyReply = useCallback((r: { reply: string; intent?: string | null; ui?: UiCommand | null }) => {
+    if (r.ui) {
+      const ui = r.ui
+      if (ui.route && location.pathname !== ui.route) navigate(ui.route)
+      if (ui.robot) selectRobot(ui.robot)
+      setUiCmd(p => ({ ...ui, id: (p?.id ?? 0) + 1 }))
+    }
+    scheduler.resume()
+    scheduler.enqueue({ text: r.reply, mood: r.intent ? 'EXPLAINING' : 'WARNING', priority: 'user' })
+  }, [scheduler, navigate, selectRobot, location.pathname])
+
   const ask = useCallback(async (text: string) => {
     const command = text.trim()
     if (!command) return ''
@@ -321,21 +336,14 @@ export function OmniProvider({ children }: { children: ReactNode }) {
     setState('THINKING'); setBubble('…')
     try {
       const r = await api.command(command)
-      if (r.ui) {
-        const ui = r.ui
-        if (ui.route && location.pathname !== ui.route) navigate(ui.route)
-        if (ui.robot) selectRobot(ui.robot)
-        setUiCmd(p => ({ ...ui, id: (p?.id ?? 0) + 1 }))
-      }
-      scheduler.resume()
-      scheduler.enqueue({ text: r.reply, mood: r.intent ? 'EXPLAINING' : 'WARNING', priority: 'user' })
+      applyReply(r)
       return r.reply
     } catch (e: any) {
       scheduler.resume()
       scheduler.enqueue({ text: `I could not reach the backend: ${e.message}`, mood: 'WARNING', priority: 'user' })
       return ''
     }
-  }, [scheduler, navigate, selectRobot, location.pathname])
+  }, [scheduler, applyReply])
 
   const setListening = useCallback((on: boolean) => {
     window.clearTimeout(idleTimer.current)
@@ -509,7 +517,7 @@ export function OmniProvider({ children }: { children: ReactNode }) {
   return (
     <OmniContext.Provider value={{
       state, bubble, audioEnabled: prefs.enabled && unlocked, audioLocked: !unlocked, audioNote, speaking, level, prefs, setPrefs,
-      say, ask, setListening, enableAudio, disableAudio, speechLog: () => scheduler.log, report, dismissReport: () => setReport(null),
+      say, ask, applyReply, stopSpeech: () => scheduler.clear(), setListening, enableAudio, disableAudio, speechLog: () => scheduler.log, report, dismissReport: () => setReport(null),
       voiceOn, voiceSupported: !!SR, voiceNote, heard, startVoice, stopVoice, startWithVoice, uiCmd,
     }}>
       {children}

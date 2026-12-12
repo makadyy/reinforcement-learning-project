@@ -11,7 +11,7 @@ import { AboutPage, AlgorithmsPage, SettingsPage } from './pages/Other'
 
 // heavy 3D / chart routes are code-split
 const Simulation3D = lazy(() => import('./pages/Simulation3D'))
-const VoicePage = lazy(() => import('./pages/Voice'))
+const VoicePage = lazy(() => import('./pages/VoiceWithHmm'))   // protected Voice.tsx + MFCC/GMM-HMM panel
 const AnalyticsPage = lazy(() => import('./pages/Analytics'))
 const TrainingPage = lazy(() => import('./pages/Training'))
 const ReportPage = lazy(() => import('./pages/Report'))

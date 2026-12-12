@@ -1,0 +1,165 @@
+{
+ "format_version": "omni-gmmhmm-1",
+ "model_id": "gmmhmm-20261212-013429-synthetic-4fc10c",
+ "created_at": "2026-12-12T01:34:29",
+ "dataset_kind": "synthetic_tts_smoke_test",
+ "labels": [
+  "start",
+  "pause",
+  "resume",
+  "speed_up",
+  "slow_down",
+  "policy_q_learning",
+  "policy_sarsa",
+  "policy_expected_sarsa",
+  "difficulty_easy",
+  "difficulty_medium",
+  "difficulty_hard",
+  "online_on",
+  "online_off",
+  "robot_status",
+  "task_progress",
+  "alerts",
+  "report"
+ ],
+ "vocabulary": [
+  {
+   "label": "start",
+   "phrase": "start simulation",
+   "intent": "start"
+  },
+  {
+   "label": "pause",
+   "phrase": "pause simulation",
+   "intent": "pause"
+  },
+  {
+   "label": "resume",
+   "phrase": "resume simulation",
+   "intent": "resume"
+  },
+  {
+   "label": "speed_up",
+   "phrase": "speed up",
+   "intent": "speed"
+  },
+  {
+   "label": "slow_down",
+   "phrase": "slow down",
+   "intent": "speed"
+  },
+  {
+   "label": "policy_q_learning",
+   "phrase": "use Q learning",
+   "intent": "agent"
+  },
+  {
+   "label": "policy_sarsa",
+   "phrase": "use Sarsa",
+   "intent": "agent"
+  },
+  {
+   "label": "policy_expected_sarsa",
+   "phrase": "use expected Sarsa",
+   "intent": "agent"
+  },
+  {
+   "label": "difficulty_easy",
+   "phrase": "difficulty easy",
+   "intent": "difficulty"
+  },
+  {
+   "label": "difficulty_medium",
+   "phrase": "difficulty medium",
+   "intent": "difficulty"
+  },
+  {
+   "label": "difficulty_hard",
+   "phrase": "difficulty hard",
+   "intent": "difficulty"
+  },
+  {
+   "label": "online_on",
+   "phrase": "online learning on",
+   "intent": "online"
+  },
+  {
+   "label": "online_off",
+   "phrase": "online learning off",
+   "intent": "online"
+  },
+  {
+   "label": "robot_status",
+   "phrase": "robot status",
+   "intent": "status"
+  },
+  {
+   "label": "task_progress",
+   "phrase": "task progress",
+   "intent": "score"
+  },
+  {
+   "label": "alerts",
+   "phrase": "any alerts",
+   "intent": "events"
+  },
+  {
+   "label": "report",
+   "phrase": "episode report",
+   "intent": "report"
+  }
+ ],
+ "feature_config": {
+  "sample_rate": 16000,
+  "pre_emphasis": 0.97,
+  "win_s": 0.025,
+  "hop_s": 0.01,
+  "n_fft": 512,
+  "n_filters": 26,
+  "n_mfcc": 13,
+  "lifter": 22,
+  "fmin": 20.0,
+  "fmax": 7600.0,
+  "delta_window": 2,
+  "cmvn": true
+ },
+ "train_config": {
+  "n_states": 8,
+  "n_mix": 3,
+  "n_iter": 20,
+  "ubm_mix": 16,
+  "ubm_iter": 10,
+  "var_floor": 0.01,
+  "seed": 0,
+  "workers": 2
+ },
+ "topology": "left_to_right (self-loop + next), must end in last state; diagonal-covariance GMM emissions",
+ "background_model": "1-state GMM (UBM) trained on all training frames, used for the LLR rejection test",
+ "thresholds": {
+  "margin": 1.5591969343904843,
+  "llr": -3.781397439347272
+ },
+ "artifacts_sha256": {
+  "models.npz": "cd1efeb4ede2614a858bf56efcc61cee9227b3f0b92f6ad9ee2fbcc28758691f",
+  "eval_report.json": "c090a54f6da43b0000626a86dc61d83692077e7605296f577a1f51f4ecd07df9",
+  "training_log.json": "3b94ccf7e5a905b0c0ad7652b3e86e87120fe40955321ee688f37a24d5188f0b"
+ },
+ "eval_summary": {
+  "dataset_kind": "synthetic_tts_smoke_test",
+  "evaluated_on": "test split only (never used for training or threshold calibration)",
+  "split_strategy": "explicit_manifest_split",
+  "test_in_vocab_utterances": 102,
+  "test_speakers": [
+   "sapi_david_p+3",
+   "sapi_zira_p-3"
+  ],
+  "accuracy_argmax": 0.9902,
+  "accuracy_accepted_correct_over_all": 0.9902,
+  "precision_among_accepted": 0.9902,
+  "rejection_rate_in_vocab": 0.0,
+  "wrong_accept_rate_in_vocab": 0.0098,
+  "test_oov_utterances": 40,
+  "false_accept_rate_oov": 0.025
+ },
+ "disclaimer": "Trained and evaluated ONLY on synthetic text-to-speech audio generated offline with the Windows SAPI5 voices (pitch/rate/noise variation). This is a pipeline smoke test; it is NOT evidence of recognition accuracy on real human speech."
+}
