@@ -169,7 +169,8 @@ def test_live_guided_observations_and_actions_come_from_q_tables(monkeypatch, tm
 # 6 ------------------------------------------------------------------------------
 def test_legacy_agents_and_ensembles_do_not_include_guided_policy():
     assert GUIDED_AGENT_ID not in ALGORITHMS
-    assert set(simulation_module.ONLINE_ELIGIBLE) == set(ALGORITHMS) | {GUIDED_AGENT_ID}
+    # Every registered family (tabular, ensemble, guided, HRL) forks an isolated online child.
+    assert set(simulation_module.ONLINE_ELIGIBLE) >= set(ALGORITHMS) | {GUIDED_AGENT_ID, "ensemble", "ensemble_vote"}
     reg = simulation_module.PolicyRegistry()
     # Ensembles depend only on the three legacy se-1.3 pairs.
     assert reg.trained("ensemble") == all(reg.trained(n) for n in ALGORITHMS)

@@ -154,15 +154,22 @@ def test_cache_detects_same_size_rewrite_via_nanosecond_mtime(tmp_path):
 def test_guided_policy_requires_two_robots(monkeypatch, tmp_path):
     service = _service(monkeypatch, tmp_path)
     assert service.config["agent"] == GUIDED_AGENT_ID and service.config["num_robots"] == 2
-    with pytest.raises(ValueError, match="GUIDED_REQUIRES_TWO_ROBOTS"):
+    # ft51b is paired-only. A 1-robot request is refused unless a separately trained
+    # and validated SOLO guided variant is registered; never a silent fallback.
+    solo = service.registry.status(GUIDED_AGENT_ID, 1)
+    if solo["available"]:
+        assert solo["meta"]["encoder"] == "se-2.1-guided-solo" and solo["meta"]["checkpoint_id"] != "ft51b"
+        return
+    with pytest.raises(ValueError, match="VARIANT_UNAVAILABLE: .*solo"):
         asyncio.run(service.configure(num_robots=1))
     assert service.config["num_robots"] == 2
     service.config.update(agent="q_learning", num_robots=1)
-    with pytest.raises(ValueError, match="GUIDED_REQUIRES_TWO_ROBOTS"):
+    with pytest.raises(ValueError, match="VARIANT_UNAVAILABLE"):
         asyncio.run(service.configure(agent=GUIDED_AGENT_ID))
     assert service.config["agent"] == "q_learning"
     guided = next(a for a in service.agents_view() if a["id"] == GUIDED_AGENT_ID)
-    assert guided["required_num_robots"] == 2
+    assert guided["trained"] is False and "solo" in guided["reason"]
+    assert guided["variants"]["2"]["available"] is True
 
 
 # --- live guided execution ------------------------------------------------------------
@@ -216,9 +223,10 @@ def test_frontend_api_contract():
     sim = client.get("/api/v1/simulation").json()
     agents = client.get("/api/v1/agents").json()["agents"]
     guided = next(a for a in agents if a["id"] == GUIDED_AGENT_ID)
-    assert guided["encoder"] == "se-2.1-guided" and guided["required_num_robots"] == 2
+    assert guided["encoder"] == "se-2.1-guided" and guided["variants"]["2"]["available"] is True
     assert guided["online_learning_supported"] is True
     assert "loaded_policy" in sim["session"]
     bad = client.post("/api/v1/simulation/configure", json={"num_robots": 1, "agent": GUIDED_AGENT_ID})
-    assert bad.status_code == 409 and bad.json()["detail"]["code"] == "GUIDED_REQUIRES_TWO_ROBOTS"
-    assert "two cooperating robots" in bad.json()["detail"]["message"]
+    if not guided["variants"]["1"]["available"]:
+        assert bad.status_code == 409 and bad.json()["detail"]["code"] == "VARIANT_UNAVAILABLE"
+        assert "solo" in bad.json()["detail"]["message"]

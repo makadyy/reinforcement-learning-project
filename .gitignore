@@ -7,3 +7,9 @@ node_modules/
 .omnistock_backups/
 OMNISTOCK_STAGE1_BACKUPS/
 .scratch_ckpt/
+.pytest-m*/
+.pytest-main/
+.scratch_hrl/
+experiments/omnistock_rl/jobs/
+backend/data/checkpoints/online_sessions/
+backend/data/reports/

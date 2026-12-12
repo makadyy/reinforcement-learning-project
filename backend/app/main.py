@@ -16,17 +16,20 @@ from app.environment.env import (BATTERY, REWARD, DIFFICULTY, ACTIONS, ENCODER_V
 from app.environment import guided_encoder as ge
 from app.environment.layout import layout_view
 from app.services.simulation import SimulationService, ROOT
+from app.services.guided_registry import EXPERIMENTS_DIR
+from app.services.training_jobs import MAX_RUNNING, TrainingJobs
 
 app = FastAPI(title="OMNISTOCK API", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 sim = SimulationService()
+jobs = TrainingJobs()
 RESULTS = os.path.join(ROOT, "results")
 API = "/api/v1"
 
 
 class SimConfig(BaseModel):
     agent: Optional[Literal["q_learning", "sarsa", "expected_sarsa", "ensemble", "ensemble_vote",
-                            "expected_sarsa_guided"]] = None
+                            "expected_sarsa_guided", "hierarchical_smdp"]] = None
     difficulty: Optional[Literal["easy", "medium", "hard"]] = None
     num_robots: Optional[Literal[1, 2]] = None
     speed: Optional[float] = Field(default=None, ge=0.25, le=20.0)
@@ -36,6 +39,32 @@ class SimConfig(BaseModel):
 
 class Command(BaseModel):
     text: str
+
+
+class TrainingRequest(BaseModel):
+    kind: Literal["train", "evaluate"]
+    family: Literal["compact", "hrl"] = "compact"
+    algorithm: Optional[Literal["q_learning", "sarsa", "expected_sarsa"]] = None
+    num_robots: Optional[Literal[1, 2]] = None
+    episodes: Optional[int] = Field(default=None, ge=1, le=20000)
+    seed: Optional[int] = Field(default=None, ge=1, le=99999)
+    alpha: float = Field(default=0.1, gt=0, le=1)
+    gamma: float = Field(default=0.99, gt=0, le=1)
+    schedule: str = "easy,medium,hard,hard"
+    checkpoint: Optional[str] = None
+    ensemble: Optional[Literal["q_average", "majority_vote"]] = None
+    members: Optional[list[str]] = None
+    split: Optional[Literal["development", "promotion_gate", "final_holdout_v2"]] = None
+
+
+class PromoteRequest(BaseModel):
+    policy_id: Literal["q_learning", "sarsa", "expected_sarsa", "expected_sarsa_guided", "hierarchical_smdp"]
+    num_robots: Literal[1, 2]
+    checkpoint: str
+    development_report: str
+    promotion_gate_report: str
+    final_report: Optional[str] = None
+    confirm: bool = False
 
 
 @app.get(f"{API}/health")
@@ -60,8 +89,8 @@ def config():
             "extensions": {"multi_agent": {"status": "partial", "note": "Independent per-robot Q-tables, active target reservation, teammate/energy state and shared team reward are integrated; promotion still requires the held-out multi-seed evaluation gate."},
                            "online_learning": {"status": "partial", "note": "Online updates are supported for paired single-policy Q-Learning, SARSA, Expected SARSA and Guided Expected SARSA (se-2.1 observations, isolated child; frozen parent untouched); ensemble online updates remain unsupported."},
                            "adaptive_environment": {"status": "partial", "note": "Live episode-boundary difficulty adjustment exists; controlled paired experiment and hysteresis validation are not complete."},
-                           "hierarchical_rl": {"status": "not_implemented", "note": "Learned Options/SMDP manager-worker policies are not integrated in this repair."},
-                           "voice_gmm_hmm": {"status": "not_implemented", "note": "MFCC + GMM-HMM recognition is not trained or integrated; browser SpeechRecognition remains the active input."},
+                           "hierarchical_rl": {"status": "see_registry", "note": "Learned Options/SMDP manager-worker policy (hierarchical_smdp); availability per robot count is reported by /api/v1/policies."},
+                           "voice_gmm_hmm": {"status": "partial", "note": "MFCC + diagonal GMM-HMM recognizer with background-model rejection is integrated (/api/v1/voice). Only a synthetic TTS smoke-test dataset exists; it is NOT validated on held-out human recordings. Browser SpeechRecognition remains a labelled fallback."},
                            "offline_tts": {"status": "implemented", "note": "pyttsx3 server-side WAV"}}}
 
 
@@ -79,6 +108,100 @@ def results():
         out[name] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
     out["guided_rl"] = sim.registry.guided_artifacts()
     return out
+
+
+@app.get(f"{API}/policies")
+def policies():
+    """Central registry: every policy, solo/paired variants, identity, evaluation status and reasons."""
+    out = []
+    for row in sim.registry.policies_view():
+        for n, v in row["variants"].items():
+            if v["available"]:
+                ev = sim.registry.evaluation(row["id"], int(n))
+                v["evaluation"] = {k: ev.get(k) for k in ("evaluation_kind", "checkpoint_id")}
+                for key in ("development", "promotion_gate", "final"):
+                    rep = ev.get(key)
+                    v["evaluation"][key] = ({"seed_start": rep["seed_start"], "episodes_per_level": rep["episodes_per_level"],
+                                             "levels": rep["levels"]} if rep else None)
+                    v["evaluation"][f"{key}_binding"] = ev.get(f"{key}_binding")
+        out.append(row)
+    return {"policies": out, "seed_splits": json.load(open(os.path.join(EXPERIMENTS_DIR, "seed_splits.json"), encoding="utf-8"))}
+
+
+@app.get(f"{API}/training/jobs")
+def training_jobs():
+    return {"jobs": [jobs.get(j["id"]) for j in jobs.list()[:20]], "max_running": MAX_RUNNING,
+            "note": "Jobs run in separate processes; progress is read from each worker's progress file."}
+
+
+@app.post(f"{API}/training/jobs")
+def training_submit(req: TrainingRequest):
+    try:
+        return jobs.submit({k: v for k, v in req.model_dump().items() if v is not None})
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(409, {"code": "TRAINING_REQUEST_REJECTED", "message": str(e)})
+
+
+@app.get(f"{API}/training/jobs/{{job_id}}")
+def training_job(job_id: str):
+    try:
+        return jobs.get(job_id)
+    except KeyError:
+        raise HTTPException(404, {"code": "UNKNOWN_JOB", "message": "No such training job."})
+
+
+@app.post(f"{API}/training/jobs/{{job_id}}/{{action}}")
+def training_control(job_id: str, action: Literal["pause", "resume", "cancel"]):
+    try:
+        return jobs.control(job_id, action)
+    except KeyError:
+        raise HTTPException(404, {"code": "UNKNOWN_JOB", "message": "No such training job."})
+    except ValueError as e:
+        raise HTTPException(409, {"code": "JOB_STATE", "message": str(e)})
+
+
+@app.get(f"{API}/training/candidates")
+def training_candidates():
+    return {"candidates": jobs.candidates()}
+
+
+@app.post(f"{API}/training/promote")
+def training_promote(req: PromoteRequest):
+    """Promotion gate. Without confirm=true it only reports eligibility; with it, it promotes (hash-bound)."""
+    from app.services.guided_registry import _read_json as read_report
+    base = EXPERIMENTS_DIR
+    reasons, eligible = [], True
+    try:
+        dev = read_report(os.path.join(base, req.development_report), "development report")
+        gate = read_report(os.path.join(base, req.promotion_gate_report), "promotion gate report")
+    except Exception as e:
+        raise HTTPException(409, {"code": "PROMOTION_REJECTED", "message": str(e)})
+    if dev.get("seed_split") != "development":
+        eligible = False
+        reasons.append("development report is not on the development split")
+    if gate.get("seed_split") != "promotion_gate":
+        eligible = False
+        reasons.append("promotion gate report is not on the promotion_gate split")
+    cur = sim.registry.evaluation(req.policy_id, req.num_robots)
+    active_gate = cur.get("promotion_gate")
+    if active_gate:
+        cand = sum(v["team_count"] for v in gate["levels"].values())
+        act = sum(v["team_count"] for v in active_gate["levels"].values())
+        if cand < act:
+            eligible = False
+        reasons.append(f"promotion gate team successes: candidate {cand} vs active {act}")
+    else:
+        reasons.append("no active variant for this policy/robot count; integrity checks decide")
+    if not eligible or not req.confirm:
+        return {"eligible": eligible, "promoted": False, "reasons": reasons}
+    try:
+        manifest = sim.registry.promote(req.policy_id, req.num_robots, os.path.join(base, req.checkpoint),
+                                        os.path.join(base, req.development_report),
+                                        os.path.join(base, req.promotion_gate_report),
+                                        os.path.join(base, req.final_report) if req.final_report else None)
+    except Exception as e:
+        raise HTTPException(409, {"code": "PROMOTION_REJECTED", "message": str(e)})
+    return {"eligible": True, "promoted": True, "reasons": reasons, "manifest": manifest}
 
 
 @app.get(f"{API}/simulation")
@@ -107,6 +230,8 @@ async def configure(cfg: SimConfig):
                    "Guided Expected SARSA (se-2.1) was trained and evaluated only with two cooperating robots. "
                    "Select 2 robots, or choose a legacy policy for a one-robot run."
                    if code == "GUIDED_REQUIRES_TWO_ROBOTS" else code)
+        if code.startswith("VARIANT_UNAVAILABLE: "):
+            code, message = "VARIANT_UNAVAILABLE", code.partition(": ")[2]
         raise HTTPException(409, {"code": code, "message": message})
     await sim.broadcast({"type": "state", **sim.state_view()})
     return c
@@ -221,7 +346,11 @@ async def ws(websocket: WebSocket):
 
 # Serve the built frontend (frontend/dist) when present.
 DIST = os.path.join(os.path.dirname(ROOT), "frontend", "dist")
-if os.path.isdir(DIST):
+# Voice bonus (MFCC + GMM-HMM). Must be registered before the SPA catch-all GET route.
+from app.api import voice_routes  # noqa: E402
+app.include_router(voice_routes.router)
+
+if os.path.isdir(os.path.join(DIST, "assets")):
     app.mount("/assets", StaticFiles(directory=os.path.join(DIST, "assets")), name="assets")
 
     @app.get("/{path:path}")

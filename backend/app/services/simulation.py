@@ -29,20 +29,20 @@ from app.environment.layout import LAYOUT_ID
 from app.environment.task_allocation import TASK_ALLOCATION_ID
 from app.services.reporting import EpisodeRecorder, ReportStore
 from app.services.guided_registry import GUIDED_AGENT_ID, GuidedRegistry, file_stamp
+from app.services.model_registry import HRL_ID, POLICY_SPECS, ModelRegistry, VariantUnavailable, runtime_fingerprint
+from app.services.adaptive import AdaptiveDifficultyController
 from app.environment import guided_encoder as ge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CKPT = os.path.join(ROOT, "data", "checkpoints")
 LEVELS = ["easy", "medium", "hard"]
 GUIDED_ENCODER_LABEL = ge.GUIDED_ENCODER_VERSION
-AGENT_LABELS = {"q_learning": "Q-Learning", "sarsa": "SARSA", "expected_sarsa": "Expected SARSA",
-                "ensemble": "Ensemble (Q-Averaging)", "ensemble_vote": "Ensemble (Majority Vote)",
-                GUIDED_AGENT_ID: "Guided Expected SARSA (se-2.1)"}
-# Policies that may fork an online-learning child. Ensembles never mix encoders:
-# they combine only the three legacy se-1.3 algorithms.
-ONLINE_ELIGIBLE = tuple(ALGORITHMS) + (GUIDED_AGENT_ID,)
-# The guided pair was trained/evaluated with two cooperating robots only; a one-robot
-# run would be an untested configuration, so it is refused rather than misreported.
+AGENT_LABELS = {pid: spec["label"] for pid, spec in POLICY_SPECS.items()}
+# Every registered family can fork an isolated online child: tabular sets and
+# ensembles via deepcopy (ensemble members are updated individually), HRL via clone().
+ONLINE_ELIGIBLE = tuple(AGENT_LABELS)
+# ft51b (the certified paired guided checkpoint) is 2-robot only; solo runs need
+# the separately trained solo variant, which the registry validates on its own.
 GUIDED_NUM_ROBOTS = 2
 
 
@@ -198,7 +198,8 @@ class PolicyRegistry:
 
 class SimulationService:
     def __init__(self):
-        self.registry = PolicyRegistry()
+        guided = GuidedRegistry()
+        self.registry = ModelRegistry(guided=guided, legacy=PolicyRegistry(guided=guided))
         # The validated guided pair is the default; if it fails validation the
         # previous default stays and agents_view() reports the exact reason.
         default_agent = GUIDED_AGENT_ID if self.registry.trained(GUIDED_AGENT_ID) else "ensemble"
@@ -227,25 +228,37 @@ class SimulationService:
         self._episode_pause = 0
         self.recorder = None               # facts of the running episode (reporting.py)
         self.loaded_policy = None          # identity of the policy the running episode uses
+        self._obs_mode = "native"          # native (se-1.3) | compact (se-2.1*) | hrl
+        self._encoder = None
+        self.adaptive = AdaptiveDifficultyController()
+        self.config_notice = None
+        self._fingerprint_cache = (None, None)
+        self._parent_meta = None
+        self._parent_fp = None
 
     # ------------------------------------------------------------ state
     def agents_view(self):
+        """Registry-driven policy list; availability is reported for the configured robot count."""
+        n = int(self.config["num_robots"])
+        if not hasattr(self.registry, "policies_view"):
+            return [{"id": k, "label": v, "trained": True} for k, v in AGENT_LABELS.items()]
         out = []
-        for k, label in AGENT_LABELS.items():
-            m = self.registry.meta(k) if not k.startswith("ensemble") else None
-            trained = self.registry.trained(k)
-            row = {"id": k, "label": label, "trained": trained,
-                   "q_table_size": m and m.get("q_table_size"), "episodes": m and m.get("episodes"),
-                   "encoder": GUIDED_ENCODER_LABEL if k == GUIDED_AGENT_ID else ENCODER_VERSION,
-                   "online_learning_supported": k in ONLINE_ELIGIBLE,
-                   "reason": None if trained else self.registry.unavailable_reason(k),
-                   "required_num_robots": GUIDED_NUM_ROBOTS if k == GUIDED_AGENT_ID else None}
-            if k == GUIDED_AGENT_ID and m:
-                row["checkpoint"] = {key: m.get(key) for key in (
+        for row in self.registry.policies_view():
+            v = row["variants"][str(n)]
+            entry = {"id": row["id"], "label": row["label"], "family": row["family"], "trained": v["available"],
+                     "encoder": v["encoder"], "online_learning_supported": v["online_learning_supported"],
+                     "adaptive_difficulty_supported": v["adaptive_difficulty_supported"],
+                     "reason": v["reason"], "supported_robot_counts": row["supported_robot_counts"],
+                     "required_num_robots": (row["supported_robot_counts"][0]
+                                             if len(row["supported_robot_counts"]) == 1 else None),
+                     "variants": row["variants"], "evaluation_status": v["evaluation_status"]}
+            if v["available"]:
+                meta = self.registry.status(row["id"], n)["meta"] or {}
+                entry["checkpoint"] = {key: meta.get(key) for key in (
                     "checkpoint_id", "policy_pair_id", "algorithm", "encoder", "layout_id", "task_allocation",
                     "training_seed", "training_episodes", "alpha", "gamma", "q_table_size_by_robot",
-                    "sha256_by_robot", "legacy_unpaired_metadata")}
-            out.append(row)
+                    "sha256_by_robot", "legacy_unpaired_metadata", "members", "strategy", "options_version")}
+            out.append(entry)
         return out
 
     def session_view(self):
@@ -256,7 +269,9 @@ class SimulationService:
                 "robot_success_rate": s["robot_successes"] / s["robot_episodes"] if s["robot_episodes"] else None,
                 "avg_reward": float(np.mean(s["rewards"])) if s["rewards"] else None,
                 "deliveries": s["deliveries"], "online_updates": self.online_updates,
-                "loaded_policy": self.loaded_policy,
+                "loaded_policy": self._live_identity(),
+                "adaptive": self.adaptive.state(self.config["difficulty"]) if self.config["adaptive_difficulty"] else None,
+                "config_notice": self.config_notice,
                 "online_lineage": ({k: v for k, v in self.online_lineage.items() if k != "path"}
                                    if self.online_lineage else None)}
 
@@ -300,16 +315,25 @@ class SimulationService:
             if not np.isfinite(speed) or not 0.25 <= speed <= 20.0:
                 raise ValueError("INVALID_SPEED")
             candidate["speed"] = speed
-            if candidate["agent"] == GUIDED_AGENT_ID and candidate["num_robots"] != GUIDED_NUM_ROBOTS:
-                # ft51b was trained and evaluated only as a cooperating two-robot pair.
-                raise ValueError("GUIDED_REQUIRES_TWO_ROBOTS")
             if candidate["online_learning"] and candidate["agent"] not in ONLINE_ELIGIBLE:
                 raise ValueError("ONLINE_REQUIRES_SINGLE_POLICY")
-            policy_fields = ("agent", "online_learning", "difficulty", "num_robots")
+            policy_fields = ("agent", "online_learning", "num_robots")
             changed_policy = any(k in updates and updates[k] != self.config[k] for k in policy_fields)
             if changed_policy and self.status == "running":
                 raise ValueError("PAUSE_BEFORE_POLICY_CHANGE")
+            if hasattr(self.registry, "status") and (changed_policy or "agent" in updates or "num_robots" in updates):
+                st = self.registry.status(candidate["agent"], candidate["num_robots"])
+                if not st["available"]:
+                    # No hidden fallback policy and no silent robot-count switch.
+                    raise ValueError(f"VARIANT_UNAVAILABLE: {st['reason']}")
+            difficulty_changed = "difficulty" in updates and updates["difficulty"] != self.config["difficulty"]
             self.config.update(updates)
+            if difficulty_changed:
+                self.adaptive.reset()
+                self.config_notice = (f"Difficulty set to {updates['difficulty']}; it takes effect from the next episode."
+                                      if self.env is not None and not self.env.done() else None)
+            if "adaptive_difficulty" in updates:
+                self.adaptive.reset()
             if changed_policy:
                 self._flush_online_child_safely()
                 self.online_agent = None
@@ -319,30 +343,41 @@ class SimulationService:
                 self._needs_new_episode = True
             return dict(self.config)
 
+    def _load_policy(self):
+        """(frozen parent policy, identity meta) for the configured (policy, robot count)."""
+        agent_id, n = self.config["agent"], int(self.config["num_robots"])
+        if hasattr(self.registry, "load"):
+            try:
+                return self.registry.load(agent_id, n)
+            except VariantUnavailable as exc:
+                raise LookupError(f"AGENT_NOT_TRAINED: {exc}") from exc
+        meta_reader = getattr(self.registry, "meta", None)
+        meta = (meta_reader(agent_id) if callable(meta_reader) else None) or {}
+        return self.registry.get(agent_id), {**meta, "observation": "native", "policy_id": agent_id}
+
     def _policy(self):
-        base = self.registry.get(self.config["agent"])
+        base, meta = self._load_policy()
+        self._parent_meta = meta
         if self.config["online_learning"]:
             if self.config["agent"] not in ONLINE_ELIGIBLE:
                 raise ValueError("ONLINE_REQUIRES_SINGLE_POLICY")
             if self.online_agent is None:
-                # Fork the selected algorithm, not a hard-coded Q-Learning agent.
-                # This preserves Q-Learning / SARSA / Expected-SARSA update semantics.
-                self.online_agent = copy.deepcopy(base)
-                # A paired policy set has one Q-table per robot. Deepcopy already
-                # isolates every member; do not create a misleading shared .Q.
-                self.online_agent.epsilon = 0.02
+                # Isolated child: deepcopy (tabular sets, ensemble members) or HRL clone().
+                # The cached frozen parent object and its files are never modified.
+                self.online_agent = base.clone() if hasattr(base, "clone") else copy.deepcopy(base)
+                if hasattr(self.online_agent, "epsilon"):
+                    self.online_agent.epsilon = 0.02
                 self.online_updates = 0
-                meta_reader = getattr(self.registry, "meta", None)
-                parent_meta = meta_reader(self.config["agent"]) if callable(meta_reader) else {}
-                parent_meta = parent_meta or {}
                 child_id = uuid.uuid4().hex[:16]
                 child_dir = os.path.join(CKPT, "online_sessions")
                 self.online_lineage = {
                     "child_id": child_id,
                     "parent_checkpoint": self.config["agent"],
-                    "parent_sha256": parent_meta.get("sha256"),
-                    "parent_sha256_by_robot": parent_meta.get("sha256_by_robot"),
-                    "algorithm": self.online_agent.algorithm,
+                    "parent_checkpoint_id": meta.get("checkpoint_id"),
+                    "parent_sha256": meta.get("sha256"),
+                    "parent_sha256_by_robot": meta.get("sha256_by_robot"),
+                    "algorithm": getattr(self.online_agent, "algorithm", None),
+                    "num_robots": int(self.config["num_robots"]),
                     "created_at_utc": datetime.now(timezone.utc).isoformat(),
                     "episodes": 0,
                     "updates": 0,
@@ -353,30 +388,71 @@ class SimulationService:
 
     def _loaded_policy_identity(self):
         agent_id = self.config["agent"]
+        meta = getattr(self, "_parent_meta", None) or {}
+        online = bool(self.config["online_learning"]) and self.agent is not None and self.agent is self.online_agent
         ident = {"agent": agent_id, "label": AGENT_LABELS.get(agent_id, agent_id),
-                 "encoder": GUIDED_ENCODER_LABEL if agent_id == GUIDED_AGENT_ID else ENCODER_VERSION,
-                 "online_child": bool(self.config["online_learning"])}
-        if agent_id == GUIDED_AGENT_ID:
-            meta = self.registry.last_loaded_meta.get(GUIDED_AGENT_ID) or {}
-            ident.update({k: meta.get(k) for k in ("checkpoint_id", "policy_pair_id", "sha256_by_robot",
-                                                    "training_seed", "training_episodes")})
-            ident["online_child_id"] = (self.online_lineage or {}).get("child_id") if self.config["online_learning"] else None
+                 "family": meta.get("family"), "num_robots": int(self.config["num_robots"]),
+                 "encoder": meta.get("encoder", ENCODER_VERSION),
+                 "checkpoint_id": meta.get("checkpoint_id"), "policy_pair_id": meta.get("policy_pair_id"),
+                 # sha256_by_robot = the frozen PARENT files. Runtime weights may differ (online child).
+                 "sha256_by_robot": meta.get("sha256_by_robot"),
+                 "training_seed": meta.get("training_seed"), "training_episodes": meta.get("training_episodes"),
+                 "certified_baseline": bool(meta.get("certified_baseline")),
+                 "online_child": online,
+                 "online_child_id": (self.online_lineage or {}).get("child_id") if online else None,
+                 "runtime_weights": "online_child" if online else "frozen_checkpoint"}
+        if self.agent is not None and self._obs_mode != "hrl" and hasattr(self.agent, "policies"):
+            try:
+                ident["parent_fingerprint"] = runtime_fingerprint(self.agent) if not online else self._parent_fp
+            except Exception:
+                ident["parent_fingerprint"] = None
+        return ident
+
+    def _live_identity(self):
+        """loaded_policy plus the live child state: never claims a file match for changed weights."""
+        if self.loaded_policy is None:
+            return None
+        ident = dict(self.loaded_policy)
+        if ident.get("online_child"):
+            ident["child_updates"] = int(self.online_updates)
+            fp = None
+            if self.agent is not None and self._obs_mode != "hrl" and hasattr(self.agent, "policies"):
+                key = self.online_updates
+                if self._fingerprint_cache[0] != key:
+                    self._fingerprint_cache = (key, runtime_fingerprint(self.agent))
+                fp = self._fingerprint_cache[1]
+            ident["child_fingerprint"] = fp
+            # Only claim identity when it is measured: same fingerprint as the frozen parent.
+            ident["weights_identical_to_parent"] = bool(fp is not None and fp == ident.get("parent_fingerprint"))
+        else:
+            ident["weights_identical_to_parent"] = True
         return ident
 
     def _new_episode(self):
+        if self.config["online_learning"] and self.online_agent is None:
+            parent, _ = self._load_policy()
+            self._parent_fp = runtime_fingerprint(parent) if hasattr(parent, "policies") else None
         self.agent = self._policy()
+        meta = getattr(self, "_parent_meta", None) or {}
+        self._obs_mode = meta.get("observation", "native")
+        self._encoder = meta.get("encoder")
         self.loaded_policy = self._loaded_policy_identity()
+        self.config_notice = None
         if self.env is None or len(self.env.robot_ids) != self.config["num_robots"]:
             self.env = WarehouseEnv(self.config["num_robots"], self.config["difficulty"], shaping=True,
                                     task_allocation="cost_balanced")
             self.advisor = None
         native_obs = self.env.reset(difficulty=self.config["difficulty"])
-        if self._guided():
-            # se-2.1-guided policies must see se-2.1 state IDs, never the env's se-1.3 IDs.
+        if self._obs_mode == "compact":
+            # Compact policies must see their own se-2.1* state IDs, never the env's se-1.3 IDs.
             if self.advisor is None:
                 self.advisor = ge.RouteAdvisor()
             self.advisor.reset()
-            self._obs = {rid: ge.observe(self.env, rid, self.advisor)[0] for rid in self.env.active_ids()}
+            self._obs = {rid: ge.observe_with(self._encoder, self.env, rid, self.advisor)[0]
+                         for rid in self.env.active_ids()}
+        elif self._obs_mode == "hrl":
+            self.agent.reset_episode(self.env)
+            self._obs = {}
         else:
             self._obs = native_obs
         startup_events = list(self.env.tick_events)
@@ -392,7 +468,7 @@ class SimulationService:
                                   f"{self.config['difficulty']}, {self.config['num_robots']} robot(s)")
 
     def _guided(self):
-        return self.config["agent"] == GUIDED_AGENT_ID
+        return self._obs_mode == "compact"
 
     def _next_observations(self, res):
         """Next state IDs in the selected policy's own encoding (None when terminal)."""
@@ -405,7 +481,7 @@ class SimulationService:
             if terminal or self.env.robots[rid].status != "active":
                 nxt[rid] = None
             else:
-                nxt[rid] = ge.observe(self.env, rid, self.advisor)[0]
+                nxt[rid] = ge.observe_with(self._encoder, self.env, rid, self.advisor)[0]
         return nxt
 
     async def start(self):
@@ -450,6 +526,7 @@ class SimulationService:
             self._flush_online_child_safely()
             self.session = {"episodes": 0, "successes": 0, "rewards": [], "deliveries": 0, "robot_successes": 0, "robot_episodes": 0}
             self.recent.clear()
+            self.adaptive.reset()
             self.online_agent, self.online_updates = None, 0
             self._pending_actions = {}
             self._needs_new_episode = False
@@ -516,6 +593,8 @@ class SimulationService:
             await self._tick_locked()
 
     async def _tick_locked(self):
+        if self._obs_mode == "hrl":
+            return await self._tick_hrl_locked()
         env, agent = self.env, self.agent
         online = agent is not None and agent is self.online_agent
         epsilon = 0.02 if online else 0.0
@@ -574,13 +653,40 @@ class SimulationService:
                                      if not res[rid]["truncated"]}
         elif online:
             self._pending_actions = {}
+        await self._finish_tick(env, acts, self._ensemble_telemetry(agent))
+
+    def _ensemble_telemetry(self, agent):
+        out = {}
+        for rid, p in getattr(agent, "policies", {}).items():
+            d = getattr(p, "last_decision", None)
+            if d is not None:
+                out[rid] = {"strategy": getattr(p, "strategy", None),
+                            "member_actions": [ACTIONS[a] if a is not None else None for a in d["member_actions"]],
+                            "action": ACTIONS[d["action"]], "unseen_state": d.get("unseen", False)}
+        return {"ensemble": out} if out else {}
+
+    async def _tick_hrl_locked(self):
+        env, agent = self.env, self.agent
+        online = agent is self.online_agent
+        before = int(getattr(agent, "manager_updates", 0)) + int(getattr(agent, "worker_updates", 0))
+        acts = agent.act_all(env, eps=0.02 if online else 0.0)
+        res = env.step(acts)
+        agent.observe_transition(env, acts, res, learn=online)
+        if online:
+            after = int(getattr(agent, "manager_updates", 0)) + int(getattr(agent, "worker_updates", 0))
+            self.online_updates += after - before
+            if self.online_lineage is not None:
+                self.online_lineage["updates"] = self.online_updates
+        await self._finish_tick(env, acts, {"hrl": agent.telemetry()})
+
+    async def _finish_tick(self, env, acts, telemetry):
         new_events = [self.log(e["type"], e["message"], e.get("robot_id")) for e in env.tick_events]
         snap = env.snapshot()
         named = {k: ACTIONS[v] for k, v in acts.items()}
         if self.recorder is not None:
             self.recorder.observe(snap, named, new_events)
         await self.broadcast({"type": "tick", "episode": self.episode, "snapshot": snap,
-                              "actions": named, "events": new_events,
+                              "actions": named, "events": new_events, "telemetry": telemetry,
                               "session": self.session_view()})
         if env.done():
             await self._end_episode()
@@ -607,6 +713,24 @@ class SimulationService:
             "created_at_utc": self.online_lineage["created_at_utc"],
             "saved_at_utc": datetime.now(timezone.utc).isoformat(),
         }
+        if self._obs_mode == "hrl" and hasattr(self.online_agent, "save"):
+            child_dir = os.path.splitext(path)[0]
+            self.online_agent.save(child_dir, metadata)
+            self.online_lineage["last_saved_at_utc"] = metadata["saved_at_utc"]
+            return child_dir
+        if hasattr(self.online_agent, "policies") and any(hasattr(p, "members") for p in self.online_agent.policies.values()):
+            # Ensemble child: persist each member child separately, parents untouched.
+            base, ext = os.path.splitext(path)
+            paths = []
+            for robot_id, ens in self.online_agent.policies.items():
+                for member in ens.members:
+                    child_path = f"{base}_{member.algorithm}_{robot_id}{ext or '.npz'}"
+                    member.save(child_path, {**metadata, "robot_id": robot_id, "independent_policy": True,
+                                             "ensemble_member": member.algorithm})
+                    paths.append(child_path)
+            self.online_lineage["last_saved_paths"] = paths
+            self.online_lineage["last_saved_at_utc"] = metadata["saved_at_utc"]
+            return paths
         if hasattr(self.online_agent, "policies"):
             saved = {}
             base, ext = os.path.splitext(path)
@@ -660,12 +784,19 @@ class SimulationService:
         outcome = ", ".join(f"Robot 0{r.id[-1]}: {r.status}" for r in robots)
         evs = [self.log("episode_end", f"Episode {self.episode} {'SUCCESS' if success else 'ended'} ({outcome}), team reward {team:.1f}")]
         if self.config["adaptive_difficulty"]:
-            next_level = adaptive_difficulty_transition(self.config["difficulty"], self.recent, window=5)
+            packages = env.cfg["num_packages_per_robot"] * len(env.robot_ids)
+            completion = sum(r.deliveries for r in robots) / max(1, packages)
+            current = self.config["difficulty"]
+            next_level = self.adaptive.record(current, success, team, completion)
+            reason = self.adaptive.last_decision["reason"]
             if next_level is not None:
-                rate = float(np.mean(self.recent))
+                # Applied when the next episode is built; never inside the finished one.
                 self.config["difficulty"] = next_level
                 self.recent.clear()
-                evs.append(self.log("difficulty_changed", f"Adaptive env: success {rate:.0%}, next episode is {next_level}"))
+                evs.append(self.log("difficulty_changed",
+                                    f"Adaptive env: {reason}. Difficulty adjustment detected; it takes effect in the next episode ({next_level})."))
+            else:
+                evs.append(self.log("adaptive_decision", f"Adaptive env keeps {current}: {reason}"))
         await self.broadcast({"type": "episode_end", "episode": self.episode, "success": success, "team_reward": team,
                               "report_ready": self.last_episode is not None,
                               "events": evs, "session": self.session_view(), "config": self.config})

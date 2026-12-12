@@ -174,7 +174,9 @@ def test_policy_reconfiguration_is_serialized_and_applied_on_new_episode():
         asyncio.run(service.configure(agent="sarsa"))
     assert service.config["agent"] == "ensemble"  # rejected update is atomic
 
-    with pytest.raises(ValueError, match="ONLINE_REQUIRES_SINGLE_POLICY"):
+    # Ensembles now support online learning (isolated member children), but the
+    # mode still cannot change while running.
+    with pytest.raises(ValueError, match="PAUSE_BEFORE_POLICY_CHANGE"):
         asyncio.run(service.configure(online_learning=True))
     assert service.config["online_learning"] is False
 
