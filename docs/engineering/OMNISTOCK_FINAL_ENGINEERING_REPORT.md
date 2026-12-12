@@ -130,3 +130,39 @@ python tools/protection_manifest.py verify
 - **المتحكم المكتوب يدوي (مش RL):** 100% / 99.6% / 98.6%.
 - **بصراحة:** جزء كبير من أداء الـ RL جاي من feature النصيحة اللي بيطلعها الـ planner. من غيرها الـ RL بيجيب ~0%.
 - لسه مش مربوط بواجهة المحاكاة الحية.
+
+---
+
+## 10. Update 2026-12-12 — full policy coverage, bonuses, training management (branch `omnistock-guided-runtime-integration`)
+
+Earlier sections are unchanged. ft51b files, metadata, training history and `eval/final_ft51b.json` are byte-identical
+(`scripts/hash_audit.py`: 6/6 OK before and after this round).
+
+- **Every policy has solo and paired variants** in a central registry (`backend/app/services/model_registry.py`,
+  `GET /api/v1/policies`): Q-Learning, SARSA, Expected SARSA, Ensemble Q-average, Ensemble majority vote, Guided
+  Expected SARSA (paired = certified ft51b; solo = `expected_sarsa_guided_solo_s207` on the new versioned
+  `se-2.1-guided-solo` encoder) and Hierarchical SMDP. Unavailable combinations are refused with
+  `VARIANT_UNAVAILABLE` and a reason — never a fallback.
+- **Seed protocol:** development 960000+, promotion gate 970000+, final holdout v2 991000+ (run once per promoted
+  variant, after promotion). 990000–990499 was not reused.
+- **Final holdout v2 (team success / 500 per level, easy · medium · hard):**
+
+| Policy | Solo | Paired |
+|---|---|---|
+| Q-Learning | 496 · 481 · 457 | 467 · 430 · 369 |
+| SARSA | 496 · 485 · 466 | 491 · 460 · 382 |
+| Expected SARSA | 496 · 486 · 475 | 477 · 446 · 383 |
+| Ensemble Q-average | 496 · 486 · 473 | 491 · 457 · 409 |
+| Ensemble majority vote | 496 · 486 · 472 | 490 · 446 · 397 |
+| Guided Expected SARSA | 496 · 486 · 475 (fine-tune; no measurable gain over its parent) | ft51b: 99.2% · 91.6% · 80.8% (990000+, certified) |
+| Hierarchical SMDP | 499 · 495 · 495 | 491 · 473 · 395 |
+
+- **Bonuses:** see `OMNISTOCK_BONUS_IMPLEMENTATION_REPORT.md` (multi-agent, online learning with measured child
+  identity, HRL, adaptive difficulty with hysteresis/cooldown, voice GMM-HMM — partial: synthetic data only).
+- **Training management:** process-based jobs (`/api/v1/training/jobs`) with real per-episode progress,
+  pause/resume/cancel, evaluation jobs per split, and a two-step explicit promotion.
+- **Verification:** `OMNISTOCK_FULL_CONFIGURATION_TEST_REPORT.md` (168 runtime configurations),
+  `OMNISTOCK_MODEL_COMPATIBILITY_MATRIX.md`, `OMNISTOCK_COMPLETE_FEATURE_TRACEABILITY.md`, CI in
+  `.github/workflows/omnistock-ci.yml`, reproduction in `scripts/reproduce.sh`.
+- **Limits:** flat paired runs are single-stage (no fine-tune) and stay below ft51b on hard; HRL final holdout was
+  run before its promotion gate (disclosed); voice is not validated on human recordings.
