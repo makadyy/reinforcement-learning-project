@@ -349,10 +349,22 @@ class EnsembleAgent:
         self.last_decision = {"member_actions": member_actions, "action": action, "unseen": False}
         return action
 
+    def _next_action(self, s2, mask2, a2):
+        """On-policy next action for SARSA members: the ensemble's own greedy choice at s2."""
+        if a2 is not None or s2 is None or mask2 is None:
+            return a2
+        saved = self.last_decision
+        a2 = self.act(s2, mask2, 0.0)
+        self.last_decision = saved
+        return a2
+
     def bootstrap(self, s2, mask2, a2):
+        a2 = self._next_action(s2, mask2, a2)
         return float(np.mean([m.bootstrap(s2, mask2, a2) for m in self.members]))
 
     def update(self, s, a, r, s2, terminated, mask2=None, a2=None, bootstrap_value=None):
+        # Each member learns with its own target (bootstrap_value is the ensemble mean and is not reused).
+        a2 = None if terminated else self._next_action(s2, mask2, a2)
         for m in self.members:
             m.update(s, a, r, s2, terminated, mask2=mask2, a2=a2)
         self.updates += 1

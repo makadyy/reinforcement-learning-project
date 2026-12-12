@@ -196,6 +196,14 @@ class PolicyRegistry:
         return self._cache[cache_key][1]
 
 
+def _hrl_update_count(agent):
+    total = 0
+    for name in ("manager_updates", "worker_updates"):
+        v = getattr(agent, name, 0)
+        total += sum(v.values()) if hasattr(v, "values") else int(v)
+    return total
+
+
 class SimulationService:
     def __init__(self):
         guided = GuidedRegistry()
@@ -668,12 +676,12 @@ class SimulationService:
     async def _tick_hrl_locked(self):
         env, agent = self.env, self.agent
         online = agent is self.online_agent
-        before = int(getattr(agent, "manager_updates", 0)) + int(getattr(agent, "worker_updates", 0))
+        before = _hrl_update_count(agent)
         acts = agent.act_all(env, eps=0.02 if online else 0.0)
         res = env.step(acts)
         agent.observe_transition(env, acts, res, learn=online)
         if online:
-            after = int(getattr(agent, "manager_updates", 0)) + int(getattr(agent, "worker_updates", 0))
+            after = _hrl_update_count(agent)
             self.online_updates += after - before
             if self.online_lineage is not None:
                 self.online_lineage["updates"] = self.online_updates

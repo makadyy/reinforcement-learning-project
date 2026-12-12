@@ -320,3 +320,26 @@ def test_training_job_runs_in_a_separate_process_and_reports_real_progress(tmp_p
     assert any(e.get("event") == "checkpoint_saved" for e in cur["events"])
     out = tmp_path / cur["result"]["checkpoint_dir"]
     assert (out / "q_learning_robot_1.npz").exists()
+
+
+def test_ensemble_online_update_with_sarsa_member_needs_no_external_next_action():
+    """Regression: online ensembles crashed because SARSA members got a2=None from the runtime."""
+    from app.algorithms.agents import ExpectedSARSA, QLearning
+    mask = np.ones(8, bool)
+    members = [QLearning(), SARSA(), ExpectedSARSA()]
+    for m in members:
+        m.Q[3] = np.arange(8, dtype=np.float32)
+    ens = EnsembleAgent(members, "q_average")
+    assert np.isfinite(ens.bootstrap(3, mask, None))
+    ens.update(2, 1, 1.0, 3, False, mask2=mask, a2=None)
+    assert all(m.Q[2][1] != 0 for m in members)
+
+
+def test_hrl_update_counter_helper_sums_per_robot_counters():
+    from collections import Counter
+    from app.services.simulation import _hrl_update_count
+
+    class A:
+        manager_updates = Counter({"robot_1": 2, "robot_2": 3})
+        worker_updates = Counter({"robot_1": 5})
+    assert _hrl_update_count(A()) == 10
